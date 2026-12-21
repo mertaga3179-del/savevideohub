@@ -34,7 +34,30 @@
     "x": "X",
     "dailymotion": "Dailymotion",
     "reddit": "Reddit",
+    "streamable": "Streamable",
+    "vimeo": "Vimeo",
     "steam": "Steam Fragman"
+  },
+  "thumbnailTool": {
+    "badgeLabel": "YouTube Kapak / Thumbnail",
+    "selectHint": "kapak resmi indirme aracı",
+    "activeTag": "Kapak / Thumbnail",
+    "inputPlaceholder": "https://www.youtube.com/watch?v=... veya youtu.be/...",
+    "submitBtn": "Kapağı Getir",
+    "sectionAria": "YouTube Kapak Resmi İndirme Seçenekleri",
+    "previewAltPrefix": "YouTube video kapak ön izlemesi",
+    "cardTitle": "YouTube Kapak Resmi (Thumbnail)",
+    "cardSubtitle": "Tüm çözünürlükler tarayıcınızda anında oluşturulur; sunucu kotası harcamaz.",
+    "fallbackNote": "Bu videoda 1280×720 HD kapak bulunmadığı için ön izlemede otomatik HQ (480×360) gösteriliyor.",
+    "instantTag": "Anında · 0 Kredi",
+    "downloadBtn": "İndir (.jpg)",
+    "savingBtn": "İndiriliyor...",
+    "invalidUrlError": "Lütfen geçerli bir YouTube bağlantısı girin (youtube.com/watch?v=..., youtu.be/... veya youtube.com/shorts/...).",
+    "qualities": {
+      "maxres": { "tier": "HD Kalite", "badge": "1280×720" },
+      "sd": { "tier": "SD Kalite", "badge": "" },
+      "hq": { "tier": "HQ Kalite", "badge": "" }
+    }
   },
   "hero": {
     "badgeText": "4K Video & 320kbps MP3 Desteği",
@@ -55,13 +78,14 @@
     "errors": {
       "emptyUrl": "Lütfen indirmek istediğiniz video veya Steam fragman bağlantısını girin.",
       "invalidUrl": "Geçersiz bağlantı formatı. Lütfen geçerli bir video veya Steam linki girin.",
-      "unsupportedPlatform": "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit veya Steam bağlantısı deneyin.",
+      "unsupportedPlatform": "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit, Streamable, Vimeo veya Steam bağlantısı deneyin.",
       "blockedPlatform": "Bu platform desteklenmiyor.",
       "clipboardEmpty": "Panoda yapıştırılacak bir bağlantı bulunamadı.",
       "clipboardDenied": "Pano izni reddedildi. Bağlantıyı Ctrl+V ile yapıştırabilirsiniz.",
       "genericFetchError": "Bağlantı analiz edilirken bir hata oluştu. Lütfen tekrar deneyin.",
       "networkError": "Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
-      "dismissErrorAria": "Hata bildirimini kapat"
+      "dismissErrorAria": "Hata bildirimini kapat",
+      "limitNoticeTitle": "Ücretsiz Kota Bilgisi"
     }
   },
   "loading": {
@@ -175,7 +199,7 @@
     "items": [
       {
         "question": "SaveVideoHub hangi platformları destekliyor?",
-        "answer": "YouTube, Steam Fragman (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), Dailymotion ve Reddit bağlantılarını destekliyoruz. Yapıştırılan URL otomatik olarak tanınır ve uygun indirme seçenekleri sunulur."
+        "answer": "YouTube, Steam Fragman (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), Dailymotion, Reddit, Streamable ve Vimeo bağlantılarını destekliyoruz. Yapıştırılan URL otomatik olarak tanınır ve uygun indirme seçenekleri sunulur."
       },
       {
         "question": "Steam oyun fragmanlarını indirmek için API anahtarı gerekiyor mu?",
@@ -240,7 +264,7 @@
         {
           "heading": "3. Üçüncü Taraf Bağlantıları",
           "paragraphs": [
-            "SaveVideoHub yalnızca herkese açık platformların sağladığı doğrudan akış bağlantılarını listeler. Harici platformların (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit) kendi gizlilik politikaları geçerlidir."
+            "SaveVideoHub yalnızca herkese açık platformların sağladığı doğrudan akış bağlantılarını listeler. Harici platformların (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit, Streamable, Vimeo) kendi gizlilik politikaları geçerlidir."
           ]
         }
       ]

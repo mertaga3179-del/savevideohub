@@ -12,6 +12,8 @@
 - **X / Twitter (`x.com`, `twitter.com`)**: 1080p/720p MP4 video and GIF-as-MP4 downloads.
 - **Dailymotion (`dailymotion.com`, `dai.ly`)**: Direct native extraction without external API keys. Supports HD streaming and MP4 download links.
 - **Reddit (`reddit.com`, `redd.it`, `/s/...`)**: Direct native extraction without external API keys. Supports MP4 video (`fallback_url`) and verified separate DASH audio streams.
+- **Streamable (`streamable.com`)**: Direct native extraction without external API keys. Supports MP4 & mobile MP4 video downloads.
+- **Vimeo (`vimeo.com`, `player.vimeo.com`)**: Direct native extraction for public videos without external API keys. Supports progressive MP4 and HLS stream options.
 
 ## Bilingual URL Structure
 

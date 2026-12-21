@@ -33,7 +33,30 @@
     "x": "X",
     "dailymotion": "Dailymotion",
     "reddit": "Reddit",
+    "streamable": "Streamable",
+    "vimeo": "Vimeo",
     "steam": "Steam Trailer"
+  },
+  "thumbnailTool": {
+    "badgeLabel": "YouTube Thumbnail",
+    "selectHint": "thumbnail downloader tool",
+    "activeTag": "Thumbnail",
+    "inputPlaceholder": "https://www.youtube.com/watch?v=... or youtu.be/...",
+    "submitBtn": "Get Thumbnail",
+    "sectionAria": "YouTube Thumbnail Download Options",
+    "previewAltPrefix": "YouTube video thumbnail preview",
+    "cardTitle": "YouTube Video Thumbnail",
+    "cardSubtitle": "All resolutions are generated client-side in your browser with zero quota usage.",
+    "fallbackNote": "1280×720 HD thumbnail is unavailable for this video; automatically previewing HQ (480×360).",
+    "instantTag": "Instant · 0 Credits",
+    "downloadBtn": "Download (.jpg)",
+    "savingBtn": "Saving...",
+    "invalidUrlError": "Please enter a valid YouTube link (youtube.com/watch?v=..., youtu.be/..., or youtube.com/shorts/...).",
+    "qualities": {
+      "maxres": { "tier": "HD Quality", "badge": "1280×720" },
+      "sd": { "tier": "SD Quality", "badge": "" },
+      "hq": { "tier": "HQ Quality", "badge": "" }
+    }
   },
   "hero": {
     "badgeText": "4K Video & 320kbps MP3 Ready",
@@ -54,13 +77,14 @@
     "errors": {
       "emptyUrl": "Please enter a video or Steam trailer link to continue.",
       "invalidUrl": "Invalid URL format. Please enter a valid http/https video or Steam link.",
-      "unsupportedPlatform": "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit, or Steam link.",
+      "unsupportedPlatform": "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit, Streamable, Vimeo, or Steam link.",
       "blockedPlatform": "This platform is not supported.",
       "clipboardEmpty": "No link was found in your clipboard.",
       "clipboardDenied": "Clipboard permission denied. You can paste the link using Ctrl+V.",
       "genericFetchError": "An error occurred while analyzing the link. Please try again.",
       "networkError": "Could not reach the server. Check your internet connection and try again.",
-      "dismissErrorAria": "Dismiss error notification"
+      "dismissErrorAria": "Dismiss error notification",
+      "limitNoticeTitle": "Free Quota Notice"
     }
   },
   "loading": {
@@ -174,7 +198,7 @@
     "items": [
       {
         "question": "Which platforms does SaveVideoHub support?",
-        "answer": "We support YouTube, Steam Trailers (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), Dailymotion, and Reddit. Pasted URLs are detected automatically."
+        "answer": "We support YouTube, Steam Trailers (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), Dailymotion, Reddit, Streamable, and Vimeo. Pasted URLs are detected automatically."
       },
       {
         "question": "Do I need an API key to download Steam game trailers?",
@@ -239,7 +263,7 @@
         {
           "heading": "3. Third-Party Platforms",
           "paragraphs": [
-            "SaveVideoHub only surfaces direct stream URLs provided publicly by supported platforms (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit). Each external platform remains governed by its own privacy policy."
+            "SaveVideoHub only surfaces direct stream URLs provided publicly by supported platforms (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit, Streamable, Vimeo). Each external platform remains governed by its own privacy policy."
           ]
         }
       ]

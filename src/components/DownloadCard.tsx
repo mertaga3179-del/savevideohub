@@ -277,6 +277,11 @@ function YouTubeQualityGrid({
         setErrorNotice({
           id: errorSeqRef.current,
           message: data.error || ytLabels.downloadError,
+          variant: response.status === 429 ? "info" : "error",
+          title:
+            response.status === 429
+              ? dict.hero.errors.limitNoticeTitle
+              : undefined,
         });
         return;
       }

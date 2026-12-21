@@ -14,6 +14,7 @@ import {
   ArrowRight,
   Check,
   ClipboardPaste,
+  Image as ImageIcon,
   Link2,
   Loader2,
   Sparkles,
@@ -31,6 +32,7 @@ import {
   type DownloadHistoryItem,
 } from "@/components/HistoryDrawer";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
+import { YouTubeThumbnailCard } from "@/components/YouTubeThumbnailCard";
 import { PlatformIcon } from "@/components/icons/PlatformIcons";
 import type { Dictionary, Locale } from "@/lib/i18n";
 import { isValidHttpUrl, type MediaResult } from "@/lib/media";
@@ -41,6 +43,7 @@ import {
   type PlatformId,
   type PlatformInfo,
 } from "@/lib/platforms";
+import { extractYouTubeVideoId } from "@/lib/youtubeThumbnail";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -93,6 +96,9 @@ export function HeroSection({
   overrides?: HeroOverrides;
 }) {
   const [url, setUrl] = useState("");
+  const [toolMode, setToolMode] = useState<"extract" | "youtube_thumbnail">(
+    "extract"
+  );
   const [selectedPlatformId, setSelectedPlatformId] =
     useState<PlatformId | null>(overrides?.featuredPlatformId ?? null);
   const [isFocused, setIsFocused] = useState(false);
@@ -100,6 +106,7 @@ export function HeroSection({
   const [isFetching, setIsFetching] = useState(false);
   const [errorNotice, setErrorNotice] = useState<ErrorNotice | null>(null);
   const [result, setResult] = useState<MediaResult | null>(null);
+  const [thumbnailVideoId, setThumbnailVideoId] = useState<string | null>(null);
   const history = useSyncExternalStore(
     subscribeToHistory,
     getHistorySnapshot,
@@ -127,9 +134,11 @@ export function HeroSection({
     overrides?.headingHighlight ?? dict.hero.headingHighlight;
   const description = overrides?.description ?? dict.hero.description;
   const inputPlaceholder =
-    selectedPlatform?.placeholderHint ??
-    overrides?.inputPlaceholder ??
-    dict.hero.inputPlaceholder;
+    toolMode === "youtube_thumbnail"
+      ? dict.thumbnailTool.inputPlaceholder
+      : selectedPlatform?.placeholderHint ??
+        overrides?.inputPlaceholder ??
+        dict.hero.inputPlaceholder;
   const featuredPlatformId = overrides?.featuredPlatformId;
   const isCompact = Boolean(overrides?.compact);
 
@@ -139,9 +148,16 @@ export function HeroSection({
     };
   }, []);
 
-  const triggerError = useCallback((message: string) => {
-    setErrorNotice({ id: Date.now(), message });
-  }, []);
+  const triggerError = useCallback(
+    (
+      message: string,
+      variant: "error" | "info" = "error",
+      title?: string
+    ) => {
+      setErrorNotice({ id: Date.now(), message, variant, title });
+    },
+    []
+  );
 
   const addHistoryEntry = useCallback(
     (submittedUrl: string, media: MediaResult) => {
@@ -195,6 +211,7 @@ export function HeroSection({
 
       setErrorNotice(null);
       setResult(null);
+      setThumbnailVideoId(null);
       setIsFetching(true);
 
       try {
@@ -210,7 +227,15 @@ export function HeroSection({
         const data = (await response.json().catch(() => ({}))) as ExtractApiResponse;
 
         if (!response.ok || !data.result) {
-          triggerError(data.error || dict.hero.errors.genericFetchError);
+          if (response.status === 429) {
+            triggerError(
+              data.error || dict.hero.errors.genericFetchError,
+              "info",
+              dict.hero.errors.limitNoticeTitle
+            );
+          } else {
+            triggerError(data.error || dict.hero.errors.genericFetchError);
+          }
           return;
         }
 
@@ -233,6 +258,7 @@ export function HeroSection({
       dict.hero.errors.emptyUrl,
       dict.hero.errors.genericFetchError,
       dict.hero.errors.invalidUrl,
+      dict.hero.errors.limitNoticeTitle,
       dict.hero.errors.networkError,
       dict.hero.errors.unsupportedPlatform,
       lang,
@@ -266,17 +292,34 @@ export function HeroSection({
     setUrl("");
     setErrorNotice(null);
     setResult(null);
+    setThumbnailVideoId(null);
     inputRef.current?.focus();
   };
 
   const handleSelectPlatform = (platform: PlatformInfo) => {
+    setToolMode("extract");
     setSelectedPlatformId(platform.id);
     setUrl("");
+    setThumbnailVideoId(null);
+    setErrorNotice(null);
+    inputRef.current?.focus();
+  };
+
+  const handleSelectThumbnailTool = () => {
+    abortRef.current?.abort();
+    setIsFetching(false);
+    setToolMode("youtube_thumbnail");
+    setSelectedPlatformId(null);
+    setUrl("");
+    setResult(null);
+    setThumbnailVideoId(null);
     setErrorNotice(null);
     inputRef.current?.focus();
   };
 
   const handleRefetchFromHistory = (historyUrl: string) => {
+    setToolMode("extract");
+    setThumbnailVideoId(null);
     setUrl(historyUrl);
     setErrorNotice(null);
     inputRef.current?.focus();
@@ -294,6 +337,24 @@ export function HeroSection({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    if (toolMode === "youtube_thumbnail") {
+      const trimmed = url.trim();
+      if (!trimmed) {
+        triggerError(dict.hero.errors.emptyUrl);
+        inputRef.current?.focus();
+        return;
+      }
+      const videoId = extractYouTubeVideoId(trimmed);
+      if (!videoId) {
+        triggerError(dict.thumbnailTool.invalidUrlError);
+        inputRef.current?.focus();
+        return;
+      }
+      setErrorNotice(null);
+      setResult(null);
+      setThumbnailVideoId(videoId);
+      return;
+    }
     void runExtract(url);
   };
 
@@ -363,14 +424,17 @@ export function HeroSection({
           <div
             aria-hidden="true"
             style={{
-              background: errorNotice
-                ? "radial-gradient(60% 110% at 50% 50%, rgba(244, 63, 94, 0.34), rgba(168, 85, 247, 0.14), transparent 75%)"
-                : activeVisualPlatform
-                  ? `radial-gradient(60% 110% at 50% 50%, ${activeVisualPlatform.glowColor}, rgba(139, 92, 246, 0.22), transparent 75%)`
-                  : "radial-gradient(60% 110% at 50% 50%, rgba(168, 85, 247, 0.34), rgba(59, 130, 246, 0.22), transparent 75%)",
+              background:
+                errorNotice && errorNotice.variant !== "info"
+                  ? "radial-gradient(60% 110% at 50% 50%, rgba(244, 63, 94, 0.34), rgba(168, 85, 247, 0.14), transparent 75%)"
+                  : toolMode === "youtube_thumbnail"
+                    ? "radial-gradient(60% 110% at 50% 50%, rgba(248, 113, 113, 0.34), rgba(139, 92, 246, 0.22), transparent 75%)"
+                    : activeVisualPlatform
+                      ? `radial-gradient(60% 110% at 50% 50%, ${activeVisualPlatform.glowColor}, rgba(139, 92, 246, 0.22), transparent 75%)`
+                      : "radial-gradient(60% 110% at 50% 50%, rgba(168, 85, 247, 0.34), rgba(59, 130, 246, 0.22), transparent 75%)",
             }}
             className={`pointer-events-none absolute -inset-2.5 -z-10 rounded-3xl blur-2xl transition-all duration-500 ${
-              isFocused || activeVisualPlatform || errorNotice
+              isFocused || activeVisualPlatform || toolMode === "youtube_thumbnail" || errorNotice
                 ? "scale-100 opacity-100"
                 : "scale-95 opacity-25"
             }`}
@@ -379,11 +443,13 @@ export function HeroSection({
           {/* Main Input Container */}
           <div
             className={`relative flex flex-col gap-2 rounded-2xl border p-2 backdrop-blur-2xl transition-all duration-300 sm:flex-row sm:items-center sm:gap-2.5 sm:p-2.5 ${
-              errorNotice
+              errorNotice && errorNotice.variant !== "info"
                 ? "border-rose-400/45 bg-white/[0.05] shadow-[0_0_40px_-10px_rgba(244,63,94,0.45),0_20px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_0_rgba(255,255,255,0.12)]"
-                : isFocused
-                  ? "border-white/25 bg-white/[0.06] shadow-[0_0_48px_-10px_rgba(168,85,247,0.45),0_20px_70px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_0_rgba(255,255,255,0.16)]"
-                  : "border-white/10 bg-white/[0.04] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.08)] hover:border-white/15"
+                : errorNotice?.variant === "info"
+                  ? "border-violet-400/45 bg-white/[0.05] shadow-[0_0_40px_-10px_rgba(139,92,246,0.42),0_20px_60px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_0_rgba(255,255,255,0.12)]"
+                  : isFocused
+                    ? "border-white/25 bg-white/[0.06] shadow-[0_0_48px_-10px_rgba(168,85,247,0.45),0_20px_70px_-15px_rgba(0,0,0,0.85),inset_0_1px_0_0_rgba(255,255,255,0.16)]"
+                    : "border-white/10 bg-white/[0.04] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.08)] hover:border-white/15"
             }`}
           >
             {/* Left Platform Auto-Detect Icon + Input Field */}
@@ -403,7 +469,18 @@ export function HeroSection({
                 }
               >
                 <AnimatePresence mode="wait">
-                  {activeVisualPlatform ? (
+                  {toolMode === "youtube_thumbnail" ? (
+                    <motion.span
+                      key="youtube-thumb-icon"
+                      initial={{ opacity: 0, scale: 0.7, rotate: -8 }}
+                      animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                      exit={{ opacity: 0, scale: 0.7, rotate: 8 }}
+                      transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                      className="flex items-center justify-center text-red-400"
+                    >
+                      <ImageIcon className="h-[18px] w-[18px]" />
+                    </motion.span>
+                  ) : activeVisualPlatform ? (
                     <motion.span
                       key={activeVisualPlatform.id}
                       initial={{ opacity: 0, scale: 0.7, rotate: -8 }}
@@ -448,22 +525,34 @@ export function HeroSection({
                   className="w-full min-w-0 bg-transparent py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none sm:text-[15px]"
                 />
 
-                {/* Detected Platform Tag (desktop) */}
+                {/* Detected Platform / Active Tool Tag (desktop) */}
                 <AnimatePresence>
-                  {detectedPlatform && (
+                  {toolMode === "youtube_thumbnail" ? (
                     <motion.span
                       initial={{ opacity: 0, scale: 0.9, x: 6 }}
                       animate={{ opacity: 1, scale: 1, x: 0 }}
                       exit={{ opacity: 0, scale: 0.9, x: 6 }}
                       transition={{ duration: 0.2 }}
-                      className={`hidden shrink-0 items-center rounded-md border px-2 py-0.5 text-[11px] font-medium md:inline-flex ${
-                        detectedPlatform.featured
-                          ? "border-purple-400/35 bg-purple-500/15 text-purple-200"
-                          : "border-white/10 bg-white/[0.06] text-zinc-300"
-                      }`}
+                      className="hidden shrink-0 items-center rounded-md border border-red-400/30 bg-red-500/10 px-2 py-0.5 text-[11px] font-medium text-red-200 md:inline-flex"
                     >
-                      {dict.platforms[detectedPlatform.id]}
+                      {dict.thumbnailTool.activeTag}
                     </motion.span>
+                  ) : (
+                    detectedPlatform && (
+                      <motion.span
+                        initial={{ opacity: 0, scale: 0.9, x: 6 }}
+                        animate={{ opacity: 1, scale: 1, x: 0 }}
+                        exit={{ opacity: 0, scale: 0.9, x: 6 }}
+                        transition={{ duration: 0.2 }}
+                        className={`hidden shrink-0 items-center rounded-md border px-2 py-0.5 text-[11px] font-medium md:inline-flex ${
+                          detectedPlatform.featured
+                            ? "border-purple-400/35 bg-purple-500/15 text-purple-200"
+                            : "border-white/10 bg-white/[0.06] text-zinc-300"
+                        }`}
+                      >
+                        {dict.platforms[detectedPlatform.id]}
+                      </motion.span>
+                    )
                   )}
                 </AnimatePresence>
 
@@ -527,7 +616,11 @@ export function HeroSection({
                   </>
                 ) : (
                   <>
-                    <span>{dict.hero.submitBtn}</span>
+                    <span>
+                      {toolMode === "youtube_thumbnail"
+                        ? dict.thumbnailTool.submitBtn
+                        : dict.hero.submitBtn}
+                    </span>
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </>
                 )}
@@ -562,9 +655,10 @@ export function HeroSection({
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               {SUPPORTED_PLATFORMS.map((platform) => {
                 const isActive =
-                  detectedPlatform?.id === platform.id ||
-                  selectedPlatformId === platform.id ||
-                  featuredPlatformId === platform.id;
+                  toolMode === "extract" &&
+                  (detectedPlatform?.id === platform.id ||
+                    selectedPlatformId === platform.id ||
+                    featuredPlatformId === platform.id);
                 const platformLabel = dict.platforms[platform.id];
 
                 return (
@@ -597,14 +691,39 @@ export function HeroSection({
                   </motion.button>
                 );
               })}
+
+              {/* Client-Side YouTube Kapak / Thumbnail Tool Chip */}
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={handleSelectThumbnailTool}
+                title={`${dict.thumbnailTool.badgeLabel} — ${dict.thumbnailTool.selectHint}`}
+                className={`group relative inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium backdrop-blur-md transition-all duration-200 ${
+                  toolMode === "youtube_thumbnail"
+                    ? "border-red-400/45 bg-red-500/[0.14] text-white shadow-[0_0_20px_-4px_rgba(248,113,113,0.45),inset_0_1px_0_0_rgba(255,255,255,0.16)]"
+                    : "border-white/10 bg-white/[0.035] text-zinc-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] hover:border-red-400/35 hover:bg-red-500/[0.08] hover:text-white"
+                }`}
+              >
+                <span className="flex items-center justify-center text-red-400 transition-transform duration-200 group-hover:scale-110">
+                  <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span>{dict.thumbnailTool.badgeLabel}</span>
+              </motion.button>
             </div>
           </motion.div>
         )}
 
-        {/* Loading Skeleton & Download Result Card */}
+        {/* Loading Skeleton, Download Result Card & Client-Side YouTube Thumbnail Card */}
         <AnimatePresence mode="wait">
           {isFetching ? (
             <LoadingSkeleton key="loading-skeleton" statuses={dict.loading.statuses} />
+          ) : thumbnailVideoId ? (
+            <YouTubeThumbnailCard
+              key={thumbnailVideoId}
+              videoId={thumbnailVideoId}
+              labels={dict.thumbnailTool}
+            />
           ) : result ? (
             <DownloadCard key={result.id} result={result} lang={lang} dict={dict} />
           ) : null}

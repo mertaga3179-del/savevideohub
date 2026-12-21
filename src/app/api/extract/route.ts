@@ -21,16 +21,44 @@ const DAILYMOTION_TIMEOUT_MS = 15_000;
 const REDDIT_TIMEOUT_MS = 15_000;
 const REDDIT_AUDIO_HEAD_TIMEOUT_MS = 4_500;
 const REDDIT_USER_AGENT = "SaveVideoHub/1.0 (+https://savevideohub.com)";
+const STREAMABLE_TIMEOUT_MS = 15_000;
+const VIMEO_TIMEOUT_MS = 15_000;
+const BROWSER_USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-const RATE_LIMIT_MAX = 15;
 const RATE_LIMIT_WINDOW_MS = 60_000;
+const NATIVE_RATE_LIMIT_MAX = 10;
+const RAPIDAPI_RPM_MAX = 2;
+const YOUTUBE_DAILY_INFO_MAX = 5;
+const YOUTUBE_DAILY_DOWNLOAD_MAX = 2;
+const SOCIAL_DAILY_MAX = 3;
 
-interface RateLimitEntry {
+interface MinuteLimitEntry {
   count: number;
   resetAt: number;
 }
 
-const rateLimitStore = new Map<string, RateLimitEntry>();
+interface DailyQuotaEntry {
+  dayKey: string;
+  resetAt: number;
+  youtubeInfoCount: number;
+  youtubeDownloadCount: number;
+  socialCount: number;
+}
+
+type RapidQuotaOperation = "youtube_info" | "youtube_download" | "social";
+
+interface RateLimitDecision {
+  allowed: boolean;
+  limitMax: number;
+  remaining: number;
+  retryAfterSeconds: number;
+  scope?: "native_minute" | "rapid_minute" | "daily";
+}
+
+const nativeMinuteStore = new Map<string, MinuteLimitEntry>();
+const rapidMinuteStore = new Map<string, MinuteLimitEntry>();
+const rapidDailyStore = new Map<string, DailyQuotaEntry>();
 
 function getClientIp(request: Request): string {
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -43,44 +71,223 @@ function getClientIp(request: Request): string {
   return "127.0.0.1";
 }
 
-function checkRateLimit(ip: string): {
+function getUtcDayWindow(now = Date.now()): {
+  dayKey: string;
+  resetAt: number;
+} {
+  const date = new Date(now);
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+  const day = date.getUTCDate();
+  const dayKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const resetAt = Date.UTC(year, month, day + 1, 0, 0, 0, 0);
+  return { dayKey, resetAt };
+}
+
+function pruneMinuteStore(store: Map<string, MinuteLimitEntry>, now: number) {
+  if (store.size <= 500) return;
+  for (const [key, entry] of store.entries()) {
+    if (entry.resetAt <= now) {
+      store.delete(key);
+    }
+  }
+}
+
+function checkMinuteWindow(
+  store: Map<string, MinuteLimitEntry>,
+  ip: string,
+  maxLimit: number,
+  now: number,
+  consume: boolean
+): {
   allowed: boolean;
   remaining: number;
   retryAfterSeconds: number;
 } {
-  const now = Date.now();
+  pruneMinuteStore(store, now);
 
-  if (rateLimitStore.size > 500) {
-    for (const [key, entry] of rateLimitStore.entries()) {
-      if (entry.resetAt <= now) {
-        rateLimitStore.delete(key);
-      }
-    }
-  }
-
-  const existing = rateLimitStore.get(ip);
+  const existing = store.get(ip);
   if (!existing || existing.resetAt <= now) {
-    rateLimitStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    if (consume) {
+      store.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    }
     return {
       allowed: true,
-      remaining: RATE_LIMIT_MAX - 1,
+      remaining: consume ? maxLimit - 1 : maxLimit,
       retryAfterSeconds: Math.ceil(RATE_LIMIT_WINDOW_MS / 1000),
     };
   }
 
-  if (existing.count >= RATE_LIMIT_MAX) {
+  const retryAfterSeconds = Math.max(
+    1,
+    Math.ceil((existing.resetAt - now) / 1000)
+  );
+
+  if (existing.count >= maxLimit) {
     return {
       allowed: false,
       remaining: 0,
-      retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+      retryAfterSeconds,
     };
   }
 
-  existing.count += 1;
+  if (consume) {
+    existing.count += 1;
+  }
+
   return {
     allowed: true,
-    remaining: Math.max(0, RATE_LIMIT_MAX - existing.count),
-    retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+    remaining: Math.max(0, maxLimit - existing.count),
+    retryAfterSeconds,
+  };
+}
+
+function checkNativeRateLimit(ip: string): RateLimitDecision {
+  const now = Date.now();
+  const result = checkMinuteWindow(
+    nativeMinuteStore,
+    ip,
+    NATIVE_RATE_LIMIT_MAX,
+    now,
+    true
+  );
+
+  return {
+    allowed: result.allowed,
+    limitMax: NATIVE_RATE_LIMIT_MAX,
+    remaining: result.remaining,
+    retryAfterSeconds: result.retryAfterSeconds,
+    scope: result.allowed ? undefined : "native_minute",
+  };
+}
+
+function getOrResetDailyEntry(ip: string, now: number): DailyQuotaEntry {
+  const { dayKey, resetAt } = getUtcDayWindow(now);
+
+  if (rapidDailyStore.size > 500) {
+    for (const [key, entry] of rapidDailyStore.entries()) {
+      if (entry.dayKey !== dayKey) {
+        rapidDailyStore.delete(key);
+      }
+    }
+  }
+
+  const existing = rapidDailyStore.get(ip);
+  if (!existing || existing.dayKey !== dayKey) {
+    const fresh: DailyQuotaEntry = {
+      dayKey,
+      resetAt,
+      youtubeInfoCount: 0,
+      youtubeDownloadCount: 0,
+      socialCount: 0,
+    };
+    rapidDailyStore.set(ip, fresh);
+    return fresh;
+  }
+
+  return existing;
+}
+
+function checkAndConsumeRapidApiQuota(
+  ip: string,
+  operation: RapidQuotaOperation
+): RateLimitDecision {
+  const now = Date.now();
+  const daily = getOrResetDailyEntry(ip, now);
+  const dailyRetryAfter = Math.max(1, Math.ceil((daily.resetAt - now) / 1000));
+
+  // 1. Daily limits & YouTube download-info lock rule
+  if (operation === "youtube_info") {
+    if (daily.youtubeDownloadCount >= YOUTUBE_DAILY_DOWNLOAD_MAX) {
+      return {
+        allowed: false,
+        limitMax: YOUTUBE_DAILY_DOWNLOAD_MAX,
+        remaining: 0,
+        retryAfterSeconds: dailyRetryAfter,
+        scope: "daily",
+      };
+    }
+    if (daily.youtubeInfoCount >= YOUTUBE_DAILY_INFO_MAX) {
+      return {
+        allowed: false,
+        limitMax: YOUTUBE_DAILY_INFO_MAX,
+        remaining: 0,
+        retryAfterSeconds: dailyRetryAfter,
+        scope: "daily",
+      };
+    }
+  } else if (operation === "youtube_download") {
+    if (daily.youtubeDownloadCount >= YOUTUBE_DAILY_DOWNLOAD_MAX) {
+      return {
+        allowed: false,
+        limitMax: YOUTUBE_DAILY_DOWNLOAD_MAX,
+        remaining: 0,
+        retryAfterSeconds: dailyRetryAfter,
+        scope: "daily",
+      };
+    }
+  } else if (operation === "social") {
+    if (daily.socialCount >= SOCIAL_DAILY_MAX) {
+      return {
+        allowed: false,
+        limitMax: SOCIAL_DAILY_MAX,
+        remaining: 0,
+        retryAfterSeconds: dailyRetryAfter,
+        scope: "daily",
+      };
+    }
+  }
+
+  // 2. RapidAPI global per-minute spam guard (max 2 requests/minute per IP)
+  const minuteCheck = checkMinuteWindow(
+    rapidMinuteStore,
+    ip,
+    RAPIDAPI_RPM_MAX,
+    now,
+    false
+  );
+  if (!minuteCheck.allowed) {
+    return {
+      allowed: false,
+      limitMax: RAPIDAPI_RPM_MAX,
+      remaining: 0,
+      retryAfterSeconds: minuteCheck.retryAfterSeconds,
+      scope: "rapid_minute",
+    };
+  }
+
+  // Both daily and per-minute checks passed -> consume 1 unit in each
+  checkMinuteWindow(rapidMinuteStore, ip, RAPIDAPI_RPM_MAX, now, true);
+
+  if (operation === "youtube_info") {
+    daily.youtubeInfoCount += 1;
+    return {
+      allowed: true,
+      limitMax: YOUTUBE_DAILY_INFO_MAX,
+      remaining: Math.max(0, YOUTUBE_DAILY_INFO_MAX - daily.youtubeInfoCount),
+      retryAfterSeconds: dailyRetryAfter,
+    };
+  }
+
+  if (operation === "youtube_download") {
+    daily.youtubeDownloadCount += 1;
+    return {
+      allowed: true,
+      limitMax: YOUTUBE_DAILY_DOWNLOAD_MAX,
+      remaining: Math.max(
+        0,
+        YOUTUBE_DAILY_DOWNLOAD_MAX - daily.youtubeDownloadCount
+      ),
+      retryAfterSeconds: dailyRetryAfter,
+    };
+  }
+
+  daily.socialCount += 1;
+  return {
+    allowed: true,
+    limitMax: SOCIAL_DAILY_MAX,
+    remaining: Math.max(0, SOCIAL_DAILY_MAX - daily.socialCount),
+    retryAfterSeconds: dailyRetryAfter,
   };
 }
 
@@ -169,6 +376,63 @@ interface RapidApiYouTubeDownloadResponse {
   message?: string;
 }
 
+interface StreamableFileEntry {
+  url?: string;
+  width?: number;
+  height?: number;
+  bitrate?: number;
+  size?: number;
+  duration?: number;
+  status?: number;
+}
+
+interface StreamableVideoResponse {
+  status?: number;
+  title?: string;
+  thumbnail_url?: string;
+  message?: string;
+  files?: Record<string, StreamableFileEntry>;
+}
+
+interface VimeoProgressiveStream {
+  url?: string;
+  quality?: string;
+  width?: number;
+  height?: number;
+  fps?: number;
+}
+
+interface VimeoHlsCdnEntry {
+  url?: string;
+  avc_url?: string;
+  fallback_url?: string;
+}
+
+interface VimeoConfigResponse {
+  view?: number;
+  request?: {
+    password_required?: boolean;
+    files?: {
+      progressive?: VimeoProgressiveStream[];
+      hls?: {
+        default_cdn?: string;
+        cdns?: Record<string, VimeoHlsCdnEntry>;
+      };
+    };
+  };
+  video?: {
+    id?: number | string;
+    title?: string;
+    duration?: number;
+    privacy?: string;
+    thumbnail_url?: string;
+    thumbs?: Record<string, string>;
+    owner?: {
+      name?: string;
+    };
+  };
+}
+
 interface DailymotionQualityStream {
   type?: string;
   url?: string;
@@ -244,6 +508,10 @@ const API_COPY = {
   tr: {
     rateLimitExceeded:
       "Çok fazla istek gönderdiniz. Lütfen bir dakika bekleyip tekrar deneyin.",
+    rapidMinuteLimitExceeded:
+      "Çok hızlı işlem yapıyorsunuz. Dakikada en fazla 2 istek yapılabilir; lütfen bir dakika bekleyin veya Steam, Dailymotion ve Reddit'ten sınırsız indirmeye devam edin.",
+    dailyLimitExceeded:
+      "Günlük ücretsiz indirme limitinize ulaştınız. Yarın tekrar deneyebilir veya Steam, Dailymotion ve Reddit'ten sınırsız indirmeye devam edebilirsiniz.",
     invalidBody: "Lütfen geçerli bir video veya Steam fragman bağlantısı gönderin.",
     invalidUrl:
       "Geçersiz URL formatı. Lütfen http/https ile başlayan bir bağlantı girin.",
@@ -298,8 +566,22 @@ const API_COPY = {
       "Reddit sunucularına şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.",
     redditAudioLabel: "Ses / Audio",
     redditAudioAsset: "MP4 Ses",
+    streamableInvalidUrl:
+      "Geçerli bir Streamable video kodu bulunamadı. Lütfen streamable.com/... bağlantısı girin.",
+    streamableNotFound:
+      "Streamable videosu bulunamadı veya silinmiş olabilir.",
+    streamableUnavailable:
+      "Streamable sunucusuna şu anda ulaşılamıyor veya video henüz işleniyor.",
+    vimeoInvalidId:
+      "Geçerli bir Vimeo video kimliği bulunamadı. Lütfen vimeo.com/... veya player.vimeo.com/video/... bağlantısı girin.",
+    vimeoNotFound: "Vimeo videosu bulunamadı veya silinmiş olabilir.",
+    vimeoPrivate:
+      "Bu Vimeo videosu gizli, parola korumalı veya dışa aktarmaya kapalı olduğu için indirilemiyor.",
+    vimeoUnavailable:
+      "Vimeo sunucularına şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.",
+    vimeoNoStreams: "Bu Vimeo videosu için indirilebilir akış bağlantısı bulunamadı.",
     rapidNotConfigured:
-      "Çoklu platform medya servisi henüz yapılandırılmamış. Lütfen .env.local dosyasında RAPIDAPI_KEY değişkenini tanımlayın. (Steam, Dailymotion ve Reddit bağlantıları anahtar gerektirmeden çalışır.)",
+      "Çoklu platform medya servisi henüz yapılandırılmamış. Lütfen .env.local dosyasında RAPIDAPI_KEY değişkenini tanımlayın. (Steam, Dailymotion, Reddit, Streamable ve Vimeo bağlantıları anahtar gerektirmeden çalışır.)",
     rapidUpstreamError:
       "Medya servisinden geçerli yanıt alınamadı. Bağlantının herkese açık olduğundan emin olun veya tekrar deneyin.",
     rapidNoMedia: "Bu bağlantı için indirilebilir bir medya akışı bulunamadı.",
@@ -332,12 +614,16 @@ const API_COPY = {
   en: {
     rateLimitExceeded:
       "Too many requests from your IP. Please wait a minute and try again.",
+    rapidMinuteLimitExceeded:
+      "You are sending requests too fast. Up to 2 requests per minute are allowed; please wait a minute or continue downloading unlimitedly from Steam, Dailymotion, and Reddit.",
+    dailyLimitExceeded:
+      "You have reached your daily free download limit. Please try again tomorrow or continue downloading unlimitedly from Steam, Dailymotion, and Reddit.",
     invalidBody: "Please submit a valid video or Steam trailer URL.",
     invalidUrl:
       "Invalid URL format. Please enter a link starting with http:// or https://.",
     blockedPlatform: "This platform is not supported.",
     unsupportedPlatform:
-      "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit, or Steam link.",
+      "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit, Streamable, Vimeo, or Steam link.",
     invalidYoutubeFormat:
       "Invalid YouTube format. Only 720p, 1080p, 1440p, 2160p, and MP3 are supported.",
     instagramVideoOnly: "Only Instagram video and Reels links are supported.",
@@ -383,8 +669,22 @@ const API_COPY = {
       "Reddit servers are currently unreachable. Please try again shortly.",
     redditAudioLabel: "Audio / Track",
     redditAudioAsset: "MP4 Audio",
+    streamableInvalidUrl:
+      "Could not extract a valid Streamable shortcode. Please enter a streamable.com/... link.",
+    streamableNotFound:
+      "Streamable video was not found or may have been removed.",
+    streamableUnavailable:
+      "Streamable servers are currently unreachable or the video is still processing.",
+    vimeoInvalidId:
+      "Could not extract a valid Vimeo video ID. Please enter a vimeo.com/... or player.vimeo.com/video/... link.",
+    vimeoNotFound: "Vimeo video was not found or may have been removed.",
+    vimeoPrivate:
+      "This Vimeo video is private, password-protected, or restricted from embedding.",
+    vimeoUnavailable:
+      "Vimeo servers are currently unreachable. Please try again shortly.",
+    vimeoNoStreams: "No downloadable stream URLs were found for this Vimeo video.",
     rapidNotConfigured:
-      "Multi-platform media service is not configured yet. Please set RAPIDAPI_KEY in .env.local. (Steam, Dailymotion, and Reddit links work without an API key.)",
+      "Multi-platform media service is not configured yet. Please set RAPIDAPI_KEY in .env.local. (Steam, Dailymotion, Reddit, Streamable, and Vimeo links work without an API key.)",
     rapidUpstreamError:
       "Could not retrieve a valid response from the media provider. Make sure the link is public and try again.",
     rapidNoMedia: "No downloadable media stream was found for this URL.",
@@ -1158,6 +1458,290 @@ async function handleRedditExtract(url: string, lang: Locale) {
   });
 }
 
+function normalizeRemoteUrl(raw?: string): string {
+  if (!raw) return "";
+  let cleaned = raw.trim();
+  if (!cleaned) return "";
+  // Streamable occasionally emits malformed "https:https://..." prefixes
+  cleaned = cleaned.replace(/^(?:https?:)+(?=https?:\/\/)/i, "");
+  if (cleaned.startsWith("//")) {
+    cleaned = `https:${cleaned}`;
+  }
+  return cleaned;
+}
+
+function formatByteSize(bytes?: number): string | undefined {
+  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return undefined;
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 1) return `${mb.toFixed(1)} MB`;
+  const kb = bytes / 1024;
+  return `${Math.round(kb)} KB`;
+}
+
+function extractStreamableShortcode(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    if (segments.length === 0) return null;
+    if (
+      segments.length >= 2 &&
+      ["e", "o", "s"].includes(segments[0].toLowerCase())
+    ) {
+      return /^[a-z0-9]{2,20}$/i.test(segments[1]) ? segments[1] : null;
+    }
+    return /^[a-z0-9]{2,20}$/i.test(segments[0]) ? segments[0] : null;
+  } catch {
+    return null;
+  }
+}
+
+function extractVimeoVideoId(url: string): string | null {
+  const match = url.match(
+    /(?:player\.vimeo\.com\/video\/|vimeo\.com\/(?:channels\/[^/]+\/|groups\/[^/]+\/videos\/|album\/\d+\/video\/|showcase\/\d+\/video\/|video\/)?)(\d{4,15})/i
+  );
+  return match?.[1] ?? null;
+}
+
+async function handleStreamableExtract(url: string, lang: Locale) {
+  const t = API_COPY[lang];
+  const shortcode = extractStreamableShortcode(url);
+
+  if (!shortcode) {
+    return NextResponse.json({ error: t.streamableInvalidUrl }, { status: 400 });
+  }
+
+  const endpoint = `https://api.streamable.com/videos/${encodeURIComponent(shortcode)}`;
+  const response = await fetch(endpoint, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      "User-Agent": BROWSER_USER_AGENT,
+    },
+    signal: AbortSignal.timeout(STREAMABLE_TIMEOUT_MS),
+    cache: "no-store",
+  });
+
+  if (response.status === 404) {
+    return NextResponse.json({ error: t.streamableNotFound }, { status: 404 });
+  }
+  if (!response.ok) {
+    return NextResponse.json(
+      { error: t.streamableUnavailable },
+      { status: response.status >= 500 ? 502 : 422 }
+    );
+  }
+
+  const data = (await response
+    .json()
+    .catch(() => null)) as StreamableVideoResponse | null;
+
+  if (!data || !data.files) {
+    return NextResponse.json({ error: t.streamableNotFound }, { status: 404 });
+  }
+
+  const candidates: Array<{ key: string; entry?: StreamableFileEntry }> = [
+    { key: "mp4", entry: data.files.mp4 },
+    { key: "mp4-mobile", entry: data.files["mp4-mobile"] },
+  ];
+
+  const seenUrls = new Set<string>();
+  const videoOptions: MediaFormatOption[] = [];
+
+  for (const { key, entry } of candidates) {
+    const fileUrl = normalizeRemoteUrl(entry?.url);
+    if (!fileUrl || seenUrls.has(fileUrl)) continue;
+    seenUrls.add(fileUrl);
+
+    const isMobile = key === "mp4-mobile";
+    const heightText = entry?.height ? `${entry.height}p` : isMobile ? "Mobile" : "HD";
+    const dimensions =
+      entry?.width && entry?.height ? `${entry.width}×${entry.height}` : "MP4";
+
+    videoOptions.push({
+      id: `streamable-${shortcode}-${key}`,
+      label: `${heightText} (MP4)`,
+      quality: dimensions,
+      size: formatByteSize(entry?.size) ?? t.directLabel,
+      format: "mp4",
+      url: fileUrl,
+      badge: videoOptions.length === 0 ? t.bestBadge : undefined,
+    });
+  }
+
+  if (videoOptions.length === 0) {
+    return NextResponse.json(
+      { error: t.streamableUnavailable },
+      { status: 404 }
+    );
+  }
+
+  const durationSeconds =
+    data.files.mp4?.duration || data.files["mp4-mobile"]?.duration;
+  const thumbnail = normalizeRemoteUrl(data.thumbnail_url);
+
+  const result: MediaResult = {
+    id: `streamable-${shortcode}`,
+    platform: "streamable",
+    platformName: "Streamable",
+    sourceUrl: url,
+    mediaType: "video",
+    title: data.title?.trim() || `Streamable ${t.mediaFallbackSuffix}`,
+    thumbnail,
+    duration: formatDuration(durationSeconds),
+    qualityLabel: videoOptions[0]?.label,
+    videoOptions,
+    audioOptions: [],
+  };
+
+  return NextResponse.json({
+    success: true,
+    platform: "streamable",
+    shortcode,
+    result,
+  });
+}
+
+async function handleVimeoExtract(url: string, lang: Locale) {
+  const t = API_COPY[lang];
+  const videoId = extractVimeoVideoId(url);
+
+  if (!videoId) {
+    return NextResponse.json({ error: t.vimeoInvalidId }, { status: 400 });
+  }
+
+  const configUrl = `https://player.vimeo.com/video/${encodeURIComponent(videoId)}/config`;
+  const response = await fetch(configUrl, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      "User-Agent": BROWSER_USER_AGENT,
+      Referer: "https://vimeo.com/",
+    },
+    signal: AbortSignal.timeout(VIMEO_TIMEOUT_MS),
+    cache: "no-store",
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    return NextResponse.json({ error: t.vimeoPrivate }, { status: 403 });
+  }
+  if (response.status === 404) {
+    return NextResponse.json({ error: t.vimeoNotFound }, { status: 404 });
+  }
+  if (!response.ok) {
+    return NextResponse.json({ error: t.vimeoUnavailable }, { status: 502 });
+  }
+
+  const config = (await response
+    .json()
+    .catch(() => null)) as VimeoConfigResponse | null;
+
+  if (!config || !config.video) {
+    return NextResponse.json({ error: t.vimeoNotFound }, { status: 404 });
+  }
+
+  if (
+    config.view === 0 ||
+    config.request?.password_required ||
+    config.video.privacy === "password"
+  ) {
+    return NextResponse.json({ error: t.vimeoPrivate }, { status: 403 });
+  }
+
+  // Pick highest-resolution thumbnail from video.thumbs, or fallback to video.thumbnail_url
+  let bestThumb = "";
+  if (config.video.thumbs && typeof config.video.thumbs === "object") {
+    const sortedThumbs = Object.entries(config.video.thumbs)
+      .filter(([, thumbUrl]) => typeof thumbUrl === "string" && thumbUrl.trim().length > 0)
+      .sort(([a], [b]) => (Number(b) || 0) - (Number(a) || 0));
+    bestThumb = normalizeRemoteUrl(sortedThumbs[0]?.[1]);
+  }
+  if (!bestThumb && config.video.thumbnail_url) {
+    bestThumb = normalizeRemoteUrl(config.video.thumbnail_url);
+  }
+
+  // Parse progressive MP4 files sorted by height descending
+  const progressive = Array.isArray(config.request?.files?.progressive)
+    ? config.request.files.progressive
+    : [];
+
+  const seenUrls = new Set<string>();
+  const sortedProgressive = [...progressive]
+    .filter((item) => Boolean(item?.url?.trim()))
+    .sort((a, b) => (b.height || 0) - (a.height || 0));
+
+  const videoOptions: MediaFormatOption[] = [];
+  for (const item of sortedProgressive) {
+    const streamUrl = normalizeRemoteUrl(item.url);
+    if (!streamUrl || seenUrls.has(streamUrl)) continue;
+    seenUrls.add(streamUrl);
+
+    const qualityLabel =
+      item.quality?.trim() || (item.height ? `${item.height}p` : "HD");
+    const dimensionText =
+      item.width && item.height ? `${item.width}×${item.height} · MP4` : "MP4";
+
+    videoOptions.push({
+      id: `vimeo-${videoId}-${qualityLabel}`,
+      label: `${qualityLabel} (MP4)`,
+      quality: dimensionText,
+      size: t.directLabel,
+      format: "mp4",
+      url: streamUrl,
+      badge: videoOptions.length === 0 ? t.bestBadge : undefined,
+    });
+  }
+
+  // Fallback to HLS stream when Vimeo omits progressive MP4 files on newer uploads
+  if (videoOptions.length === 0 && config.request?.files?.hls?.cdns) {
+    const hlsData = config.request.files.hls;
+    const defaultCdnKey = hlsData.default_cdn;
+    const cdnEntry =
+      (defaultCdnKey ? hlsData.cdns?.[defaultCdnKey] : undefined) ??
+      Object.values(hlsData.cdns ?? {})[0];
+    const hlsUrl = normalizeRemoteUrl(
+      cdnEntry?.url || cdnEntry?.avc_url || cdnEntry?.fallback_url
+    );
+
+    if (hlsUrl) {
+      videoOptions.push({
+        id: `vimeo-${videoId}-hls`,
+        label: t.autoHdLabel,
+        quality: "HLS (M3U8)",
+        size: t.streamLabel,
+        format: "mp4",
+        url: hlsUrl,
+        badge: t.bestBadge,
+      });
+    }
+  }
+
+  if (videoOptions.length === 0) {
+    return NextResponse.json({ error: t.vimeoNoStreams }, { status: 404 });
+  }
+
+  const result: MediaResult = {
+    id: `vimeo-${videoId}`,
+    platform: "vimeo",
+    platformName: "Vimeo",
+    sourceUrl: url,
+    mediaType: "video",
+    title: config.video.title?.trim() || `Vimeo ${t.mediaFallbackSuffix}`,
+    author: config.video.owner?.name,
+    thumbnail: bestThumb,
+    duration: formatDuration(config.video.duration),
+    qualityLabel: videoOptions[0]?.label,
+    videoOptions,
+    audioOptions: [],
+  };
+
+  return NextResponse.json({
+    success: true,
+    platform: "vimeo",
+    videoId,
+    result,
+  });
+}
+
 async function handleYouTubeInfo(url: string, lang: Locale) {
   const t = API_COPY[lang];
   const { apiKey, apiHost } = getRapidApiConfig();
@@ -1384,6 +1968,34 @@ async function handleSocialFetch(
   });
 }
 
+function buildRateLimitResponse(
+  decision: RateLimitDecision,
+  lang: Locale
+): NextResponse {
+  const t = API_COPY[lang];
+  const message =
+    decision.scope === "daily"
+      ? t.dailyLimitExceeded
+      : decision.scope === "rapid_minute"
+        ? t.rapidMinuteLimitExceeded
+        : t.rateLimitExceeded;
+
+  return NextResponse.json(
+    {
+      error: message,
+      limitScope: decision.scope,
+    },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(decision.retryAfterSeconds),
+        "X-RateLimit-Limit": String(decision.limitMax),
+        "X-RateLimit-Remaining": "0",
+      },
+    }
+  );
+}
+
 export async function POST(request: Request) {
   let lang: Locale = request.headers
     .get("accept-language")
@@ -1405,29 +2017,19 @@ export async function POST(request: Request) {
 
     const t = API_COPY[lang];
     const clientIp = getClientIp(request);
-    const rate = checkRateLimit(clientIp);
 
-    if (!rate.allowed) {
-      return NextResponse.json(
-        { error: t.rateLimitExceeded },
-        {
-          status: 429,
-          headers: {
-            "Retry-After": String(rate.retryAfterSeconds),
-            "X-RateLimit-Limit": String(RATE_LIMIT_MAX),
-            "X-RateLimit-Remaining": "0",
-          },
-        }
-      );
-    }
+    const enforceNativeLimit = () => {
+      const rate = checkNativeRateLimit(clientIp);
+      return rate.allowed ? null : buildRateLimitResponse(rate, lang);
+    };
 
     if (!body || typeof body.url !== "string" || !body.url.trim()) {
-      return NextResponse.json({ error: t.invalidBody }, { status: 400 });
+      return enforceNativeLimit() ?? NextResponse.json({ error: t.invalidBody }, { status: 400 });
     }
 
     const rawUrl = body.url.trim();
     if (!isValidHttpUrl(rawUrl)) {
-      return NextResponse.json({ error: t.invalidUrl }, { status: 400 });
+      return enforceNativeLimit() ?? NextResponse.json({ error: t.invalidUrl }, { status: 400 });
     }
 
     const normalizedUrl = /^https?:\/\//i.test(rawUrl)
@@ -1436,30 +2038,56 @@ export async function POST(request: Request) {
 
     // Explicitly blocked platforms (RuTube, Likee, Pinterest)
     if (isBlockedPlatform(normalizedUrl)) {
-      return NextResponse.json({ error: t.blockedPlatform }, { status: 400 });
+      return (
+        enforceNativeLimit() ??
+        NextResponse.json({ error: t.blockedPlatform }, { status: 400 })
+      );
     }
 
-    // Native free Steam API (unchanged, never sent to RapidAPI)
+    // Native free Steam API (no daily limit, max 10 req/min anti-spam)
     if (/store\.steampowered\.com\/app\//i.test(normalizedUrl)) {
+      const blocked = enforceNativeLimit();
+      if (blocked) return blocked;
       return await handleSteamExtract(normalizedUrl, lang);
     }
 
     const platform = detectPlatform(normalizedUrl);
     if (!platform) {
-      return NextResponse.json({ error: t.unsupportedPlatform }, { status: 400 });
+      return (
+        enforceNativeLimit() ??
+        NextResponse.json({ error: t.unsupportedPlatform }, { status: 400 })
+      );
     }
 
-    // Native free Dailymotion extractor (never sent to RapidAPI)
+    // Native free Dailymotion extractor (no daily limit, max 10 req/min anti-spam)
     if (platform.id === "dailymotion") {
+      const blocked = enforceNativeLimit();
+      if (blocked) return blocked;
       return await handleDailymotionExtract(normalizedUrl, lang);
     }
 
-    // Native free Reddit extractor (never sent to RapidAPI)
+    // Native free Reddit extractor (no daily limit, max 10 req/min anti-spam)
     if (platform.id === "reddit") {
+      const blocked = enforceNativeLimit();
+      if (blocked) return blocked;
       return await handleRedditExtract(normalizedUrl, lang);
     }
 
-    // YouTube 2-step flow: info first, then on-demand download only for allowed formats
+    // Native free Streamable extractor (no daily limit, max 10 req/min anti-spam)
+    if (platform.id === "streamable") {
+      const blocked = enforceNativeLimit();
+      if (blocked) return blocked;
+      return await handleStreamableExtract(normalizedUrl, lang);
+    }
+
+    // Native free Vimeo extractor (no daily limit, max 10 req/min anti-spam)
+    if (platform.id === "vimeo") {
+      const blocked = enforceNativeLimit();
+      if (blocked) return blocked;
+      return await handleVimeoExtract(normalizedUrl, lang);
+    }
+
+    // YouTube 2-step RapidAPI flow (max 2 req/min global + 5 info & 2 download/day with lock rule)
     if (platform.id === "youtube") {
       if (body.format !== undefined) {
         if (
@@ -1471,13 +2099,39 @@ export async function POST(request: Request) {
             { status: 400 }
           );
         }
+
+        const quota = checkAndConsumeRapidApiQuota(clientIp, "youtube_download");
+        if (!quota.allowed) {
+          return buildRateLimitResponse(quota, lang);
+        }
+
         return await handleYouTubeDownload(
           normalizedUrl,
           body.format as YouTubeFormat,
           lang
         );
       }
+
+      const quota = checkAndConsumeRapidApiQuota(clientIp, "youtube_info");
+      if (!quota.allowed) {
+        return buildRateLimitResponse(quota, lang);
+      }
+
       return await handleYouTubeInfo(normalizedUrl, lang);
+    }
+
+    // Pre-URL checks for unsupported social media formats before spending quota
+    if (platform.id === "instagram" && /\/stories\//i.test(normalizedUrl)) {
+      return NextResponse.json({ error: t.instagramVideoOnly }, { status: 422 });
+    }
+    if (platform.id === "tiktok" && /\/photo\//i.test(normalizedUrl)) {
+      return NextResponse.json({ error: t.tiktokVideoOnly }, { status: 422 });
+    }
+
+    // Social media RapidAPI flow (Instagram, TikTok, Facebook, X: max 2 req/min global + 3 req/day)
+    const socialQuota = checkAndConsumeRapidApiQuota(clientIp, "social");
+    if (!socialQuota.allowed) {
+      return buildRateLimitResponse(socialQuota, lang);
     }
 
     return await handleSocialFetch(

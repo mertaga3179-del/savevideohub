@@ -6,6 +6,8 @@ export type PlatformId =
   | "x"
   | "dailymotion"
   | "reddit"
+  | "streamable"
+  | "vimeo"
   | "steam";
 
 export interface PlatformInfo {
@@ -84,6 +86,24 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
     placeholderHint: "https://www.reddit.com/r/.../comments/...",
   },
   {
+    id: "streamable",
+    name: "Streamable",
+    accentClass: "text-indigo-300",
+    glowColor: "rgba(129, 140, 248, 0.35)",
+    badgeBorderClass: "hover:border-indigo-400/35",
+    badgeBgClass: "hover:bg-indigo-500/[0.08]",
+    placeholderHint: "https://streamable.com/...",
+  },
+  {
+    id: "vimeo",
+    name: "Vimeo",
+    accentClass: "text-sky-300",
+    glowColor: "rgba(56, 189, 248, 0.35)",
+    badgeBorderClass: "hover:border-sky-400/35",
+    badgeBgClass: "hover:bg-sky-500/[0.08]",
+    placeholderHint: "https://vimeo.com/...",
+  },
+  {
     id: "steam",
     name: "Steam Fragman",
     accentClass: "text-purple-300",
@@ -103,6 +123,8 @@ const PLATFORM_MATCHERS: Array<{ id: PlatformId; pattern: RegExp }> = [
   { id: "x", pattern: /(?:^|\.)(x\.com|twitter\.com|t\.co)(?:\/|$)/i },
   { id: "dailymotion", pattern: /(?:^|\.)(dailymotion\.com|dai\.ly)(?:\/|$)/i },
   { id: "reddit", pattern: /(?:^|\.)(reddit\.com|redd\.it)(?:\/|$)/i },
+  { id: "streamable", pattern: /(?:^|\.)streamable\.com(?:\/|$)/i },
+  { id: "vimeo", pattern: /(?:^|\.)vimeo\.com(?:\/|$)/i },
   {
     id: "steam",
     pattern: /(?:^|\.)(steampowered\.com|steamcommunity\.com|steamstatic\.com)(?:\/|$)/i,
