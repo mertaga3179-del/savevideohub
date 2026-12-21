@@ -5,15 +5,19 @@
 ## Supported Platforms & Media Formats
 
 - **Steam Store (`store.steampowered.com/app/...`)**: Direct extraction without external API keys. Supports official game trailers (`MP4`, `HLS H.264`, `DASH`), game cover art (`header_image`), and 1080p screenshots (`screenshots`).
-- **YouTube (`youtube.com`, `youtu.be`)**: Video (`4K`, `1080p`, `720p`, `480p` MP4) and audio (`320kbps`, `192kbps`, `128kbps` MP3).
-- **TikTok (`tiktok.com`, `vm.tiktok.com`)**: Watermark-free HD MP4 video and MP3 audio extraction.
-- **Instagram (`instagram.com`, `instagr.am`)**: Public Reels, video posts, and MP3 audio extraction.
-- **Facebook (`facebook.com`, `fb.watch`)**: HD/SD MP4 video downloads.
-- **X / Twitter (`x.com`, `twitter.com`)**: 1080p/720p MP4 video and GIF-as-MP4 downloads.
-- **Dailymotion (`dailymotion.com`, `dai.ly`)**: Direct native extraction without external API keys. Supports HD streaming and MP4 download links.
-- **Reddit (`reddit.com`, `redd.it`, `/s/...`)**: Direct native extraction without external API keys. Supports MP4 video (`fallback_url`) and verified separate DASH audio streams.
-- **Streamable (`streamable.com`)**: Direct native extraction without external API keys. Supports MP4 & mobile MP4 video downloads.
-- **Vimeo (`vimeo.com`, `player.vimeo.com`)**: Direct native extraction for public videos without external API keys. Supports progressive MP4 and HLS stream options.
+- **YouTube (`youtube.com`, `youtu.be`)**: Video (`2160p/4K`, `1440p/2K`, `1080p`, `720p` MP4) and audio (`MP3`). Also includes a 100% client-side **YouTube Thumbnail Downloader** (`1280x720`, `640x480`, `480x360` `.jpg`, 0 server credits).
+- **TikTok (`tiktok.com`, `vm.tiktok.com`)**: Watermark-free HD MP4 video and optional original audio extraction.
+- **Instagram (`instagram.com`, `instagr.am`)**: Public Reels and video posts.
+- **Facebook (`facebook.com`, `fb.watch`)**: Public video and Reels MP4 downloads.
+- **X / Twitter (`x.com`, `twitter.com`)**: Video and GIF-as-MP4 downloads.
+- **Dailymotion (`dailymotion.com`, `dai.ly`)**: Direct native extraction without external API keys or daily quotas. Supports HD streaming and MP4 download links.
+- **Reddit (`reddit.com`, `redd.it`, `/s/...`)**: Direct native extraction without external API keys or daily quotas. Supports MP4 video (`fallback_url`) and verified separate DASH audio streams.
+- **Streamable (`streamable.com`)**: Direct native extraction without external API keys or daily quotas. Supports MP4 & mobile MP4 video downloads.
+- **Vimeo (`vimeo.com`, `player.vimeo.com`)**: Direct native extraction for public videos without external API keys or daily quotas. Supports progressive MP4 and HLS stream options.
+
+## Guides & Blog (`/tr/blog` & `/en/blog`)
+
+Includes bilingual step-by-step guides covering Steam 1080p trailers & cover art, Reddit video with audio, Dailymotion free MP4, Streamable gaming clips, Vimeo public 1080p MP4, YouTube HD thumbnails, TikTok, Instagram Reels, X, Facebook, and quality preservation.
 
 ## Bilingual URL Structure
 

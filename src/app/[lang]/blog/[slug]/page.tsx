@@ -257,7 +257,10 @@ export default async function BlogDetailPage({
                 {post.relatedTitle}
               </p>
               <p className="mt-0.5 text-xs text-zinc-400">
-                {dict.landingPages[post.relatedLandingKey].metaDescription}
+                {post.relatedDescription ??
+                  (post.relatedLandingKey
+                    ? dict.landingPages[post.relatedLandingKey].metaDescription
+                    : dict.metadata.homeDescription)}
               </p>
             </div>
             <Link
