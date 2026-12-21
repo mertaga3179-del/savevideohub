@@ -50,6 +50,7 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.description,
+    keywords: [post.category, post.relatedTitle, post.platformId, "SaveVideoHub"],
     alternates: {
       canonical: canonicalPath,
       languages: {
@@ -63,7 +64,9 @@ export async function generateMetadata({
       description: post.description,
       type: "article",
       publishedTime: post.date,
+      authors: ["SaveVideoHub"],
       locale: lang === "tr" ? "tr_TR" : "en_US",
+      alternateLocale: lang === "tr" ? "en_US" : "tr_TR",
       url: `${SITE_URL}${canonicalPath}`,
       siteName: "SaveVideoHub",
     },

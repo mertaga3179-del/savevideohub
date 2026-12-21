@@ -740,6 +740,218 @@
           "answer": "No. Only Reddit posts containing a hosted Reddit video are supported."
         }
       ]
+    },
+    "facebook": {
+      "slug": "facebook-video-downloader",
+      "platformId": "facebook",
+      "navLabel": "Facebook Downloader",
+      "metaTitle": "Facebook Video & Reels Downloader — Save HD MP4",
+      "metaDescription": "Download public Facebook Watch videos, Reels, and feed clips in HD or SD MP4 for free with zero software.",
+      "keywords": [
+        "facebook video downloader",
+        "facebook reels downloader",
+        "fb.watch downloader",
+        "facebook mp4 download"
+      ],
+      "badgeText": "Facebook Watch & Reels MP4",
+      "headingPrefix": "Facebook",
+      "headingHighlight": "Video Downloader",
+      "heroDescription": "Paste any public Facebook post, Watch, or Reels link to save clean MP4 video directly to your device.",
+      "inputPlaceholder": "Paste https://www.facebook.com/watch/?v=... here",
+      "stepsTitle": "How to Download Facebook Videos in 3 Steps",
+      "stepsSubtitle": "Quick workflow to save Facebook Watch and Reels clips on phone or PC.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the Facebook Video Link",
+          "description": "Tap Share -> Copy Link on any public Facebook Watch video, Reel, or feed post."
+        },
+        {
+          "number": "02",
+          "title": "Paste into SaveVideoHub",
+          "description": "Paste the URL above and click 'Download / Fetch' to resolve available MP4 streams."
+        },
+        {
+          "number": "03",
+          "title": "Download in HD MP4",
+          "description": "Click the MP4 download button to save the clip cleanly without watermarks."
+        }
+      ],
+      "faqTitle": "Facebook Downloader FAQ",
+      "faqSubtitle": "Common questions about downloading public Facebook Watch and Reels videos.",
+      "faqs": [
+        {
+          "question": "Are Facebook Reels supported?",
+          "answer": "Yes. Public Facebook Watch videos and Facebook Reels are both supported in MP4 format."
+        },
+        {
+          "question": "Can I download private group or friends-only videos?",
+          "answer": "No. Only publicly accessible Facebook video posts can be resolved."
+        },
+        {
+          "question": "Do short fb.watch links work?",
+          "answer": "Yes. Both full facebook.com links and fb.watch share URLs are recognized automatically."
+        }
+      ]
+    },
+    "streamable": {
+      "slug": "streamable-video-downloader",
+      "platformId": "streamable",
+      "navLabel": "Streamable Downloader",
+      "metaTitle": "Streamable Video Downloader — Free & Unlimited MP4",
+      "metaDescription": "Download Streamable gaming clips, sports highlights, and short videos in clean, watermark-free MP4 with zero daily limits.",
+      "keywords": [
+        "streamable video downloader",
+        "download streamable mp4",
+        "streamable clip saver",
+        "streamable downloader free"
+      ],
+      "badgeText": "0 Credits · Unlimited Streamable MP4",
+      "headingPrefix": "Streamable",
+      "headingHighlight": "Video Downloader",
+      "heroDescription": "Paste any Streamable clip URL to save watermark-free HD MP4 and mobile MP4 videos with zero daily quotas.",
+      "inputPlaceholder": "Paste https://streamable.com/... here",
+      "stepsTitle": "How to Download Streamable Clips in 3 Steps",
+      "stepsSubtitle": "Save gaming plays and sports highlights directly in your browser.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the Streamable Link",
+          "description": "Copy any streamable.com/xxxxxx URL or embed /e/xxxxxx share link."
+        },
+        {
+          "number": "02",
+          "title": "Paste into SaveVideoHub",
+          "description": "Paste the link above and click 'Download / Fetch' to resolve MP4 streams without spending daily credits."
+        },
+        {
+          "number": "03",
+          "title": "Pick MP4 Quality & Save",
+          "description": "Choose full HD MP4 or mobile MP4 and save the video straight to your device."
+        }
+      ],
+      "faqTitle": "Streamable Downloader FAQ",
+      "faqSubtitle": "Quick answers about unlimited Streamable MP4 downloads.",
+      "faqs": [
+        {
+          "question": "Is there a daily limit for Streamable?",
+          "answer": "No. Streamable uses our native 0-credit extractor and has zero daily download caps."
+        },
+        {
+          "question": "Do downloaded clips include watermarks?",
+          "answer": "No. Videos are served cleanly from Streamable's CDN without added watermarks."
+        },
+        {
+          "question": "Do embed /e/ links work?",
+          "answer": "Yes. Standard links as well as streamable.com/e/... and /s/... URLs are supported."
+        }
+      ]
+    },
+    "vimeo": {
+      "slug": "vimeo-video-downloader",
+      "platformId": "vimeo",
+      "navLabel": "Vimeo Downloader",
+      "metaTitle": "Vimeo Video Downloader — 1080p, 720p & 360p MP4",
+      "metaDescription": "Download public Vimeo videos in 1080p Full HD, 720p, and 360p MP4 for free with zero daily limits.",
+      "keywords": [
+        "vimeo video downloader",
+        "download vimeo 1080p mp4",
+        "public vimeo downloader",
+        "vimeo mp4 saver"
+      ],
+      "badgeText": "0 Credits · Public Vimeo MP4",
+      "headingPrefix": "Vimeo",
+      "headingHighlight": "Video Downloader",
+      "heroDescription": "Paste any public vimeo.com or player.vimeo.com URL to download 1080p, 720p, and 360p MP4 streams without daily quotas.",
+      "inputPlaceholder": "Paste https://vimeo.com/... here",
+      "stepsTitle": "How to Download Public Vimeo Videos in 3 Steps",
+      "stepsSubtitle": "Clean MP4 extraction for public Vimeo showcases and reels.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the Vimeo URL",
+          "description": "Copy the public vimeo.com/12345678 or player.vimeo.com/video/12345678 link."
+        },
+        {
+          "number": "02",
+          "title": "Paste into SaveVideoHub",
+          "description": "Paste it above and click 'Download / Fetch' to list all available MP4 resolutions."
+        },
+        {
+          "number": "03",
+          "title": "Choose 1080p / 720p / 360p MP4",
+          "description": "Pick your preferred MP4 quality—or Auto HD HLS fallback—and save directly."
+        }
+      ],
+      "faqTitle": "Vimeo Downloader FAQ",
+      "faqSubtitle": "Common questions about public Vimeo downloads and privacy restrictions.",
+      "faqs": [
+        {
+          "question": "Can I download private or password-protected Vimeo videos?",
+          "answer": "No. Only publicly accessible Vimeo videos are supported; private or password-locked clips display a clear warning."
+        },
+        {
+          "question": "Does Vimeo count toward the daily limit?",
+          "answer": "No. Vimeo runs natively at zero API credit cost without daily download caps."
+        },
+        {
+          "question": "Are player.vimeo.com embed URLs supported?",
+          "answer": "Yes. Both standard vimeo.com and public player.vimeo.com links work automatically."
+        }
+      ]
+    },
+    "youtubeThumbnail": {
+      "slug": "youtube-thumbnail-downloader",
+      "platformId": "youtube",
+      "navLabel": "YouTube Thumbnail",
+      "metaTitle": "YouTube Thumbnail Downloader — HD 1280x720 JPG",
+      "metaDescription": "Download YouTube video thumbnails in HD (1280x720), SD (640x480), and HQ (480x360) .jpg instantly in your browser—0 server credits used.",
+      "keywords": [
+        "youtube thumbnail downloader",
+        "download youtube cover image",
+        "youtube hd 1280x720 thumbnail",
+        "youtube shorts thumbnail saver"
+      ],
+      "badgeText": "0 Credits · Client-Side Instant",
+      "headingPrefix": "YouTube",
+      "headingHighlight": "Thumbnail Downloader",
+      "heroDescription": "Paste any YouTube or Shorts link to grab HD (1280×720), SD (640×480), and HQ (480×360) .jpg covers directly in your browser.",
+      "inputPlaceholder": "Paste https://www.youtube.com/watch?v=... here",
+      "stepsTitle": "How to Download YouTube Thumbnails in 3 Steps",
+      "stepsSubtitle": "Instant client-side .jpg cover extraction with zero server quota usage.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the YouTube Link",
+          "description": "Copy any watch?v=..., youtu.be/..., or youtube.com/shorts/... URL."
+        },
+        {
+          "number": "02",
+          "title": "Paste & Preview Instantly",
+          "description": "Paste the link above and click 'Get Thumbnail' to generate all .jpg sizes right inside your browser."
+        },
+        {
+          "number": "03",
+          "title": "Download HD / SD / HQ JPG",
+          "description": "Click HD (1280×720), SD (640×480), or HQ (480×360) to save the cover image immediately."
+        }
+      ],
+      "faqTitle": "YouTube Thumbnail Downloader FAQ",
+      "faqSubtitle": "Answers about thumbnail sizes, Shorts support, and automatic HQ fallback.",
+      "faqs": [
+        {
+          "question": "Does downloading thumbnails consume daily video quota?",
+          "answer": "No. The thumbnail tool runs 100% client-side in your browser and uses zero API credits."
+        },
+        {
+          "question": "What if an older video does not have a 1280×720 maxres image?",
+          "answer": "If maxresdefault.jpg is missing, the preview automatically falls back to hqdefault.jpg (480×360)."
+        },
+        {
+          "question": "Are YouTube Shorts thumbnails supported?",
+          "answer": "Yes. Both standard YouTube links and youtube.com/shorts/... URLs work."
+        }
+      ]
     }
   }
 }

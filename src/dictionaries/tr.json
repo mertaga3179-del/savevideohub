@@ -742,6 +742,218 @@
           "answer": "Hayır. Yalnızca doğrudan Reddit video barındıran gönderiler desteklenmektedir."
         }
       ]
+    },
+    "facebook": {
+      "slug": "facebook-video-indir",
+      "platformId": "facebook",
+      "navLabel": "Facebook Video İndir",
+      "metaTitle": "Facebook Video & Reels İndirici — HD MP4 Kaydet",
+      "metaDescription": "Facebook Watch, Reels ve herkese açık akış videolarını programsız ve ücretsiz olarak HD MP4 kalitesinde indirin.",
+      "keywords": [
+        "facebook video indir",
+        "facebook reels indir",
+        "fb.watch video indir",
+        "facebook mp4 indir"
+      ],
+      "badgeText": "Facebook Watch & Reels MP4",
+      "headingPrefix": "Facebook",
+      "headingHighlight": "Video İndirici",
+      "heroDescription": "Herkese açık Facebook gönderi, Watch veya Reels bağlantısını yapıştırın ve saniyeler içinde MP4 olarak indirin.",
+      "inputPlaceholder": "https://www.facebook.com/watch/?v=... bağlantısını yapıştırın",
+      "stepsTitle": "Facebook Videosu 3 Adımda Nasıl İndirilir?",
+      "stepsSubtitle": "Telefonda ve bilgisayarda Facebook Reels ile Watch kliplerini kaydetme adımları.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Facebook Bağlantısını Kopyalayın",
+          "description": "Facebook videosunun Paylaş menüsünden 'Bağlantıyı Kopyala'yı seçerek kalıcı video veya Reels linkini alın."
+        },
+        {
+          "number": "02",
+          "title": "SaveVideoHub Kutucuğuna Yapıştırın",
+          "description": "Bağlantıyı yukarıdaki kutuya yapıştırıp 'İndir / Getir'e basın; platform otomatik algılanır."
+        },
+        {
+          "number": "03",
+          "title": "HD MP4 Olarak İndirin",
+          "description": "Oluşturulan MP4 butonuna tıklayarak videoyu cihazınıza doğrudan kaydedin."
+        }
+      ],
+      "faqTitle": "Facebook Video İndirici Hakkında SSS",
+      "faqSubtitle": "Facebook Watch ve Reels videolarını indirme konusunda sık sorulan sorular.",
+      "faqs": [
+        {
+          "question": "Facebook Reels videoları destekleniyor mu?",
+          "answer": "Evet. Herkese açık Facebook Watch gönderileri ve Facebook Reels videoları MP4 formatında indirilebilir."
+        },
+        {
+          "question": "Gizli grup veya arkadaşlara özel videolar indirilir mi?",
+          "answer": "Hayır. Yalnızca herkese açık gizlilik ayarıyla paylaşılan Facebook videoları işlenebilir."
+        },
+        {
+          "question": "Kısa fb.watch bağlantıları çalışır mı?",
+          "answer": "Evet. Hem tam facebook.com/watch hem de kısa fb.watch bağlantıları otomatik tanınır."
+        }
+      ]
+    },
+    "streamable": {
+      "slug": "streamable-video-indir",
+      "platformId": "streamable",
+      "navLabel": "Streamable Video İndir",
+      "metaTitle": "Streamable Video İndirici — Filigransız & Sınırsız MP4",
+      "metaDescription": "Streamable oyun kliplerini, spor özetlerini ve kısa videoları ek uygulama olmadan, ücretsiz ve sınırsız MP4 olarak indirin.",
+      "keywords": [
+        "streamable video indir",
+        "streamable mp4 indir",
+        "streamable klip indir",
+        "streamable downloader"
+      ],
+      "badgeText": "0 Kredi · Sınırsız Streamable MP4",
+      "headingPrefix": "Streamable",
+      "headingHighlight": "Video İndirici",
+      "heroDescription": "Streamable oyun veya spor klibi bağlantısını yapıştırın; filigransız HD MP4 ve mobil MP4 dosyalarını limitsiz indirin.",
+      "inputPlaceholder": "https://streamable.com/... bağlantısını yapıştırın",
+      "stepsTitle": "Streamable Videosu 3 Adımda Nasıl İndirilir?",
+      "stepsSubtitle": "Oyun anlarını ve kısa klipleri doğrudan tarayıcıdan MP4 olarak indirin.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Streamable Linkini Kopyalayın",
+          "description": "streamable.com/xxxxxx veya yerleştirme (/e/xxxxxx) bağlantısını kopyalayın."
+        },
+        {
+          "number": "02",
+          "title": "SaveVideoHub Kutusuna Yapıştırın",
+          "description": "Bağlantıyı yapıştırıp 'İndir / Getir'e basın; sistem video akışlarını günlük kota harcamadan çözer."
+        },
+        {
+          "number": "03",
+          "title": "MP4 Kalitesini Seçip Kaydedin",
+          "description": "HD MP4 veya hafif mobil MP4 seçeneğine tıklayarak videoyu cihazınıza indirin."
+        }
+      ],
+      "faqTitle": "Streamable İndirici Hakkında SSS",
+      "faqSubtitle": "Streamable MP4 indirme süreciyle ilgili sık sorulan sorular.",
+      "faqs": [
+        {
+          "question": "Streamable indirmelerinde günlük sınır var mı?",
+          "answer": "Hayır. Streamable yerel (0 kredi) çalıştığı için günlük indirme limitinizden harcamaz."
+        },
+        {
+          "question": "İndirilen videolarda filigran bulunur mu?",
+          "answer": "Hayır. Dosyalar doğrudan Streamable CDN üzerinden temiz MP4 biçiminde indirilir."
+        },
+        {
+          "question": "Gömülü (embed) Streamable linkleri çalışır mı?",
+          "answer": "Evet. Standart linklerin yanında streamable.com/e/... ve /s/... bağlantıları da desteklenir."
+        }
+      ]
+    },
+    "vimeo": {
+      "slug": "vimeo-video-indir",
+      "platformId": "vimeo",
+      "navLabel": "Vimeo Video İndir",
+      "metaTitle": "Vimeo Video İndirici — 1080p, 720p & 360p MP4",
+      "metaDescription": "Herkese açık Vimeo videolarını 1080p Full HD, 720p ve 360p MP4 kalitesinde ücretsiz, reklamsız ve günlük sınır olmadan indirin.",
+      "keywords": [
+        "vimeo video indir",
+        "vimeo 1080p mp4 indir",
+        "vimeo mp4 indir",
+        "player vimeo indir"
+      ],
+      "badgeText": "0 Kredi · Herkese Açık Vimeo MP4",
+      "headingPrefix": "Vimeo",
+      "headingHighlight": "Video İndirici",
+      "heroDescription": "Herkese açık vimeo.com veya player.vimeo.com bağlantısını yapıştırın; 1080p/720p/360p MP4 seçeneklerini limitsiz indirin.",
+      "inputPlaceholder": "https://vimeo.com/... bağlantısını yapıştırın",
+      "stepsTitle": "Vimeo Videosu 3 Adımda Nasıl İndirilir?",
+      "stepsSubtitle": "Herkese açık Vimeo kliplerini eklentisiz kaydetmek için hızlı adımlar.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Vimeo Bağlantısını Kopyalayın",
+          "description": "vimeo.com/12345678 veya player.vimeo.com/video/12345678 bağlantısını kopyalayın."
+        },
+        {
+          "number": "02",
+          "title": "SaveVideoHub Kutusuna Yapıştırın",
+          "description": "Bağlantıyı yapıştırıp 'İndir / Getir' butonuna tıklayın; mevcut tüm çözünürlükler listelenir."
+        },
+        {
+          "number": "03",
+          "title": "1080p / 720p / 360p Seçip İndirin",
+          "description": "İhtiyacınız olan MP4 çözünürlüğüne (veya HLS akışına) tıklayarak videoyu kaydedin."
+        }
+      ],
+      "faqTitle": "Vimeo İndirici Hakkında SSS",
+      "faqSubtitle": "Vimeo video indirme ve gizlilik kuralları hakkında sık sorulanlar.",
+      "faqs": [
+        {
+          "question": "Gizli veya şifre korumalı Vimeo videoları indirilir mi?",
+          "answer": "Hayır. Yalnızca herkese açık Vimeo videoları desteklenir; parolalı veya gizli içeriklerde uyarı gösterilir."
+        },
+        {
+          "question": "Vimeo için günlük kota uygulanıyor mu?",
+          "answer": "Hayır. Vimeo aracı API kredisi harcamadığı için günlük indirme sınırlamasına tabi değildir."
+        },
+        {
+          "question": "player.vimeo.com yerleştirme bağlantıları çalışır mı?",
+          "answer": "Evet. Herkese açık olduğu sürece hem vimeo.com hem player.vimeo.com bağlantıları çözülür."
+        }
+      ]
+    },
+    "youtubeThumbnail": {
+      "slug": "youtube-thumbnail-indir",
+      "platformId": "youtube",
+      "navLabel": "YouTube Thumbnail İndir",
+      "metaTitle": "YouTube Thumbnail & Kapak Resmi İndirici — HD 1280x720",
+      "metaDescription": "YouTube video kapak resimlerini 1280x720 HD, 640x480 SD ve 480x360 HQ olarak tamamen tarayıcıda, ücretsiz ve 0 krediyle anında indirin.",
+      "keywords": [
+        "youtube thumbnail indir",
+        "youtube kapak resmi indir",
+        "youtube küçük resim indir",
+        "1280x720 thumbnail indir"
+      ],
+      "badgeText": "0 Kredi · Anında Tarayıcıda",
+      "headingPrefix": "YouTube",
+      "headingHighlight": "Kapak / Thumbnail İndirici",
+      "heroDescription": "YouTube video veya Shorts linkini yapıştırın; HD (1280×720), SD (640×480) ve HQ (480×360) kapak resimlerini kota harcamadan indirin.",
+      "inputPlaceholder": "https://www.youtube.com/watch?v=... bağlantısını yapıştırın",
+      "stepsTitle": "YouTube Kapak Resmi 3 Adımda Nasıl İndirilir?",
+      "stepsSubtitle": "Sunucuya istek göndermeden saniyeler içinde orijinal .jpg kapak alın.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "YouTube Linkini Kopyalayın",
+          "description": "Standart watch?v=..., kısa youtu.be/... veya YouTube Shorts bağlantısını kopyalayın."
+        },
+        {
+          "number": "02",
+          "title": "Kutu İçine Yapıştırın",
+          "description": "Bağlantıyı yapıştırıp 'Kapağı Getir'e basın; ön izleme sunucu kotası kullanmadan tarayıcınızda açılır."
+        },
+        {
+          "number": "03",
+          "title": "HD / SD / HQ Görseli İndirin",
+          "description": "İhtiyacınız olan çözünürlük butonuna tıklayarak .jpg kapak resmini cihazınıza kaydedin."
+        }
+      ],
+      "faqTitle": "YouTube Thumbnail İndirici SSS",
+      "faqSubtitle": "YouTube kapak resmi boyutları ve yedekleme hakkında sık sorulanlar.",
+      "faqs": [
+        {
+          "question": "YouTube Thumbnail aracı günlük indirme kotamdan düşer mi?",
+          "answer": "Hayır. Kapak resmi indirici tamamen istemci tarafında çalışır ve 0 API kredisi harcar."
+        },
+        {
+          "question": "Eski bir videoda HD 1280x720 kapak yoksa ne olur?",
+          "answer": "maxresdefault.jpg bulunamadığında ön izleme otomatik olarak hqdefault.jpg (480×360) görseline geçer."
+        },
+        {
+          "question": "YouTube Shorts kapak resimleri indirilebilir mi?",
+          "answer": "Evet. youtube.com/shorts/... bağlantılarının kapak görselleri de otomatik algılanır."
+        }
+      ]
     }
   }
 }

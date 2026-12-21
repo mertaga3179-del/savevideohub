@@ -6,7 +6,10 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number];
 export type Dictionary = typeof trDict;
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://example.com"
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://savevideohub.com")
 ).replace(/\/+$/, "");
 
 export const LANDING_PAGE_KEYS = [
@@ -17,6 +20,10 @@ export const LANDING_PAGE_KEYS = [
   "twitter",
   "dailymotion",
   "reddit",
+  "facebook",
+  "streamable",
+  "vimeo",
+  "youtubeThumbnail",
 ] as const;
 
 export type LandingPageKey = (typeof LANDING_PAGE_KEYS)[number];
@@ -31,6 +38,10 @@ export const LANDING_SLUGS: Record<Locale, Record<LandingPageKey, string>> = {
     twitter: "twitter-video-indir",
     dailymotion: "dailymotion-video-indir",
     reddit: "reddit-video-indir",
+    facebook: "facebook-video-indir",
+    streamable: "streamable-video-indir",
+    vimeo: "vimeo-video-indir",
+    youtubeThumbnail: "youtube-thumbnail-indir",
   },
   en: {
     youtube: "youtube-video-downloader",
@@ -40,6 +51,10 @@ export const LANDING_SLUGS: Record<Locale, Record<LandingPageKey, string>> = {
     twitter: "twitter-video-downloader",
     dailymotion: "dailymotion-video-downloader",
     reddit: "reddit-video-downloader",
+    facebook: "facebook-video-downloader",
+    streamable: "streamable-video-downloader",
+    vimeo: "vimeo-video-downloader",
+    youtubeThumbnail: "youtube-thumbnail-downloader",
   },
 };
 

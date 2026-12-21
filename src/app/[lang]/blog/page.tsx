@@ -34,6 +34,7 @@ export async function generateMetadata({
   return {
     title: dict.blog.metaTitle,
     description: dict.blog.metaDescription,
+    keywords: dict.metadata.keywords,
     alternates: {
       canonical: canonicalPath,
       languages: {
@@ -47,6 +48,7 @@ export async function generateMetadata({
       description: dict.blog.metaDescription,
       type: "website",
       locale: lang === "tr" ? "tr_TR" : "en_US",
+      alternateLocale: lang === "tr" ? "en_US" : "tr_TR",
       url: `${SITE_URL}${canonicalPath}`,
       siteName: "SaveVideoHub",
     },

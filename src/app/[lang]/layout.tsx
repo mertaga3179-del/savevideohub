@@ -37,6 +37,8 @@ export async function generateMetadata({
   const resolvedLang = hasLocale(lang) ? lang : "en";
   const dict = await getDictionary(resolvedLang);
 
+  const canonicalPath = `/${resolvedLang}`;
+
   return {
     metadataBase: new URL(SITE_URL),
     title: {
@@ -45,6 +47,28 @@ export async function generateMetadata({
     },
     description: dict.metadata.homeDescription,
     keywords: dict.metadata.keywords,
+    alternates: {
+      canonical: canonicalPath,
+      languages: {
+        tr: "/tr",
+        en: "/en",
+        "x-default": "/en",
+      },
+    },
+    openGraph: {
+      title: dict.metadata.homeTitle,
+      description: dict.metadata.homeDescription,
+      type: "website",
+      locale: resolvedLang === "tr" ? "tr_TR" : "en_US",
+      alternateLocale: resolvedLang === "tr" ? "en_US" : "tr_TR",
+      url: `${SITE_URL}${canonicalPath}`,
+      siteName: "SaveVideoHub",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: dict.metadata.homeTitle,
+      description: dict.metadata.homeDescription,
+    },
     robots: {
       index: true,
       follow: true,

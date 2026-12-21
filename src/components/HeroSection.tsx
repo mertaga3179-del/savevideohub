@@ -83,6 +83,7 @@ export interface HeroOverrides {
   description?: string;
   inputPlaceholder?: string;
   featuredPlatformId?: PlatformId;
+  initialToolMode?: "extract" | "youtube_thumbnail";
   compact?: boolean;
 }
 
@@ -97,7 +98,7 @@ export function HeroSection({
 }) {
   const [url, setUrl] = useState("");
   const [toolMode, setToolMode] = useState<"extract" | "youtube_thumbnail">(
-    "extract"
+    overrides?.initialToolMode ?? "extract"
   );
   const [selectedPlatformId, setSelectedPlatformId] =
     useState<PlatformId | null>(overrides?.featuredPlatformId ?? null);

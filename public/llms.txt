@@ -32,6 +32,10 @@ The root path `/` automatically redirects users to `/tr` or `/en` based on the `
 - X / Twitter Video Downloader: `/tr/twitter-video-indir`
 - Dailymotion Video Downloader: `/tr/dailymotion-video-indir`
 - Reddit Video Downloader: `/tr/reddit-video-indir`
+- Facebook Video & Reels Downloader: `/tr/facebook-video-indir`
+- Streamable Video Downloader: `/tr/streamable-video-indir`
+- Vimeo Video Downloader: `/tr/vimeo-video-indir`
+- YouTube Thumbnail Downloader: `/tr/youtube-thumbnail-indir`
 
 ### English (`/en`)
 - Home: `/en`
@@ -42,6 +46,10 @@ The root path `/` automatically redirects users to `/tr` or `/en` based on the `
 - X / Twitter Video Downloader: `/en/twitter-video-downloader`
 - Dailymotion Video Downloader: `/en/dailymotion-video-downloader`
 - Reddit Video Downloader: `/en/reddit-video-downloader`
+- Facebook Video & Reels Downloader: `/en/facebook-video-downloader`
+- Streamable Video Downloader: `/en/streamable-video-downloader`
+- Vimeo Video Downloader: `/en/vimeo-video-downloader`
+- YouTube Thumbnail Downloader: `/en/youtube-thumbnail-downloader`
 
 ## Technical Endpoints & Metadata
 

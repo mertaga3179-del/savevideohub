@@ -91,6 +91,8 @@ export function PlatformLandingPage({
             description: page.heroDescription,
             inputPlaceholder: page.inputPlaceholder,
             featuredPlatformId: page.platformId as PlatformId,
+            initialToolMode:
+              pageKey === "youtubeThumbnail" ? "youtube_thumbnail" : "extract",
           }}
         />
         <HowItWorksSection
