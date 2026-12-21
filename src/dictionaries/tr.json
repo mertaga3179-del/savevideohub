@@ -1,7 +1,7 @@
 {
   "metadata": {
     "homeTitle": "SaveVideoHub — Ücretsiz Video, MP3 ve Steam Fragman İndirici",
-    "homeDescription": "YouTube, Steam oyun fragmanı, TikTok, Instagram, Facebook, X ve Dailymotion üzerinden tek tıkla yüksek kaliteli 4K/1080p MP4 video ve 320kbps MP3 indirin. Ücretsiz, hızlı ve reklamsız.",
+    "homeDescription": "YouTube, Steam oyun fragmanı, TikTok, Instagram, Facebook, X, Dailymotion ve Reddit üzerinden tek tıkla yüksek kaliteli 4K/1080p MP4 video ve 320kbps MP3 indirin. Ücretsiz, hızlı ve reklamsız.",
     "keywords": [
       "video indir",
       "mp3 indir",
@@ -11,7 +11,8 @@
       "instagram reels indir",
       "twitter x video indir",
       "facebook video indir",
-      "dailymotion video indir"
+      "dailymotion video indir",
+      "reddit video indir"
     ]
   },
   "navbar": {
@@ -32,6 +33,7 @@
     "facebook": "Facebook",
     "x": "X",
     "dailymotion": "Dailymotion",
+    "reddit": "Reddit",
     "steam": "Steam Fragman"
   },
   "hero": {
@@ -47,24 +49,13 @@
     "submitBtn": "İndir / Getir",
     "fetchingBtn": "Getiriliyor...",
     "supportedPlatformsLabel": "Desteklenen Platformlar",
-    "trySampleSuffix": "örnek bağlantısını dene",
+    "selectPlatformHint": "bağlantısı için seç",
     "detectedPlatformPrefix": "Algılanan platform:",
     "waitingLinkTitle": "Bağlantı bekleniyor",
-    "tryExampleLabel": "Örnek Dene:",
-    "tryExamples": [
-      {
-        "label": "Cyberpunk 2077 (Steam)",
-        "url": "https://store.steampowered.com/app/1091500/Cyberpunk_2077/"
-      },
-      {
-        "label": "Elden Ring (Steam)",
-        "url": "https://store.steampowered.com/app/1245620/ELDEN_RING/"
-      }
-    ],
     "errors": {
       "emptyUrl": "Lütfen indirmek istediğiniz video veya Steam fragman bağlantısını girin.",
       "invalidUrl": "Geçersiz bağlantı formatı. Lütfen geçerli bir video veya Steam linki girin.",
-      "unsupportedPlatform": "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion veya Steam bağlantısı deneyin.",
+      "unsupportedPlatform": "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit veya Steam bağlantısı deneyin.",
       "blockedPlatform": "Bu platform desteklenmiyor.",
       "clipboardEmpty": "Panoda yapıştırılacak bir bağlantı bulunamadı.",
       "clipboardDenied": "Pano izni reddedildi. Bağlantıyı Ctrl+V ile yapıştırabilirsiniz.",
@@ -96,6 +87,7 @@
     "screenshotTitle": "Ekran Görüntüsü",
     "screenshotBadge": "1080p HD",
     "openDownloadBtn": "Aç / İndir",
+    "redditSeparateStreamsNote": "Reddit video (MP4) ve ses akışlarını ayrı dosyalar olarak sunar.",
     "noTrailersMessage": "Bu oyun için video fragmanı bulunamadı.",
     "noImagesMessage": "Bu oyun için ekran görüntüsü veya kapak görseli bulunamadı.",
     "youtube": {
@@ -183,7 +175,7 @@
     "items": [
       {
         "question": "SaveVideoHub hangi platformları destekliyor?",
-        "answer": "YouTube, Steam Fragman (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter) ve Dailymotion bağlantılarını destekliyoruz. Yapıştırılan URL otomatik olarak tanınır ve uygun indirme seçenekleri sunulur."
+        "answer": "YouTube, Steam Fragman (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), Dailymotion ve Reddit bağlantılarını destekliyoruz. Yapıştırılan URL otomatik olarak tanınır ve uygun indirme seçenekleri sunulur."
       },
       {
         "question": "Steam oyun fragmanlarını indirmek için API anahtarı gerekiyor mu?",
@@ -248,7 +240,7 @@
         {
           "heading": "3. Üçüncü Taraf Bağlantıları",
           "paragraphs": [
-            "SaveVideoHub yalnızca herkese açık platformların sağladığı doğrudan akış bağlantılarını listeler. Harici platformların (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion) kendi gizlilik politikaları geçerlidir."
+            "SaveVideoHub yalnızca herkese açık platformların sağladığı doğrudan akış bağlantılarını listeler. Harici platformların (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit) kendi gizlilik politikaları geçerlidir."
           ]
         }
       ]
@@ -421,7 +413,7 @@
       "headingPrefix": "Steam Oyun Fragmanı",
       "headingHighlight": "MP4 1080p İndirici",
       "heroDescription": "Herhangi bir Steam mağaza sayfasının linkini yapıştırın; oyuna ait tüm resmi MP4 1080p oyun fragmanlarını tek seferde yakalayın.",
-      "inputPlaceholder": "https://store.steampowered.com/app/1091500/... bağlantısını yapıştırın",
+      "inputPlaceholder": "https://store.steampowered.com/app/...",
       "stepsTitle": "Steam Oyun Fragmanları 3 Adımda Nasıl İndirilir?",
       "stepsSubtitle": "Steam oyun sayfalarındaki tüm 1080p tanıtım ve oynanış fragmanlarını doğrudan tarayıcınızdan çıkarın.",
       "steps": [
@@ -671,6 +663,59 @@
         {
           "question": "Dailymotion videolarından sadece ses (MP3) çıkarabilir miyim?",
           "answer": "Evet. Medya sağlayıcısının ses akışı sunduğu tüm içeriklerde 'Ses (MP3)' sekmesinden ses dosyasını indirebilirsiniz."
+        }
+      ]
+    },
+    "reddit": {
+      "slug": "reddit-video-indir",
+      "platformId": "reddit",
+      "navLabel": "Reddit Video İndir",
+      "metaTitle": "Reddit Video & Ses İndirici — HD MP4 ve Kısa Link Desteği",
+      "metaDescription": "Reddit videolarını (reddit.com, redd.it ve /s/ paylaşım linkleri) programsız olarak yüksek kalitede MP4 video ve ayrı ses dosyası olarak indirin.",
+      "keywords": [
+        "reddit video indir",
+        "reddit sesli video indir",
+        "redd.it video indir",
+        "reddit mp4 indir"
+      ],
+      "badgeText": "HD MP4 Video & Ayrı Ses Desteği",
+      "headingPrefix": "Reddit",
+      "headingHighlight": "Video İndirici",
+      "heroDescription": "Reddit gönderi, redd.it veya /s/ paylaşım bağlantısını yapıştırın; HD MP4 videosunu ve ses akışını ücretsiz olarak indirin.",
+      "inputPlaceholder": "https://www.reddit.com/r/.../comments/... bağlantısını yapıştırın",
+      "stepsTitle": "Reddit Videosu 3 Adımda Nasıl İndirilir?",
+      "stepsSubtitle": "Reddit gönderileri ve kısa paylaşım bağlantılarından video kaydetmek için hızlı rehber.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Reddit Gönderi Linkini Kopyalayın",
+          "description": "Reddit uygulamasından Paylaş butonunu veya tarayıcıdan gönderi bağlantısını (/comments/..., redd.it/... veya /s/...) kopyalayın."
+        },
+        {
+          "number": "02",
+          "title": "SaveVideoHub Kutucuğuna Yapıştırın",
+          "description": "Yukarıdaki giriş alanına yapıştırıp 'İndir / Getir'e basın; kısa linkler otomatik çözülür ve medya akışları hazırlanır."
+        },
+        {
+          "number": "03",
+          "title": "Video (MP4) ve Sesi İndirin",
+          "description": "Çözünürlüğü belirtilen MP4 video butonuna ve gönderide ses varsa 'Ses / Audio' butonuna tıklayarak kaydedin."
+        }
+      ],
+      "faqTitle": "Reddit Video İndirici Hakkında SSS",
+      "faqSubtitle": "Reddit videoları, kısa linkler ve ses dosyaları hakkında sık sorulan sorular.",
+      "faqs": [
+        {
+          "question": "Kısa redd.it ve /s/ paylaşım bağlantıları çalışıyor mu?",
+          "answer": "Evet. Mobil uygulamadan kopyalanan /r/.../s/... ve redd.it/... kısa bağlantıları otomatik olarak takip edilip gerçek gönderiye çözümlenir."
+        },
+        {
+          "question": "Reddit videolarında ses neden ayrı görünüyor?",
+          "answer": "Reddit video ve ses akışlarını ayrı DASH dosyaları olarak sunar. Gönderide ses kanalı varsa video MP4 linkinin yanında 'Ses / Audio' indirme seçeneğini de sunarız."
+        },
+        {
+          "question": "Metin veya görsel içeren Reddit gönderilerini indirebilir miyim?",
+          "answer": "Hayır. Yalnızca doğrudan Reddit video barındıran gönderiler desteklenmektedir."
         }
       ]
     }

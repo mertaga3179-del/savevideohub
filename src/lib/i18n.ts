@@ -16,6 +16,7 @@ export const LANDING_PAGE_KEYS = [
   "instagram",
   "twitter",
   "dailymotion",
+  "reddit",
 ] as const;
 
 export type LandingPageKey = (typeof LANDING_PAGE_KEYS)[number];
@@ -29,6 +30,7 @@ export const LANDING_SLUGS: Record<Locale, Record<LandingPageKey, string>> = {
     instagram: "instagram-video-indir",
     twitter: "twitter-video-indir",
     dailymotion: "dailymotion-video-indir",
+    reddit: "reddit-video-indir",
   },
   en: {
     youtube: "youtube-video-downloader",
@@ -37,6 +39,7 @@ export const LANDING_SLUGS: Record<Locale, Record<LandingPageKey, string>> = {
     instagram: "instagram-video-downloader",
     twitter: "twitter-video-downloader",
     dailymotion: "dailymotion-video-downloader",
+    reddit: "reddit-video-downloader",
   },
 };
 

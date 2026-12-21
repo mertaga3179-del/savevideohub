@@ -17,7 +17,6 @@ import {
   Link2,
   Loader2,
   Sparkles,
-  Wand2,
   X,
 } from "lucide-react";
 import { DownloadCard } from "@/components/DownloadCard";
@@ -82,11 +81,6 @@ export interface HeroOverrides {
   inputPlaceholder?: string;
   featuredPlatformId?: PlatformId;
   compact?: boolean;
-  sampleChip?: {
-    label: string;
-    url: string;
-    platformId: PlatformId;
-  };
 }
 
 export function HeroSection({
@@ -99,6 +93,8 @@ export function HeroSection({
   overrides?: HeroOverrides;
 }) {
   const [url, setUrl] = useState("");
+  const [selectedPlatformId, setSelectedPlatformId] =
+    useState<PlatformId | null>(overrides?.featuredPlatformId ?? null);
   const [isFocused, setIsFocused] = useState(false);
   const [pasteStatus, setPasteStatus] = useState<"idle" | "copied">("idle");
   const [isFetching, setIsFetching] = useState(false);
@@ -115,16 +111,27 @@ export function HeroSection({
 
   const detectedPlatform = useMemo(() => detectPlatform(url), [url]);
 
+  const selectedPlatform = useMemo(
+    () =>
+      selectedPlatformId
+        ? SUPPORTED_PLATFORMS.find((p) => p.id === selectedPlatformId) ?? null
+        : null,
+    [selectedPlatformId]
+  );
+
+  const activeVisualPlatform = detectedPlatform ?? selectedPlatform;
+
   const badgeText = overrides?.badgeText ?? dict.hero.badgeText;
   const headingPrefix = overrides?.headingPrefix ?? dict.hero.headingPrefix;
   const headingHighlight =
     overrides?.headingHighlight ?? dict.hero.headingHighlight;
   const description = overrides?.description ?? dict.hero.description;
   const inputPlaceholder =
-    overrides?.inputPlaceholder ?? dict.hero.inputPlaceholder;
+    selectedPlatform?.placeholderHint ??
+    overrides?.inputPlaceholder ??
+    dict.hero.inputPlaceholder;
   const featuredPlatformId = overrides?.featuredPlatformId;
   const isCompact = Boolean(overrides?.compact);
-  const compactSample = overrides?.sampleChip;
 
   useEffect(() => {
     return () => {
@@ -234,8 +241,6 @@ export function HeroSection({
   );
 
   const handlePaste = async () => {
-    const wasEmpty = !url.trim();
-
     try {
       const text = await navigator.clipboard.readText();
       const pasted = text?.trim();
@@ -245,11 +250,6 @@ export function HeroSection({
         setErrorNotice(null);
         inputRef.current?.focus();
         setTimeout(() => setPasteStatus("idle"), 1800);
-
-        // If input was empty and clipboard holds a valid supported URL, auto-analyze
-        if (wasEmpty && isValidHttpUrl(pasted) && detectPlatform(pasted)) {
-          void runExtract(pasted);
-        }
       } else {
         triggerError(dict.hero.errors.clipboardEmpty);
         inputRef.current?.focus();
@@ -269,16 +269,11 @@ export function HeroSection({
     inputRef.current?.focus();
   };
 
-  const handleSelectPlatformSample = (platform: PlatformInfo) => {
-    setUrl(platform.sampleUrl);
+  const handleSelectPlatform = (platform: PlatformInfo) => {
+    setSelectedPlatformId(platform.id);
+    setUrl("");
     setErrorNotice(null);
     inputRef.current?.focus();
-  };
-
-  const handleTryExample = (exampleUrl: string) => {
-    setUrl(exampleUrl);
-    setErrorNotice(null);
-    void runExtract(exampleUrl);
   };
 
   const handleRefetchFromHistory = (historyUrl: string) => {
@@ -370,12 +365,12 @@ export function HeroSection({
             style={{
               background: errorNotice
                 ? "radial-gradient(60% 110% at 50% 50%, rgba(244, 63, 94, 0.34), rgba(168, 85, 247, 0.14), transparent 75%)"
-                : detectedPlatform
-                  ? `radial-gradient(60% 110% at 50% 50%, ${detectedPlatform.glowColor}, rgba(139, 92, 246, 0.22), transparent 75%)`
+                : activeVisualPlatform
+                  ? `radial-gradient(60% 110% at 50% 50%, ${activeVisualPlatform.glowColor}, rgba(139, 92, 246, 0.22), transparent 75%)`
                   : "radial-gradient(60% 110% at 50% 50%, rgba(168, 85, 247, 0.34), rgba(59, 130, 246, 0.22), transparent 75%)",
             }}
             className={`pointer-events-none absolute -inset-2.5 -z-10 rounded-3xl blur-2xl transition-all duration-500 ${
-              isFocused || detectedPlatform || errorNotice
+              isFocused || activeVisualPlatform || errorNotice
                 ? "scale-100 opacity-100"
                 : "scale-95 opacity-25"
             }`}
@@ -395,8 +390,8 @@ export function HeroSection({
             <div className="flex min-w-0 flex-1 items-center gap-3 pl-2 sm:pl-2.5">
               <div
                 className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors duration-300 ${
-                  detectedPlatform
-                    ? detectedPlatform.featured
+                  activeVisualPlatform
+                    ? activeVisualPlatform.featured
                       ? "border-purple-400/40 bg-purple-500/15 shadow-[0_0_18px_-3px_rgba(168,85,247,0.5)]"
                       : "border-white/15 bg-white/[0.08]"
                     : "border-white/10 bg-white/[0.04]"
@@ -408,16 +403,19 @@ export function HeroSection({
                 }
               >
                 <AnimatePresence mode="wait">
-                  {detectedPlatform ? (
+                  {activeVisualPlatform ? (
                     <motion.span
-                      key={detectedPlatform.id}
+                      key={activeVisualPlatform.id}
                       initial={{ opacity: 0, scale: 0.7, rotate: -8 }}
                       animate={{ opacity: 1, scale: 1, rotate: 0 }}
                       exit={{ opacity: 0, scale: 0.7, rotate: 8 }}
                       transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                      className={`flex items-center justify-center ${detectedPlatform.accentClass}`}
+                      className={`flex items-center justify-center ${activeVisualPlatform.accentClass}`}
                     >
-                      <PlatformIcon platform={detectedPlatform.id} className="h-[18px] w-[18px]" />
+                      <PlatformIcon
+                        platform={activeVisualPlatform.id}
+                        className="h-[18px] w-[18px]"
+                      />
                     </motion.span>
                   ) : (
                     <motion.span
@@ -538,43 +536,6 @@ export function HeroSection({
           </div>
         </motion.form>
 
-        {/* Quick "Try an Example" Live Chips */}
-        <motion.div
-          variants={itemVariants}
-          className="mt-4 flex flex-wrap items-center justify-center gap-2"
-        >
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400">
-            <Wand2 className="h-3.5 w-3.5 text-purple-300" aria-hidden="true" />
-            <span>{dict.hero.tryExampleLabel}</span>
-          </span>
-          {(compactSample
-            ? [
-                {
-                  label: compactSample.label,
-                  url: compactSample.url,
-                  platformId: compactSample.platformId,
-                },
-              ]
-            : dict.hero.tryExamples.map((ex) => ({
-                label: ex.label,
-                url: ex.url,
-                platformId: "steam" as PlatformId,
-              }))
-          ).map((example) => (
-            <motion.button
-              key={example.url}
-              type="button"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => handleTryExample(example.url)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-500/[0.1] px-3 py-1 text-xs font-medium text-purple-100 transition-all hover:border-purple-300/60 hover:bg-purple-500/[0.2] hover:shadow-[0_0_18px_-4px_rgba(168,85,247,0.55)]"
-            >
-              <PlatformIcon platform={example.platformId} className="h-3 w-3 text-purple-300" />
-              <span>{example.label}</span>
-            </motion.button>
-          ))}
-        </motion.div>
-
         {/* Inline Error Alert with Shake */}
         <AnimatePresence mode="wait">
           {errorNotice && (
@@ -602,6 +563,7 @@ export function HeroSection({
               {SUPPORTED_PLATFORMS.map((platform) => {
                 const isActive =
                   detectedPlatform?.id === platform.id ||
+                  selectedPlatformId === platform.id ||
                   featuredPlatformId === platform.id;
                 const platformLabel = dict.platforms[platform.id];
 
@@ -611,8 +573,8 @@ export function HeroSection({
                     type="button"
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.97 }}
-                    onClick={() => handleSelectPlatformSample(platform)}
-                    title={`${platformLabel} — ${dict.hero.trySampleSuffix}`}
+                    onClick={() => handleSelectPlatform(platform)}
+                    title={`${platformLabel} — ${dict.hero.selectPlatformHint}`}
                     className={`group relative inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium backdrop-blur-md transition-all duration-200 ${
                       platform.featured
                         ? "border-purple-400/45 bg-purple-500/[0.14] text-purple-100 shadow-[0_0_24px_-4px_rgba(168,85,247,0.5),inset_0_1px_0_0_rgba(255,255,255,0.16)] hover:border-purple-300/70 hover:bg-purple-500/[0.22] hover:shadow-[0_0_30px_-2px_rgba(168,85,247,0.7)]"

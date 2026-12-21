@@ -1,7 +1,7 @@
 {
   "metadata": {
     "homeTitle": "SaveVideoHub — Free Video, MP3 & Steam Trailer Downloader",
-    "homeDescription": "Download 4K/1080p MP4 videos and 320kbps MP3 audio in one click from YouTube, Steam game trailers, TikTok, Instagram, Facebook, X, and Dailymotion. Fast, free, and ad-free.",
+    "homeDescription": "Download 4K/1080p MP4 videos and 320kbps MP3 audio in one click from YouTube, Steam game trailers, TikTok, Instagram, Facebook, X, Dailymotion, and Reddit. Fast, free, and ad-free.",
     "keywords": [
       "video downloader",
       "mp3 downloader",
@@ -10,7 +10,8 @@
       "tiktok no watermark downloader",
       "instagram reels downloader",
       "twitter x video downloader",
-      "dailymotion video downloader"
+      "dailymotion video downloader",
+      "reddit video downloader"
     ]
   },
   "navbar": {
@@ -31,6 +32,7 @@
     "facebook": "Facebook",
     "x": "X",
     "dailymotion": "Dailymotion",
+    "reddit": "Reddit",
     "steam": "Steam Trailer"
   },
   "hero": {
@@ -46,24 +48,13 @@
     "submitBtn": "Download / Fetch",
     "fetchingBtn": "Fetching...",
     "supportedPlatformsLabel": "Supported Platforms",
-    "trySampleSuffix": "try sample link",
+    "selectPlatformHint": "select platform",
     "detectedPlatformPrefix": "Detected platform:",
     "waitingLinkTitle": "Waiting for link",
-    "tryExampleLabel": "Try an Example:",
-    "tryExamples": [
-      {
-        "label": "Cyberpunk 2077 (Steam)",
-        "url": "https://store.steampowered.com/app/1091500/Cyberpunk_2077/"
-      },
-      {
-        "label": "Elden Ring (Steam)",
-        "url": "https://store.steampowered.com/app/1245620/ELDEN_RING/"
-      }
-    ],
     "errors": {
       "emptyUrl": "Please enter a video or Steam trailer link to continue.",
       "invalidUrl": "Invalid URL format. Please enter a valid http/https video or Steam link.",
-      "unsupportedPlatform": "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, or Steam link.",
+      "unsupportedPlatform": "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit, or Steam link.",
       "blockedPlatform": "This platform is not supported.",
       "clipboardEmpty": "No link was found in your clipboard.",
       "clipboardDenied": "Clipboard permission denied. You can paste the link using Ctrl+V.",
@@ -95,6 +86,7 @@
     "screenshotTitle": "Screenshot",
     "screenshotBadge": "1080p HD",
     "openDownloadBtn": "Open / Download",
+    "redditSeparateStreamsNote": "Reddit delivers video (MP4) and audio as separate streams.",
     "noTrailersMessage": "No video trailers were found for this game.",
     "noImagesMessage": "No screenshots or cover art were found for this game.",
     "youtube": {
@@ -182,7 +174,7 @@
     "items": [
       {
         "question": "Which platforms does SaveVideoHub support?",
-        "answer": "We support YouTube, Steam Trailers (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), and Dailymotion. Pasted URLs are detected automatically."
+        "answer": "We support YouTube, Steam Trailers (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), Dailymotion, and Reddit. Pasted URLs are detected automatically."
       },
       {
         "question": "Do I need an API key to download Steam game trailers?",
@@ -247,7 +239,7 @@
         {
           "heading": "3. Third-Party Platforms",
           "paragraphs": [
-            "SaveVideoHub only surfaces direct stream URLs provided publicly by supported platforms (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion). Each external platform remains governed by its own privacy policy."
+            "SaveVideoHub only surfaces direct stream URLs provided publicly by supported platforms (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit). Each external platform remains governed by its own privacy policy."
           ]
         }
       ]
@@ -419,7 +411,7 @@
       "headingPrefix": "Steam Game Trailer",
       "headingHighlight": "MP4 1080p Downloader",
       "heroDescription": "Paste any Steam Store game URL to extract all official MP4 1080p and HD game trailers in one clean grid—zero API keys needed.",
-      "inputPlaceholder": "Paste https://store.steampowered.com/app/1091500/... here",
+      "inputPlaceholder": "https://store.steampowered.com/app/...",
       "stepsTitle": "How to Download Steam Game Trailers in 3 Steps",
       "stepsSubtitle": "Extract high-definition MP4 1080p gameplay and launch trailers directly from Steam Store pages.",
       "steps": [
@@ -669,6 +661,59 @@
         {
           "question": "Can I download Dailymotion audio as MP3?",
           "answer": "Yes. Whenever an audio stream is available, you can download it from the 'Audio (MP3)' tab."
+        }
+      ]
+    },
+    "reddit": {
+      "slug": "reddit-video-downloader",
+      "platformId": "reddit",
+      "navLabel": "Reddit Downloader",
+      "metaTitle": "Reddit Video & Audio Downloader — HD MP4 & Short Links",
+      "metaDescription": "Download Reddit videos (reddit.com, redd.it, and /s/ share links) in HD MP4 with separate audio track detection—free and with zero software.",
+      "keywords": [
+        "reddit video downloader",
+        "reddit video with sound",
+        "redd.it video downloader",
+        "reddit mp4 downloader"
+      ],
+      "badgeText": "HD MP4 Video & Separate Audio Support",
+      "headingPrefix": "Reddit",
+      "headingHighlight": "Video Downloader",
+      "heroDescription": "Paste any Reddit post, redd.it, or /s/ share link to grab the HD MP4 video and separate audio track for free.",
+      "inputPlaceholder": "Paste https://www.reddit.com/r/.../comments/... here",
+      "stepsTitle": "How to Download Reddit Videos in 3 Steps",
+      "stepsSubtitle": "Quick guide for full Reddit post links and mobile /s/ or redd.it share URLs.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the Reddit Post Link",
+          "description": "Use the Share button in the Reddit app or copy the post URL (/comments/..., redd.it/..., or /s/...) from your browser."
+        },
+        {
+          "number": "02",
+          "title": "Paste into SaveVideoHub",
+          "description": "Paste the link above and click 'Download / Fetch'. Short links resolve automatically and extract the MP4 and audio streams."
+        },
+        {
+          "number": "03",
+          "title": "Save MP4 Video & Audio",
+          "description": "Click the HD MP4 download button—and the Audio button whenever an audio stream is available—to save directly."
+        }
+      ],
+      "faqTitle": "Reddit Video Downloader FAQ",
+      "faqSubtitle": "Common questions about Reddit MP4 videos, short share links, and audio tracks.",
+      "faqs": [
+        {
+          "question": "Do short redd.it and /s/ share links work?",
+          "answer": "Yes. Mobile /r/.../s/... share links and redd.it/... short URLs automatically follow redirects to the full Reddit post."
+        },
+        {
+          "question": "Why does Reddit show a separate audio button?",
+          "answer": "Reddit serves video and audio as separate DASH streams. Whenever an audio track exists, we verify it and display an 'Audio' download option alongside the MP4 video."
+        },
+        {
+          "question": "Can I download image-only or text Reddit posts?",
+          "answer": "No. Only Reddit posts containing a hosted Reddit video are supported."
         }
       ]
     }

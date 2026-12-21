@@ -201,13 +201,21 @@ function QualityButtonGrid({
               className="group/btn relative flex flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-white/[0.045] px-3.5 py-2.5 text-left transition-all duration-200 hover:border-purple-400/50 hover:bg-purple-500/[0.14] hover:shadow-[0_0_24px_-4px_rgba(168,85,247,0.55),inset_0_1px_0_0_rgba(255,255,255,0.16)]"
             >
               <div className="flex items-center justify-between gap-1.5">
-                <span className="font-display text-sm font-bold text-white">
-                  {option.label}
+                <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-white">
+                  {option.format === "mp3" && (
+                    <Music className="h-3.5 w-3.5 shrink-0 text-cyan-300" aria-hidden="true" />
+                  )}
+                  <span>{option.label}</span>
                 </span>
                 {option.badge ? (
                   <span className="rounded-full border border-purple-400/35 bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-purple-200">
                     {option.badge}
                   </span>
+                ) : option.format === "mp3" ? (
+                  <Music
+                    className="h-3.5 w-3.5 text-cyan-300 transition-transform duration-200 group-hover/btn:scale-110"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <Download
                     className="h-3.5 w-3.5 text-zinc-400 transition-transform duration-200 group-hover/btn:translate-y-0.5 group-hover/btn:text-purple-200"
@@ -786,6 +794,19 @@ export function DownloadCard({
                 lang={lang}
                 dict={dict}
               />
+            ) : result.platform === "reddit" ? (
+              <div className="space-y-3">
+                <QualityButtonGrid
+                  options={[...result.videoOptions, ...result.audioOptions]}
+                  activeTab="mp4"
+                  labels={labels}
+                />
+                {result.audioOptions.length > 0 && (
+                  <p className="text-[11px] text-zinc-400">
+                    {labels.redditSeparateStreamsNote}
+                  </p>
+                )}
+              </div>
             ) : (
               <div className="space-y-3">
                 {result.audioOptions.length > 0 && (

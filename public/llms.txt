@@ -10,7 +10,8 @@
 - **Instagram (`instagram.com`, `instagr.am`)**: Public Reels, video posts, and MP3 audio extraction.
 - **Facebook (`facebook.com`, `fb.watch`)**: HD/SD MP4 video downloads.
 - **X / Twitter (`x.com`, `twitter.com`)**: 1080p/720p MP4 video and GIF-as-MP4 downloads.
-- **Dailymotion (`dailymotion.com`, `dai.ly`)**: Full HD 1080p MP4 and MP3 audio extraction.
+- **Dailymotion (`dailymotion.com`, `dai.ly`)**: Direct native extraction without external API keys. Supports HD streaming and MP4 download links.
+- **Reddit (`reddit.com`, `redd.it`, `/s/...`)**: Direct native extraction without external API keys. Supports MP4 video (`fallback_url`) and verified separate DASH audio streams.
 
 ## Bilingual URL Structure
 
@@ -24,6 +25,7 @@ The root path `/` automatically redirects users to `/tr` or `/en` based on the `
 - Instagram Reels & Video Downloader: `/tr/instagram-video-indir`
 - X / Twitter Video Downloader: `/tr/twitter-video-indir`
 - Dailymotion Video Downloader: `/tr/dailymotion-video-indir`
+- Reddit Video Downloader: `/tr/reddit-video-indir`
 
 ### English (`/en`)
 - Home: `/en`
@@ -33,6 +35,7 @@ The root path `/` automatically redirects users to `/tr` or `/en` based on the `
 - Instagram Reels & Video Downloader: `/en/instagram-video-downloader`
 - X / Twitter Video Downloader: `/en/twitter-video-downloader`
 - Dailymotion Video Downloader: `/en/dailymotion-video-downloader`
+- Reddit Video Downloader: `/en/reddit-video-downloader`
 
 ## Technical Endpoints & Metadata
 

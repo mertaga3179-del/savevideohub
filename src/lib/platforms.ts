@@ -5,6 +5,7 @@ export type PlatformId =
   | "facebook"
   | "x"
   | "dailymotion"
+  | "reddit"
   | "steam";
 
 export interface PlatformInfo {
@@ -14,7 +15,7 @@ export interface PlatformInfo {
   glowColor: string;
   badgeBorderClass: string;
   badgeBgClass: string;
-  sampleUrl: string;
+  placeholderHint: string;
   featured?: boolean;
 }
 
@@ -26,7 +27,7 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
     glowColor: "rgba(248, 113, 113, 0.35)",
     badgeBorderClass: "hover:border-red-400/30",
     badgeBgClass: "hover:bg-red-500/[0.08]",
-    sampleUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    placeholderHint: "https://www.youtube.com/watch?v=...",
   },
   {
     id: "tiktok",
@@ -35,7 +36,7 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
     glowColor: "rgba(34, 211, 238, 0.32)",
     badgeBorderClass: "hover:border-cyan-400/30",
     badgeBgClass: "hover:bg-cyan-500/[0.08]",
-    sampleUrl: "https://www.tiktok.com/@scout2015/video/6718335390845095173",
+    placeholderHint: "https://www.tiktok.com/@.../video/...",
   },
   {
     id: "instagram",
@@ -44,7 +45,7 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
     glowColor: "rgba(244, 114, 182, 0.35)",
     badgeBorderClass: "hover:border-pink-400/30",
     badgeBgClass: "hover:bg-pink-500/[0.08]",
-    sampleUrl: "https://www.instagram.com/reel/C8xYzExample/",
+    placeholderHint: "https://www.instagram.com/reel/...",
   },
   {
     id: "facebook",
@@ -53,7 +54,7 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
     glowColor: "rgba(96, 165, 250, 0.35)",
     badgeBorderClass: "hover:border-blue-400/30",
     badgeBgClass: "hover:bg-blue-500/[0.08]",
-    sampleUrl: "https://www.facebook.com/watch/?v=10153231379946729",
+    placeholderHint: "https://www.facebook.com/watch/?v=...",
   },
   {
     id: "x",
@@ -62,7 +63,7 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
     glowColor: "rgba(244, 244, 245, 0.25)",
     badgeBorderClass: "hover:border-white/25",
     badgeBgClass: "hover:bg-white/[0.08]",
-    sampleUrl: "https://x.com/Steam/status/1780000000000000000",
+    placeholderHint: "https://x.com/.../status/...",
   },
   {
     id: "dailymotion",
@@ -71,7 +72,16 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
     glowColor: "rgba(56, 189, 248, 0.35)",
     badgeBorderClass: "hover:border-sky-400/30",
     badgeBgClass: "hover:bg-sky-500/[0.08]",
-    sampleUrl: "https://www.dailymotion.com/video/x8example",
+    placeholderHint: "https://www.dailymotion.com/video/...",
+  },
+  {
+    id: "reddit",
+    name: "Reddit",
+    accentClass: "text-orange-400",
+    glowColor: "rgba(251, 146, 60, 0.35)",
+    badgeBorderClass: "hover:border-orange-400/35",
+    badgeBgClass: "hover:bg-orange-500/[0.08]",
+    placeholderHint: "https://www.reddit.com/r/.../comments/...",
   },
   {
     id: "steam",
@@ -80,7 +90,7 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
     glowColor: "rgba(168, 85, 247, 0.5)",
     badgeBorderClass: "border-purple-400/40 hover:border-purple-300/60",
     badgeBgClass: "bg-purple-500/[0.14] hover:bg-purple-500/[0.22]",
-    sampleUrl: "https://store.steampowered.com/app/1091500/Cyberpunk_2077/",
+    placeholderHint: "https://store.steampowered.com/app/...",
     featured: true,
   },
 ];
@@ -92,6 +102,7 @@ const PLATFORM_MATCHERS: Array<{ id: PlatformId; pattern: RegExp }> = [
   { id: "facebook", pattern: /(?:^|\.)(facebook\.com|fb\.watch|fb\.com)(?:\/|$)/i },
   { id: "x", pattern: /(?:^|\.)(x\.com|twitter\.com|t\.co)(?:\/|$)/i },
   { id: "dailymotion", pattern: /(?:^|\.)(dailymotion\.com|dai\.ly)(?:\/|$)/i },
+  { id: "reddit", pattern: /(?:^|\.)(reddit\.com|redd\.it)(?:\/|$)/i },
   {
     id: "steam",
     pattern: /(?:^|\.)(steampowered\.com|steamcommunity\.com|steamstatic\.com)(?:\/|$)/i,

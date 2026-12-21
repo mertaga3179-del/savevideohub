@@ -17,6 +17,10 @@ import type { Locale } from "@/lib/i18n";
 const RAPIDAPI_DEFAULT_HOST = "all-in-one-downloader-api.p.rapidapi.com";
 const RAPIDAPI_TIMEOUT_MS = 35_000;
 const STEAM_TIMEOUT_MS = 12_000;
+const DAILYMOTION_TIMEOUT_MS = 15_000;
+const REDDIT_TIMEOUT_MS = 15_000;
+const REDDIT_AUDIO_HEAD_TIMEOUT_MS = 4_500;
+const REDDIT_USER_AGENT = "SaveVideoHub/1.0 (+https://savevideohub.com)";
 
 const RATE_LIMIT_MAX = 15;
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -165,6 +169,77 @@ interface RapidApiYouTubeDownloadResponse {
   message?: string;
 }
 
+interface DailymotionQualityStream {
+  type?: string;
+  url?: string;
+}
+
+interface DailymotionMetadataResponse {
+  id?: string;
+  title?: string;
+  duration?: number;
+  owner?: {
+    screenname?: string;
+    username?: string;
+  };
+  thumbnails?: Record<string, string>;
+  qualities?: Record<string, DailymotionQualityStream[]>;
+  error?: {
+    type?: string;
+    title?: string;
+    message?: string;
+  };
+}
+
+interface RedditVideoData {
+  fallback_url?: string;
+  duration?: number;
+  width?: number;
+  height?: number;
+  has_audio?: boolean;
+}
+
+interface RedditMediaContainer {
+  reddit_video?: RedditVideoData;
+}
+
+interface RedditPreviewContainer {
+  images?: Array<{
+    source?: {
+      url?: string;
+    };
+  }>;
+}
+
+interface RedditPostData {
+  id?: string;
+  title?: string;
+  author?: string;
+  subreddit_name_prefixed?: string;
+  thumbnail?: string;
+  is_video?: boolean;
+  removed_by_category?: string | null;
+  preview?: RedditPreviewContainer;
+  secure_media?: RedditMediaContainer | null;
+  media?: RedditMediaContainer | null;
+  crosspost_parent_list?: Array<{
+    secure_media?: RedditMediaContainer | null;
+    media?: RedditMediaContainer | null;
+    preview?: RedditPreviewContainer;
+    thumbnail?: string;
+  }>;
+}
+
+interface RedditListingResponse {
+  error?: number | string;
+  message?: string;
+  data?: {
+    children?: Array<{
+      data?: RedditPostData;
+    }>;
+  };
+}
+
 const API_COPY = {
   tr: {
     rateLimitExceeded:
@@ -174,7 +249,7 @@ const API_COPY = {
       "Geçersiz URL formatı. Lütfen http/https ile başlayan bir bağlantı girin.",
     blockedPlatform: "Bu platform desteklenmiyor.",
     unsupportedPlatform:
-      "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion veya Steam bağlantısı deneyin.",
+      "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit veya Steam bağlantısı deneyin.",
     invalidYoutubeFormat:
       "Geçersiz YouTube kalite seçimi. Yalnızca 720p, 1080p, 1440p, 2160p ve MP3 desteklenir.",
     instagramVideoOnly:
@@ -199,8 +274,32 @@ const API_COPY = {
     steamPlatformName: "Steam Fragman",
     steamTrailerFallback: "Fragman",
     steamAppFallback: "Steam Uygulama",
+    dailymotionInvalidId:
+      "Geçerli bir Dailymotion video kimliği bulunamadı. Lütfen dailymotion.com/video/... veya dai.ly/... bağlantısı girin.",
+    dailymotionNotFound:
+      "Dailymotion videosu bulunamadı, silinmiş veya gizli olabilir.",
+    dailymotionPrivate:
+      "Bu Dailymotion videosu gizli, parola korumalı veya bölgenizde kısıtlı olduğu için indirilemiyor.",
+    dailymotionUnavailable:
+      "Dailymotion sunucusuna şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.",
+    autoHdLabel: "Otomatik HD",
+    redditInvalidUrl:
+      "Geçerli bir Reddit gönderi bağlantısı bulunamadı. Lütfen reddit.com/r/.../comments/..., reddit.com/r/.../s/... veya redd.it/... bağlantısı girin.",
+    redditVideoOnly: "Sadece Reddit video bağlantıları desteklenmektedir.",
+    redditNotFound:
+      "Reddit gönderisi bulunamadı, silinmiş veya kaldırılmış olabilir.",
+    redditPrivateOrBlocked:
+      "Bu Reddit gönderisi gizli bir topluluğa ait veya şu anda erişime kapalı.",
+    redditNetworkBlocked:
+      "Reddit sunucuları anonim JSON isteğini ağ güvenliği nedeniyle engelledi (403). Kısa süre sonra tekrar deneyin veya farklı bir ağdan çalıştırın.",
+    redditRateLimited:
+      "Reddit istek sınırına ulaşıldı. Lütfen kısa süre sonra tekrar deneyin.",
+    redditUnavailable:
+      "Reddit sunucularına şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.",
+    redditAudioLabel: "Ses / Audio",
+    redditAudioAsset: "MP4 Ses",
     rapidNotConfigured:
-      "Çoklu platform medya servisi henüz yapılandırılmamış. Lütfen .env.local dosyasında RAPIDAPI_KEY değişkenini tanımlayın. (Steam Fragman bağlantıları anahtar gerektirmeden çalışır.)",
+      "Çoklu platform medya servisi henüz yapılandırılmamış. Lütfen .env.local dosyasında RAPIDAPI_KEY değişkenini tanımlayın. (Steam, Dailymotion ve Reddit bağlantıları anahtar gerektirmeden çalışır.)",
     rapidUpstreamError:
       "Medya servisinden geçerli yanıt alınamadı. Bağlantının herkese açık olduğundan emin olun veya tekrar deneyin.",
     rapidNoMedia: "Bu bağlantı için indirilebilir bir medya akışı bulunamadı.",
@@ -238,7 +337,7 @@ const API_COPY = {
       "Invalid URL format. Please enter a link starting with http:// or https://.",
     blockedPlatform: "This platform is not supported.",
     unsupportedPlatform:
-      "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, or Steam link.",
+      "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit, or Steam link.",
     invalidYoutubeFormat:
       "Invalid YouTube format. Only 720p, 1080p, 1440p, 2160p, and MP3 are supported.",
     instagramVideoOnly: "Only Instagram video and Reels links are supported.",
@@ -260,8 +359,32 @@ const API_COPY = {
     steamPlatformName: "Steam Trailer",
     steamTrailerFallback: "Trailer",
     steamAppFallback: "Steam App",
+    dailymotionInvalidId:
+      "Could not extract a valid Dailymotion video ID. Please enter a dailymotion.com/video/... or dai.ly/... link.",
+    dailymotionNotFound:
+      "Dailymotion video was not found, or it may have been deleted or set to private.",
+    dailymotionPrivate:
+      "This Dailymotion video is private, password-protected, or restricted in your region.",
+    dailymotionUnavailable:
+      "Dailymotion servers are currently unreachable. Please try again shortly.",
+    autoHdLabel: "Auto HD",
+    redditInvalidUrl:
+      "Could not find a valid Reddit post URL. Please enter a reddit.com/r/.../comments/..., reddit.com/r/.../s/..., or redd.it/... link.",
+    redditVideoOnly: "Only Reddit video links are supported.",
+    redditNotFound:
+      "Reddit post was not found, or it may have been deleted or removed.",
+    redditPrivateOrBlocked:
+      "This Reddit post belongs to a private community or is currently restricted.",
+    redditNetworkBlocked:
+      "Reddit servers blocked the anonymous JSON request due to network security (403). Please try again later or from a different network.",
+    redditRateLimited:
+      "Reddit rate limit was reached. Please wait a moment and try again.",
+    redditUnavailable:
+      "Reddit servers are currently unreachable. Please try again shortly.",
+    redditAudioLabel: "Audio / Track",
+    redditAudioAsset: "MP4 Audio",
     rapidNotConfigured:
-      "Multi-platform media service is not configured yet. Please set RAPIDAPI_KEY in .env.local. (Steam Trailer links work without an API key.)",
+      "Multi-platform media service is not configured yet. Please set RAPIDAPI_KEY in .env.local. (Steam, Dailymotion, and Reddit links work without an API key.)",
     rapidUpstreamError:
       "Could not retrieve a valid response from the media provider. Make sure the link is public and try again.",
     rapidNoMedia: "No downloadable media stream was found for this URL.",
@@ -308,6 +431,174 @@ function isValidHttpUrl(rawUrl: string): boolean {
 function extractSteamAppId(url: string): string | null {
   const match = url.match(/store\.steampowered\.com\/app\/(\d+)/i);
   return match?.[1] ?? null;
+}
+
+function extractDailymotionVideoId(url: string): string | null {
+  const match = url.match(
+    /(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/)([a-z0-9]+)/i
+  );
+  return match?.[1] ?? null;
+}
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function isAllowedRedditHostname(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return (
+    lower === "reddit.com" ||
+    lower.endsWith(".reddit.com") ||
+    lower === "redd.it" ||
+    lower.endsWith(".redd.it")
+  );
+}
+
+async function resolveRedditPostUrl(rawUrl: string): Promise<string | null> {
+  let currentUrl = rawUrl;
+  let parsed: URL;
+  try {
+    parsed = new URL(currentUrl);
+  } catch {
+    return null;
+  }
+
+  if (!isAllowedRedditHostname(parsed.hostname)) {
+    return null;
+  }
+
+  const needsRedirectFollow =
+    parsed.hostname.toLowerCase().endsWith("redd.it") ||
+    /\/s\/[a-z0-9]+/i.test(parsed.pathname);
+
+  if (needsRedirectFollow) {
+    for (let hop = 0; hop < 5; hop++) {
+      let currentParsed: URL;
+      try {
+        currentParsed = new URL(currentUrl);
+      } catch {
+        break;
+      }
+
+      if (!isAllowedRedditHostname(currentParsed.hostname)) {
+        return null;
+      }
+
+      if (/\/comments\/[a-z0-9]+/i.test(currentParsed.pathname)) {
+        parsed = currentParsed;
+        break;
+      }
+
+      const response = await fetch(currentUrl, {
+        method: "GET",
+        redirect: "manual",
+        headers: {
+          "User-Agent": REDDIT_USER_AGENT,
+          Accept: "text/html,application/xhtml+xml,application/json",
+        },
+        signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
+        cache: "no-store",
+      });
+
+      const location = response.headers.get("location");
+      if (response.status >= 300 && response.status < 400 && location) {
+        await response.body?.cancel().catch(() => {});
+        const nextUrl = new URL(location, currentUrl);
+        if (!isAllowedRedditHostname(nextUrl.hostname)) {
+          return null;
+        }
+        currentUrl = nextUrl.toString();
+        parsed = nextUrl;
+        continue;
+      }
+
+      const html = await response.text().catch(() => "");
+      const canonicalMatch =
+        html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i) ??
+        html.match(/<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)["']/i);
+      if (canonicalMatch?.[1]) {
+        const canonicalUrl = new URL(decodeHtmlEntities(canonicalMatch[1]), currentUrl);
+        if (isAllowedRedditHostname(canonicalUrl.hostname)) {
+          parsed = canonicalUrl;
+          currentUrl = canonicalUrl.toString();
+        }
+      }
+      break;
+    }
+  }
+
+  // Fallback for direct redd.it/<id> short links when redirect wasn't returned
+  const cleanPath = parsed.pathname.replace(/\/+$/, "");
+  if (
+    parsed.hostname.toLowerCase().endsWith("redd.it") &&
+    /^\/[a-z0-9]{4,12}$/i.test(cleanPath)
+  ) {
+    return `https://www.reddit.com/comments${cleanPath}/.json`;
+  }
+
+  if (!/\/comments\/[a-z0-9]+/i.test(cleanPath)) {
+    return null;
+  }
+
+  return `https://www.reddit.com${cleanPath}/.json`;
+}
+
+async function resolveRedditAudioOption(
+  fallbackUrl: string,
+  hasAudioHint: boolean | undefined,
+  lang: Locale
+): Promise<MediaFormatOption | null> {
+  if (hasAudioHint === false) return null;
+  if (!/(DASH|CMAF)_[^/?]+\.mp4/i.test(fallbackUrl)) return null;
+
+  const t = API_COPY[lang];
+  const candidates: Array<{ file: string; quality: string }> = [
+    { file: "DASH_AUDIO_128.mp4", quality: "128 kbps" },
+    { file: "DASH_AUDIO_64.mp4", quality: "64 kbps" },
+    { file: "DASH_audio.mp4", quality: t.originalAudioLabel },
+  ];
+
+  const baseAudioUrl = fallbackUrl.split("?")[0];
+  const checks = await Promise.all(
+    candidates.map(async (candidate) => {
+      const candidateUrl = baseAudioUrl.replace(
+        /(?:DASH|CMAF)_[^/?]+\.mp4$/i,
+        candidate.file
+      );
+      if (candidateUrl === baseAudioUrl) return null;
+
+      try {
+        const headResp = await fetch(candidateUrl, {
+          method: "HEAD",
+          headers: { "User-Agent": REDDIT_USER_AGENT },
+          signal: AbortSignal.timeout(REDDIT_AUDIO_HEAD_TIMEOUT_MS),
+          cache: "no-store",
+        });
+        await headResp.body?.cancel().catch(() => {});
+        if (headResp.ok) {
+          return {
+            id: `reddit-audio-${candidate.file.toLowerCase()}`,
+            label: t.redditAudioLabel,
+            quality: candidate.quality,
+            size: t.redditAudioAsset,
+            format: "mp3" as const,
+            url: candidateUrl,
+            badge: t.originalBadge,
+          };
+        }
+      } catch {
+        // Ignore individual audio probe failures
+      }
+      return null;
+    })
+  );
+
+  return checks.find((item) => item !== null) ?? null;
 }
 
 function formatDuration(raw?: string | number): string | undefined {
@@ -560,6 +851,310 @@ async function handleSteamExtract(url: string, lang: Locale) {
     screenshots,
     movies: standardizedMovies,
     result: mediaResult,
+  });
+}
+
+async function handleDailymotionExtract(url: string, lang: Locale) {
+  const t = API_COPY[lang];
+  const videoId = extractDailymotionVideoId(url);
+
+  if (!videoId) {
+    return NextResponse.json({ error: t.dailymotionInvalidId }, { status: 400 });
+  }
+
+  const metadataUrl = `https://www.dailymotion.com/player/metadata/video/${encodeURIComponent(videoId)}`;
+
+  const response = await fetch(metadataUrl, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    },
+    signal: AbortSignal.timeout(DAILYMOTION_TIMEOUT_MS),
+    cache: "no-store",
+  });
+
+  if (!response.ok && response.status >= 500) {
+    return NextResponse.json(
+      { error: t.dailymotionUnavailable },
+      { status: 502 }
+    );
+  }
+
+  const data = (await response
+    .json()
+    .catch(() => null)) as DailymotionMetadataResponse | null;
+
+  if (!data) {
+    return NextResponse.json(
+      { error: t.dailymotionUnavailable },
+      { status: 502 }
+    );
+  }
+
+  if (data.error) {
+    const errText = `${data.error.type ?? ""} ${data.error.title ?? ""} ${data.error.message ?? ""}`.toLowerCase();
+    const isPrivateOrRestricted =
+      errText.includes("private") ||
+      errText.includes("password") ||
+      errText.includes("geo") ||
+      errText.includes("restrict") ||
+      errText.includes("forbidden");
+
+    return NextResponse.json(
+      { error: isPrivateOrRestricted ? t.dailymotionPrivate : t.dailymotionNotFound },
+      { status: isPrivateOrRestricted ? 403 : 404 }
+    );
+  }
+
+  // Pick highest-resolution thumbnail available
+  let bestThumbnail = "";
+  if (data.thumbnails && typeof data.thumbnails === "object") {
+    const sortedThumbs = Object.entries(data.thumbnails)
+      .filter(([, thumbUrl]) => typeof thumbUrl === "string" && thumbUrl.trim().length > 0)
+      .sort(([a], [b]) => (Number(b) || 0) - (Number(a) || 0));
+    bestThumbnail = sortedThumbs[0]?.[1]?.trim() ?? "";
+  }
+
+  // Parse qualities: prefer direct MP4 links if available, otherwise expose available quality streams
+  const mp4Options: MediaFormatOption[] = [];
+  const fallbackOptions: MediaFormatOption[] = [];
+  const seenUrls = new Set<string>();
+
+  if (data.qualities && typeof data.qualities === "object") {
+    const qualityEntries = Object.entries(data.qualities).sort(([a], [b]) => {
+      if (a === "auto") return 1;
+      if (b === "auto") return -1;
+      return (Number(b) || 0) - (Number(a) || 0);
+    });
+
+    for (const [qualityKey, streams] of qualityEntries) {
+      if (!Array.isArray(streams)) continue;
+
+      for (const stream of streams) {
+        const streamUrl = stream?.url?.trim();
+        if (!streamUrl || seenUrls.has(streamUrl)) continue;
+        seenUrls.add(streamUrl);
+
+        const mime = (stream.type || "").toLowerCase();
+        const isMp4 = mime.includes("mp4") || /\.mp4(?:\?|$)/i.test(streamUrl);
+        const label =
+          qualityKey.toLowerCase() === "auto"
+            ? t.autoHdLabel
+            : /^\d+$/.test(qualityKey)
+              ? `${qualityKey}p`
+              : qualityKey;
+
+        const option: MediaFormatOption = {
+          id: `dm-${qualityKey}-${isMp4 ? "mp4" : "hls"}`,
+          label,
+          quality: isMp4 ? "MP4" : "HLS (M3U8)",
+          size: isMp4 ? t.directLabel : t.streamLabel,
+          format: "mp4",
+          url: streamUrl,
+        };
+
+        if (isMp4) {
+          mp4Options.push(option);
+        } else {
+          fallbackOptions.push(option);
+        }
+      }
+    }
+  }
+
+  const rawVideoOptions = mp4Options.length > 0 ? mp4Options : fallbackOptions;
+  if (rawVideoOptions.length === 0) {
+    return NextResponse.json({ error: t.dailymotionNotFound }, { status: 404 });
+  }
+
+  const videoOptions: MediaFormatOption[] = rawVideoOptions.map((opt, idx) =>
+    idx === 0 ? { ...opt, badge: t.bestBadge } : opt
+  );
+
+  const result: MediaResult = {
+    id: `dailymotion-${videoId}`,
+    platform: "dailymotion",
+    platformName: "Dailymotion",
+    sourceUrl: url,
+    mediaType: "video",
+    title: data.title?.trim() || `Dailymotion ${t.mediaFallbackSuffix}`,
+    author: data.owner?.screenname || data.owner?.username,
+    thumbnail: bestThumbnail,
+    duration: formatDuration(data.duration),
+    qualityLabel: videoOptions[0]?.label,
+    videoOptions,
+    audioOptions: [],
+  };
+
+  return NextResponse.json({
+    success: true,
+    platform: "dailymotion",
+    videoId,
+    result,
+  });
+}
+
+async function handleRedditExtract(url: string, lang: Locale) {
+  const t = API_COPY[lang];
+  const jsonUrl = await resolveRedditPostUrl(url);
+
+  if (!jsonUrl) {
+    return NextResponse.json({ error: t.redditInvalidUrl }, { status: 400 });
+  }
+
+  const fetchHeaders = {
+    Accept: "application/json",
+    "User-Agent": REDDIT_USER_AGENT,
+  };
+
+  let response = await fetch(jsonUrl, {
+    method: "GET",
+    headers: fetchHeaders,
+    signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
+    cache: "no-store",
+  });
+
+  // Fallback without trailing slash before .json if WAF rejects "/.json"
+  if (response.status === 403 && jsonUrl.endsWith("/.json")) {
+    await response.body?.cancel().catch(() => {});
+    const altJsonUrl = `${jsonUrl.slice(0, -6)}.json`;
+    response = await fetch(altJsonUrl, {
+      method: "GET",
+      headers: fetchHeaders,
+      signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
+      cache: "no-store",
+    });
+  }
+
+  if (response.status === 404) {
+    return NextResponse.json({ error: t.redditNotFound }, { status: 404 });
+  }
+  if (response.status === 401 || response.status === 403) {
+    const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
+    const isHtmlBlock = contentType.includes("text/html");
+    return NextResponse.json(
+      { error: isHtmlBlock ? t.redditNetworkBlocked : t.redditPrivateOrBlocked },
+      { status: 403 }
+    );
+  }
+  if (response.status === 429) {
+    return NextResponse.json({ error: t.redditRateLimited }, { status: 429 });
+  }
+  if (!response.ok) {
+    return NextResponse.json({ error: t.redditUnavailable }, { status: 502 });
+  }
+
+  const payload = (await response.json().catch(() => null)) as
+    | RedditListingResponse[]
+    | RedditListingResponse
+    | null;
+
+  if (!payload) {
+    return NextResponse.json({ error: t.redditUnavailable }, { status: 502 });
+  }
+
+  const listing = Array.isArray(payload) ? payload[0] : payload;
+  if (listing?.error) {
+    const errCode = Number(listing.error);
+    const isPrivate = errCode === 403 || errCode === 401;
+    return NextResponse.json(
+      { error: isPrivate ? t.redditPrivateOrBlocked : t.redditNotFound },
+      { status: isPrivate ? 403 : 404 }
+    );
+  }
+
+  const post = listing?.data?.children?.[0]?.data;
+  if (!post) {
+    return NextResponse.json({ error: t.redditNotFound }, { status: 404 });
+  }
+
+  const crosspost = post.crosspost_parent_list?.[0];
+  const redditVideo =
+    post.secure_media?.reddit_video ??
+    post.media?.reddit_video ??
+    crosspost?.secure_media?.reddit_video ??
+    crosspost?.media?.reddit_video;
+
+  if (!redditVideo?.fallback_url?.trim()) {
+    const isRemovedOrDeleted =
+      Boolean(post.removed_by_category) ||
+      post.title === "[deleted by user]" ||
+      (post.author === "[deleted]" && !post.is_video);
+
+    return NextResponse.json(
+      { error: isRemovedOrDeleted ? t.redditNotFound : t.redditVideoOnly },
+      { status: isRemovedOrDeleted ? 404 : 422 }
+    );
+  }
+
+  const fallbackVideoUrl = decodeHtmlEntities(redditVideo.fallback_url.trim());
+  const rawPreviewThumb =
+    post.preview?.images?.[0]?.source?.url ??
+    crosspost?.preview?.images?.[0]?.source?.url;
+  const rawPostThumb =
+    post.thumbnail && /^https?:\/\//i.test(post.thumbnail)
+      ? post.thumbnail
+      : crosspost?.thumbnail && /^https?:\/\//i.test(crosspost.thumbnail)
+        ? crosspost.thumbnail
+        : "";
+  const thumbnail = decodeHtmlEntities(
+    (rawPreviewThumb || rawPostThumb || "").trim()
+  );
+
+  const heightLabel = redditVideo.height ? `${redditVideo.height}p` : "HD";
+  const resolutionInfo =
+    redditVideo.width && redditVideo.height
+      ? `${redditVideo.width}×${redditVideo.height} · MP4`
+      : "MP4";
+
+  const videoOptions: MediaFormatOption[] = [
+    {
+      id: `reddit-${post.id || "video"}-mp4`,
+      label: `${heightLabel} (MP4)`,
+      quality: resolutionInfo,
+      size: t.directLabel,
+      format: "mp4",
+      url: fallbackVideoUrl,
+      badge: t.bestBadge,
+    },
+  ];
+
+  const audioOption = await resolveRedditAudioOption(
+    fallbackVideoUrl,
+    redditVideo.has_audio,
+    lang
+  );
+  const audioOptions: MediaFormatOption[] = audioOption ? [audioOption] : [];
+
+  const authorLabel =
+    post.author && post.author !== "[deleted]"
+      ? post.subreddit_name_prefixed
+        ? `${post.subreddit_name_prefixed} · u/${post.author}`
+        : `u/${post.author}`
+      : post.subreddit_name_prefixed;
+
+  const result: MediaResult = {
+    id: `reddit-${post.id || Date.now()}`,
+    platform: "reddit",
+    platformName: "Reddit",
+    sourceUrl: url,
+    mediaType: "video",
+    title: post.title?.trim() || `Reddit ${t.mediaFallbackSuffix}`,
+    author: authorLabel,
+    thumbnail,
+    duration: formatDuration(redditVideo.duration),
+    qualityLabel: heightLabel,
+    videoOptions,
+    audioOptions,
+  };
+
+  return NextResponse.json({
+    success: true,
+    platform: "reddit",
+    postId: post.id,
+    result,
   });
 }
 
@@ -852,6 +1447,16 @@ export async function POST(request: Request) {
     const platform = detectPlatform(normalizedUrl);
     if (!platform) {
       return NextResponse.json({ error: t.unsupportedPlatform }, { status: 400 });
+    }
+
+    // Native free Dailymotion extractor (never sent to RapidAPI)
+    if (platform.id === "dailymotion") {
+      return await handleDailymotionExtract(normalizedUrl, lang);
+    }
+
+    // Native free Reddit extractor (never sent to RapidAPI)
+    if (platform.id === "reddit") {
+      return await handleRedditExtract(normalizedUrl, lang);
     }
 
     // YouTube 2-step flow: info first, then on-demand download only for allowed formats

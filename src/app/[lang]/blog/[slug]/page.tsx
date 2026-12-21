@@ -132,11 +132,6 @@ export default async function BlogDetailPage({
             badgeText: dict.blog.quickToolBadge,
             description: dict.blog.quickToolTitle,
             featuredPlatformId: post.platformId,
-            sampleChip: {
-              label: post.sampleLabel,
-              url: post.sampleUrl,
-              platformId: post.platformId,
-            },
           }}
         />
 
