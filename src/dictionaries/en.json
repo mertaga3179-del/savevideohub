@@ -1,0 +1,662 @@
+{
+  "metadata": {
+    "homeTitle": "SaveVideoHub — Free Video, MP3 & Steam Trailer Downloader",
+    "homeDescription": "Download 4K/1080p MP4 videos and 320kbps MP3 audio in one click from YouTube, Steam game trailers, TikTok, Instagram, Facebook, X, and Dailymotion. Fast, free, and ad-free.",
+    "keywords": [
+      "video downloader",
+      "mp3 downloader",
+      "youtube video downloader",
+      "steam trailer downloader",
+      "tiktok no watermark downloader",
+      "instagram reels downloader",
+      "twitter x video downloader",
+      "dailymotion video downloader"
+    ]
+  },
+  "navbar": {
+    "steamFeatured": "Steam Trailer",
+    "howItWorks": "How It Works",
+    "features": "Features",
+    "supported": "Supported",
+    "faq": "FAQ",
+    "blog": "Blog",
+    "homeAriaLabel": "SaveVideoHub Home",
+    "menuAriaLabel": "Main navigation",
+    "langSwitcherAria": "Language switcher"
+  },
+  "platforms": {
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "x": "X",
+    "dailymotion": "Dailymotion",
+    "steam": "Steam Trailer"
+  },
+  "hero": {
+    "badgeText": "4K Video & 320kbps MP3 Ready",
+    "headingPrefix": "Download From Every Platform",
+    "headingHighlight": "In One Click",
+    "description": "Save lossless MP4 videos or crystal-clear 320kbps MP3 audio from YouTube, Steam trailers, TikTok, and more in seconds.",
+    "inputPlaceholder": "Paste a video or Steam game trailer link here...",
+    "inputAriaLabel": "Video or MP3 download URL",
+    "clearAriaLabel": "Clear URL",
+    "pasteBtn": "Paste",
+    "pastedBtn": "Pasted",
+    "submitBtn": "Download / Fetch",
+    "fetchingBtn": "Fetching...",
+    "supportedPlatformsLabel": "Supported Platforms",
+    "trySampleSuffix": "try sample link",
+    "detectedPlatformPrefix": "Detected platform:",
+    "waitingLinkTitle": "Waiting for link",
+    "tryExampleLabel": "Try an Example:",
+    "tryExamples": [
+      {
+        "label": "Cyberpunk 2077 (Steam)",
+        "url": "https://store.steampowered.com/app/1091500/Cyberpunk_2077/"
+      },
+      {
+        "label": "Elden Ring (Steam)",
+        "url": "https://store.steampowered.com/app/1245620/ELDEN_RING/"
+      }
+    ],
+    "errors": {
+      "emptyUrl": "Please enter a video or Steam trailer link to continue.",
+      "invalidUrl": "Invalid URL format. Please enter a valid http/https video or Steam link.",
+      "unsupportedPlatform": "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, or Steam link.",
+      "clipboardEmpty": "No link was found in your clipboard.",
+      "clipboardDenied": "Clipboard permission denied. You can paste the link using Ctrl+V.",
+      "genericFetchError": "An error occurred while analyzing the link. Please try again.",
+      "networkError": "Could not reach the server. Check your internet connection and try again.",
+      "dismissErrorAria": "Dismiss error notification"
+    }
+  },
+  "loading": {
+    "statuses": [
+      "Detecting link...",
+      "Searching for highest quality..."
+    ]
+  },
+  "downloadCard": {
+    "videoTab": "Video (MP4)",
+    "audioTab": "Audio (MP3)",
+    "tabListAria": "Media format selection",
+    "noAudioMessage": "This media source does not provide a direct MP3 audio stream.",
+    "noVideoMessage": "No downloadable video stream was found for this media.",
+    "trailersFoundSuffix": "Trailers Found",
+    "steamSectionAria": "Steam Trailer Download Options",
+    "downloadSectionAria": "Download Options",
+    "steamTrailersTab": "Trailers",
+    "steamImagesTab": "Images / Cover (HD)",
+    "steamMediaModeAria": "Steam media view switcher",
+    "coverImageTitle": "Game Cover Art (Header)",
+    "coverImageBadge": "Cover HD",
+    "screenshotTitle": "Screenshot",
+    "screenshotBadge": "1080p HD",
+    "openDownloadBtn": "Open / Download",
+    "noTrailersMessage": "No video trailers were found for this game.",
+    "noImagesMessage": "No screenshots or cover art were found for this game."
+  },
+  "history": {
+    "title": "Recent Downloads",
+    "countSuffix": "items",
+    "clearAll": "Clear All",
+    "refetch": "Refetch",
+    "delete": "Delete",
+    "deleteAria": "Remove item from history",
+    "toggleAria": "Toggle recent downloads panel",
+    "empty": "No analyzed links yet."
+  },
+  "howItWorks": {
+    "badge": "Fast Workflow",
+    "stepPrefix": "STEP",
+    "title": "How to Download in 3 Steps",
+    "subtitle": "Prepare your video or MP3 right inside your browser in seconds without extra software or extensions.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Copy the Link",
+        "description": "Copy the video or store page URL from YouTube, Steam, TikTok, Instagram, Facebook, X, or Dailymotion."
+      },
+      {
+        "number": "02",
+        "title": "Paste & Analyze",
+        "description": "Paste it into the input bar above. SaveVideoHub automatically detects the platform and fetches all available streams in seconds."
+      },
+      {
+        "number": "03",
+        "title": "Pick Quality & Save",
+        "description": "Choose 1080p/4K MP4 video or 320kbps MP3 audio and save it directly to your device with a single click."
+      }
+    ]
+  },
+  "whyUs": {
+    "badge": "Advantages",
+    "title": "Why Choose Us?",
+    "subtitle": "Modern media extraction built around speed, privacy, and crisp high-resolution output.",
+    "features": [
+      {
+        "key": "fast",
+        "title": "Blazing Fast",
+        "description": "Server-side optimized resolution engine delivers direct download options in seconds.",
+        "featured": false
+      },
+      {
+        "key": "adfree",
+        "title": "Ad-Free",
+        "description": "Clean SaaS experience free from pop-ups, misleading buttons, or annoying redirects.",
+        "featured": false
+      },
+      {
+        "key": "steam",
+        "title": "Steam Supported",
+        "description": "Extract HD and MP4 1080p game trailers directly from Steam Store pages without any API key.",
+        "featured": true
+      },
+      {
+        "key": "free",
+        "title": "100% Free",
+        "description": "Download as many videos and MP3 tracks as you want with zero sign-up or daily quotas.",
+        "featured": false
+      }
+    ]
+  },
+  "faq": {
+    "badge": "FAQ",
+    "title": "Frequently Asked Questions",
+    "subtitle": "Everything you need to know about downloading videos, MP3s, and Steam game trailers.",
+    "items": [
+      {
+        "question": "Which platforms does SaveVideoHub support?",
+        "answer": "We support YouTube, Steam Trailers (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), and Dailymotion. Pasted URLs are detected automatically."
+      },
+      {
+        "question": "Do I need an API key to download Steam game trailers?",
+        "answer": "No. Steam Store game trailers are resolved directly from Steam's public store metadata and work out of the box without any external API key."
+      },
+      {
+        "question": "Can I download videos as MP3 audio files?",
+        "answer": "Yes. Switch to the 'Audio (MP3)' tab on the result card to access 320 kbps, 192 kbps, or 128 kbps audio download options whenever available."
+      },
+      {
+        "question": "Is SaveVideoHub free and does it require registration?",
+        "answer": "SaveVideoHub is completely free to use and requires no account, browser extension, or subscription."
+      },
+      {
+        "question": "Are downloaded files stored on your servers?",
+        "answer": "No. Links are analyzed on demand and media streams are delivered directly from the source CDN to your device without storing your history or files."
+      }
+    ]
+  },
+  "footer": {
+    "platformDownloadersLabel": "Platform Downloaders",
+    "platformLinksAria": "Platform landing pages",
+    "allPlatformsLabel": "All Platforms",
+    "legalLinksLabel": "Legal & Trust",
+    "legalLinksAria": "Legal and support pages",
+    "copyright": "© 2026 SaveVideoHub"
+  },
+  "legalCommon": {
+    "backHome": "Back to Home",
+    "lastUpdatedLabel": "Last Updated:",
+    "contactEmailLabel": "Official Contact Email",
+    "contactEmail": "contact@savevideohub.com",
+    "responseTimeLabel": "Response Time",
+    "responseTimeValue": "Typically within 24–48 hours",
+    "mailButton": "Send Email"
+  },
+  "legalPages": {
+    "privacy": {
+      "slug": "privacy-policy",
+      "navLabel": "Privacy Policy",
+      "badge": "Legal · Privacy",
+      "metaTitle": "Privacy Policy",
+      "metaDescription": "SaveVideoHub privacy policy: Zero video, audio, or download history is stored on our servers—your activity stays in your browser.",
+      "title": "Privacy Policy",
+      "subtitle": "A zero-storage architecture designed to respect your privacy and keep your media requests ephemeral.",
+      "lastUpdated": "Dec 21, 2026",
+      "sections": [
+        {
+          "heading": "1. Zero Media & History Storage",
+          "paragraphs": [
+            "SaveVideoHub is a link resolution tool that requires no sign-up or account. We do not permanently store the URLs you enter, the video or MP3 files you access, or your download history on our servers.",
+            "The 'Recent Downloads' panel runs strictly inside your own browser's local storage (localStorage) and can be cleared in one click at any time."
+          ]
+        },
+        {
+          "heading": "2. Technical Logs & Traffic Analytics",
+          "paragraphs": [
+            "To maintain service reliability, prevent automated abuse (rate limiting), and measure overall performance, we may process anonymized traffic metrics (Vercel Analytics) and ephemeral in-memory IP request counters.",
+            "Technical telemetry is never sold or shared with third parties to build advertising profiles."
+          ]
+        },
+        {
+          "heading": "3. Third-Party Platforms",
+          "paragraphs": [
+            "SaveVideoHub only surfaces direct stream URLs provided publicly by supported platforms (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion). Each external platform remains governed by its own privacy policy."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "slug": "terms-of-service",
+      "navLabel": "Terms of Service",
+      "badge": "Legal · Terms",
+      "metaTitle": "Terms of Service",
+      "metaDescription": "SaveVideoHub terms of service: Personal fair-use guidelines, intellectual property responsibility, and service availability.",
+      "title": "Terms of Service",
+      "subtitle": "Core guidelines and responsibilities governing your use of the SaveVideoHub web application.",
+      "lastUpdated": "Dec 21, 2026",
+      "sections": [
+        {
+          "heading": "1. Service Scope & Personal Use",
+          "paragraphs": [
+            "SaveVideoHub helps you inspect public media streams from supported URLs for personal archiving, educational reference, or permitted fair use.",
+            "You are solely responsible for ensuring that any media you access or download complies with applicable copyright laws and the originating platform's terms."
+          ]
+        },
+        {
+          "heading": "2. Prohibited Activities",
+          "paragraphs": [
+            "Automated scraping, bypassing rate limits, attempting unauthorized access to private accounts, or redistributing copyrighted media commercially is strictly prohibited."
+          ]
+        },
+        {
+          "heading": "3. Disclaimer of Warranties",
+          "paragraphs": [
+            "SaveVideoHub is provided 'as is' without warranties of uninterrupted availability, as external platform APIs or CDN structures may change at any time."
+          ]
+        }
+      ]
+    },
+    "dmca": {
+      "slug": "dmca",
+      "navLabel": "DMCA",
+      "badge": "Copyright · DMCA",
+      "metaTitle": "DMCA & Copyright Notice",
+      "metaDescription": "SaveVideoHub DMCA policy: No video or audio files are hosted on our servers; public URLs are processed on demand and valid notices are reviewed promptly.",
+      "title": "DMCA & Copyright Notice",
+      "subtitle": "Zero media files are hosted on our servers, and valid copyright complaints are reviewed and acted upon swiftly.",
+      "lastUpdated": "Dec 21, 2026",
+      "sections": [
+        {
+          "heading": "1. No Media Hosting Policy",
+          "paragraphs": [
+            "SaveVideoHub does not host, store, cache, or redistribute any video, trailer, image, or MP3 audio files on its servers. Our service solely processes publicly accessible URLs on the fly and displays direct links served by the originating platform's CDN.",
+            "To permanently remove copyrighted content from the internet, rightsholders must contact the hosting platform where the media actually resides (such as YouTube, TikTok, or Steam)."
+          ]
+        },
+        {
+          "heading": "2. Prompt Review of Valid Copyright Notices",
+          "paragraphs": [
+            "Notwithstanding the above, we respect intellectual property rights and promptly review valid DMCA or copyright notices requesting that specific public sources or URLs be blocked from resolution through SaveVideoHub."
+          ]
+        },
+        {
+          "heading": "3. Required Notice Details",
+          "paragraphs": [
+            "Please send formal copyright notices to contact@savevideohub.com including your contact details as the copyright owner or authorized agent, identification of the copyrighted work, and the exact URLs requested for restriction."
+          ]
+        }
+      ]
+    },
+    "contact": {
+      "slug": "contact",
+      "navLabel": "Contact",
+      "badge": "Support & Contact",
+      "metaTitle": "Contact",
+      "metaDescription": "Contact SaveVideoHub for technical feedback, partnership inquiries, or formal DMCA copyright notices via contact@savevideohub.com.",
+      "title": "Contact",
+      "subtitle": "Reach out directly for bug reports, feature suggestions, or copyright and legal inquiries.",
+      "lastUpdated": "Dec 21, 2026",
+      "sections": [
+        {
+          "heading": "Direct Email Support",
+          "paragraphs": [
+            "Use our official email address below to report broken platform links, share product feedback, or submit DMCA and legal inquiries."
+          ]
+        }
+      ]
+    }
+  },
+  "blog": {
+    "badge": "Guides & Tips",
+    "title": "SaveVideoHub Blog",
+    "subtitle": "Step-by-step guides for Steam 1080p trailers, watermark-free TikTok, YouTube MP3, and Instagram Reels.",
+    "metaTitle": "Blog & Download Guides — Video, MP3 & Steam Trailers",
+    "metaDescription": "Practical guides on downloading Steam 1080p game trailers, watermark-free TikTok clips, YouTube 320kbps MP3 audio, and Instagram Reels.",
+    "readGuide": "Read Guide",
+    "backToBlog": "Back to All Guides",
+    "quickToolBadge": "Try Now · Instant Link Extractor",
+    "quickToolTitle": "Paste a link and extract right away",
+    "relatedToolLabel": "Open Dedicated Downloader",
+    "allGuidesCta": "More Guides"
+  },
+  "landingPages": {
+    "youtube": {
+      "slug": "youtube-video-downloader",
+      "platformId": "youtube",
+      "navLabel": "YouTube Video & MP3",
+      "metaTitle": "YouTube Video & MP3 Downloader — 4K MP4 & 320kbps MP3",
+      "metaDescription": "Download YouTube videos in 4K, 1080p Full HD MP4 or convert them to 320kbps MP3 audio for free, fast, and ad-free.",
+      "keywords": [
+        "youtube video downloader",
+        "youtube to mp3",
+        "youtube 1080p download",
+        "youtube shorts downloader",
+        "free youtube downloader"
+      ],
+      "badgeText": "4K / 1080p MP4 & 320kbps MP3",
+      "headingPrefix": "YouTube Video &",
+      "headingHighlight": "MP3 Downloader",
+      "heroDescription": "Paste any YouTube video or Shorts URL to download 1080p Full HD MP4 or 320kbps MP3 audio in seconds.",
+      "inputPlaceholder": "Paste https://www.youtube.com/watch?v=... here",
+      "stepsTitle": "How to Download YouTube Videos in 3 Steps",
+      "stepsSubtitle": "Convert and save YouTube videos to MP4 or MP3 right from your browser without installing software.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the YouTube Link",
+          "description": "Copy the URL of the YouTube video or Shorts clip from your browser bar or the Share menu."
+        },
+        {
+          "number": "02",
+          "title": "Paste & Analyze",
+          "description": "Paste the link into the glass input box above and click 'Download / Fetch' to list every available quality."
+        },
+        {
+          "number": "03",
+          "title": "Choose MP4 or MP3",
+          "description": "Select 1080p/720p under Video (MP4) or switch to Audio (MP3) for a 320kbps audio download."
+        }
+      ],
+      "faqTitle": "YouTube Downloader FAQ",
+      "faqSubtitle": "Common questions about downloading YouTube videos and MP3s.",
+      "faqs": [
+        {
+          "question": "Does it work with YouTube Shorts?",
+          "answer": "Yes. Standard youtube.com/watch links, shortened youtu.be links, and youtube.com/shorts URLs are all supported."
+        },
+        {
+          "question": "Can I extract only MP3 audio from a YouTube video?",
+          "answer": "Yes. Once the link is fetched, select the 'Audio (MP3)' tab to pick your preferred audio bitrate."
+        },
+        {
+          "question": "Are there any daily download limits?",
+          "answer": "No. SaveVideoHub imposes no daily limits and always surfaces the highest resolutions available from the source."
+        }
+      ]
+    },
+    "steam": {
+      "slug": "steam-trailer-downloader",
+      "platformId": "steam",
+      "navLabel": "Steam Trailer Downloader",
+      "featured": true,
+      "metaTitle": "Steam Game Trailer MP4 1080p Downloader — Save Steam Trailers",
+      "metaDescription": "Download MP4 1080p game trailers and HD gameplay videos directly from any Steam Store page for free. No API key or browser extension required.",
+      "keywords": [
+        "steam trailer downloader",
+        "steam video downloader",
+        "mp4 1080p game trailer download",
+        "download steam game trailer",
+        "steam store video downloader"
+      ],
+      "badgeText": "Featured · MP4 1080p Game Trailer Download",
+      "headingPrefix": "Steam Game Trailer",
+      "headingHighlight": "MP4 1080p Downloader",
+      "heroDescription": "Paste any Steam Store game URL to extract all official MP4 1080p and HD game trailers in one clean grid—zero API keys needed.",
+      "inputPlaceholder": "Paste https://store.steampowered.com/app/1091500/... here",
+      "stepsTitle": "How to Download Steam Game Trailers in 3 Steps",
+      "stepsSubtitle": "Extract high-definition MP4 1080p gameplay and launch trailers directly from Steam Store pages.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the Steam Store URL",
+          "description": "Copy any game page URL starting with store.steampowered.com/app/... from your browser or the Steam client."
+        },
+        {
+          "number": "02",
+          "title": "Fetch Every Official Trailer",
+          "description": "Paste the link and click 'Download / Fetch'. SaveVideoHub automatically extracts every trailer into a crisp 2-column grid."
+        },
+        {
+          "number": "03",
+          "title": "Save MP4 1080p or HD Streams",
+          "description": "Click the highest quality option on any trailer card to download it for video editing, reviews, or offline viewing."
+        }
+      ],
+      "faqTitle": "Steam Trailer Downloader FAQ",
+      "faqSubtitle": "Everything about MP4 1080p game trailer downloads from Steam.",
+      "faqs": [
+        {
+          "question": "Can I download multiple trailers from a single Steam game page?",
+          "answer": "Yes. SaveVideoHub retrieves every official launch, gameplay, and update trailer listed on that Steam Store page in a multi-card grid."
+        },
+        {
+          "question": "Do I need to sign in with Steam or provide an API key?",
+          "answer": "No. Steam trailers are fetched from public Steam Store metadata without requiring login, cookies, or external API keys."
+        },
+        {
+          "question": "Which Steam URL formats are supported?",
+          "answer": "Any store.steampowered.com/app/<AppID>/... URL is automatically recognized and parsed by App ID."
+        },
+        {
+          "question": "What video quality is available for Steam game trailers?",
+          "answer": "SaveVideoHub exposes the highest resolution MP4 / HLS HD 1080p and 480p trailer streams provided by Steam's CDN."
+        }
+      ]
+    },
+    "tiktok": {
+      "slug": "tiktok-video-downloader",
+      "platformId": "tiktok",
+      "navLabel": "TikTok Downloader",
+      "metaTitle": "TikTok Video Downloader Without Watermark — HD MP4 & MP3",
+      "metaDescription": "Download TikTok videos without watermark in HD MP4 or extract MP3 audio in seconds—fast, free, and no app required.",
+      "keywords": [
+        "tiktok video downloader",
+        "tiktok downloader no watermark",
+        "download tiktok mp4",
+        "tiktok mp3 downloader"
+      ],
+      "badgeText": "No Watermark HD MP4 & Audio",
+      "headingPrefix": "No-Watermark TikTok",
+      "headingHighlight": "Video Downloader",
+      "heroDescription": "Paste any TikTok video URL to save clean HD MP4 clips without watermarks or download the sound as MP3.",
+      "inputPlaceholder": "Paste https://www.tiktok.com/@user/video/... here",
+      "stepsTitle": "How to Download TikTok Videos Without Watermark",
+      "stepsSubtitle": "Save TikTok clips on desktop or mobile browsers with zero third-party apps.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the TikTok Share Link",
+          "description": "Tap 'Share' on any TikTok video and choose 'Copy Link' from the share sheet."
+        },
+        {
+          "number": "02",
+          "title": "Analyze with SaveVideoHub",
+          "description": "Paste your tiktok.com or vm.tiktok.com link above and hit 'Download / Fetch'."
+        },
+        {
+          "number": "03",
+          "title": "Save Clean MP4 or MP3",
+          "description": "Pick the watermark-free HD MP4 option or switch to Audio (MP3) to save the track."
+        }
+      ],
+      "faqTitle": "TikTok Downloader FAQ",
+      "faqSubtitle": "Answers to common questions about watermark-free TikTok downloads.",
+      "faqs": [
+        {
+          "question": "Will downloaded TikTok videos include a watermark?",
+          "answer": "When provided by the stream source, watermark-free original HD MP4 options are prioritized at the top."
+        },
+        {
+          "question": "Do short vm.tiktok.com links work?",
+          "answer": "Yes. Both short mobile vm.tiktok.com URLs and full tiktok.com links are recognized automatically."
+        },
+        {
+          "question": "Can I save just the TikTok background audio as MP3?",
+          "answer": "Yes. Use the 'Audio (MP3)' tab on the download card to download the audio track."
+        }
+      ]
+    },
+    "instagram": {
+      "slug": "instagram-video-downloader",
+      "platformId": "instagram",
+      "navLabel": "Instagram Reels",
+      "metaTitle": "Instagram Reels & Video Downloader — HD MP4",
+      "metaDescription": "Download public Instagram Reels and post videos in crisp HD MP4 or MP3 format with zero ads or sign-up.",
+      "keywords": [
+        "instagram video downloader",
+        "instagram reels downloader",
+        "download instagram mp4",
+        "reels to mp3"
+      ],
+      "badgeText": "Reels · Post Videos · MP3",
+      "headingPrefix": "Instagram Reels &",
+      "headingHighlight": "Video Downloader",
+      "heroDescription": "Paste any public Instagram Reels or video link to download high-resolution MP4 or MP3 audio in seconds.",
+      "inputPlaceholder": "Paste https://www.instagram.com/reel/... here",
+      "stepsTitle": "How to Download Instagram Reels in 3 Steps",
+      "stepsSubtitle": "Save public Instagram Reels and videos directly to your phone or computer.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the Reels Link",
+          "description": "Open the Instagram Reel or video post, tap the share icon, and select 'Copy Link'."
+        },
+        {
+          "number": "02",
+          "title": "Paste & Extract",
+          "description": "Paste the link into the input box above; once Instagram is detected, click 'Download / Fetch'."
+        },
+        {
+          "number": "03",
+          "title": "Download in HD",
+          "description": "Choose your preferred MP4 resolution or switch to MP3 audio to save the file immediately."
+        }
+      ],
+      "faqTitle": "Instagram Downloader FAQ",
+      "faqSubtitle": "Helpful details about downloading Instagram Reels and videos.",
+      "faqs": [
+        {
+          "question": "Can I download videos from private Instagram accounts?",
+          "answer": "No. For privacy reasons, only public Instagram Reels and video posts can be accessed."
+        },
+        {
+          "question": "Can I extract audio from an Instagram Reel as MP3?",
+          "answer": "Yes. Switch to the 'Audio (MP3)' tab inside the download card after fetching the Reel."
+        },
+        {
+          "question": "Does it work on iOS, Android, and desktop?",
+          "answer": "Yes. SaveVideoHub runs entirely in your web browser across iPhone, Android, macOS, and Windows."
+        }
+      ]
+    },
+    "twitter": {
+      "slug": "twitter-video-downloader",
+      "platformId": "x",
+      "navLabel": "X / Twitter Downloader",
+      "metaTitle": "X (Twitter) Video Downloader — HD 1080p MP4 & GIF",
+      "metaDescription": "Download X and Twitter post videos and GIFs in crisp 1080p or 720p MP4 format in one click—free and fast.",
+      "keywords": [
+        "twitter video downloader",
+        "x video downloader",
+        "download twitter mp4",
+        "x gif downloader"
+      ],
+      "badgeText": "X & Twitter · 1080p MP4",
+      "headingPrefix": "X / Twitter",
+      "headingHighlight": "Video Downloader",
+      "heroDescription": "Paste any X (Twitter) post URL to save embedded videos and GIFs as high-quality MP4 files in seconds.",
+      "inputPlaceholder": "Paste https://x.com/user/status/... here",
+      "stepsTitle": "How to Download X / Twitter Videos in 3 Steps",
+      "stepsSubtitle": "Works seamlessly with both x.com and legacy twitter.com links.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the Post Link",
+          "description": "Click the share icon under the X or Twitter post containing the video and pick 'Copy link'."
+        },
+        {
+          "number": "02",
+          "title": "Auto-Detect & Analyze",
+          "description": "Paste the URL into SaveVideoHub and click 'Download / Fetch' to retrieve all video resolutions."
+        },
+        {
+          "number": "03",
+          "title": "Download Top Quality",
+          "description": "Click 1080p, 720p, or 480p MP4 to save the video straight to your device."
+        }
+      ],
+      "faqTitle": "X / Twitter Downloader FAQ",
+      "faqSubtitle": "Quick answers about downloading X and Twitter videos.",
+      "faqs": [
+        {
+          "question": "Are both x.com and twitter.com URLs supported?",
+          "answer": "Yes. Both domains as well as t.co links are automatically detected."
+        },
+        {
+          "question": "Can I download GIFs from X posts?",
+          "answer": "Yes. X serves GIFs as MP4 streams, so they appear cleanly under the Video (MP4) download options."
+        },
+        {
+          "question": "Do I need to log in to my X account?",
+          "answer": "No login is required for public X posts."
+        }
+      ]
+    },
+    "dailymotion": {
+      "slug": "dailymotion-video-downloader",
+      "platformId": "dailymotion",
+      "navLabel": "Dailymotion Downloader",
+      "metaTitle": "Dailymotion Video Downloader — Full HD MP4 & MP3",
+      "metaDescription": "Download Dailymotion videos in 1080p Full HD MP4 or MP3 audio without ads or software.",
+      "keywords": [
+        "dailymotion video downloader",
+        "dailymotion mp4 download",
+        "dailymotion to mp3",
+        "dai.ly downloader"
+      ],
+      "badgeText": "Full HD 1080p MP4 & MP3",
+      "headingPrefix": "Dailymotion",
+      "headingHighlight": "Video Downloader",
+      "heroDescription": "Paste a Dailymotion video URL to download Full HD MP4 or MP3 audio right away with zero clutter.",
+      "inputPlaceholder": "Paste https://www.dailymotion.com/video/... here",
+      "stepsTitle": "How to Download Dailymotion Videos in 3 Steps",
+      "stepsSubtitle": "Fast guide for dailymotion.com and short dai.ly video links.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Copy the Dailymotion Link",
+          "description": "Copy the browser URL or dai.ly share link of the Dailymotion video you want to save."
+        },
+        {
+          "number": "02",
+          "title": "Paste into SaveVideoHub",
+          "description": "Paste the URL above and click 'Download / Fetch' to inspect available resolutions and audio tracks."
+        },
+        {
+          "number": "03",
+          "title": "Select Quality & Download",
+          "description": "Choose 1080p, 720p, or 480p MP4—or switch to Audio (MP3)—and download instantly."
+        }
+      ],
+      "faqTitle": "Dailymotion Downloader FAQ",
+      "faqSubtitle": "Common questions about saving Dailymotion videos.",
+      "faqs": [
+        {
+          "question": "Do short dai.ly links work?",
+          "answer": "Yes. Both full dailymotion.com/video/... links and short dai.ly/... URLs are supported."
+        },
+        {
+          "question": "Which resolutions are available?",
+          "answer": "Depending on the upload, 1080p Full HD, 720p HD, and 480p SD options are displayed."
+        },
+        {
+          "question": "Can I download Dailymotion audio as MP3?",
+          "answer": "Yes. Whenever an audio stream is available, you can download it from the 'Audio (MP3)' tab."
+        }
+      ]
+    }
+  }
+}

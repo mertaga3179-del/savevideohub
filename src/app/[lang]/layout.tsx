@@ -1,0 +1,86 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import {
+  SITE_URL,
+  SUPPORTED_LOCALES,
+  getDictionary,
+  hasLocale,
+} from "@/lib/i18n";
+import "../globals.css";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+export function generateStaticParams() {
+  return SUPPORTED_LOCALES.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  const resolvedLang = hasLocale(lang) ? lang : "en";
+  const dict = await getDictionary(resolvedLang);
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: dict.metadata.homeTitle,
+      template: "%s | SaveVideoHub",
+    },
+    description: dict.metadata.homeDescription,
+    keywords: dict.metadata.keywords,
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
+  };
+}
+
+export default async function LangLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+
+  if (!hasLocale(lang)) {
+    notFound();
+  }
+
+  return (
+    <html
+      lang={lang}
+      className={`${plusJakarta.variable} ${inter.variable} dark h-full scroll-smooth antialiased`}
+    >
+      <body className="min-h-full bg-[#07070D] font-sans text-zinc-100 selection:bg-purple-500/30 selection:text-purple-100">
+        {children}
+        <Analytics />
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,664 @@
+{
+  "metadata": {
+    "homeTitle": "SaveVideoHub — Ücretsiz Video, MP3 ve Steam Fragman İndirici",
+    "homeDescription": "YouTube, Steam oyun fragmanı, TikTok, Instagram, Facebook, X ve Dailymotion üzerinden tek tıkla yüksek kaliteli 4K/1080p MP4 video ve 320kbps MP3 indirin. Ücretsiz, hızlı ve reklamsız.",
+    "keywords": [
+      "video indir",
+      "mp3 indir",
+      "youtube video indir",
+      "steam fragman indir",
+      "tiktok filigransız video indir",
+      "instagram reels indir",
+      "twitter x video indir",
+      "facebook video indir",
+      "dailymotion video indir"
+    ]
+  },
+  "navbar": {
+    "steamFeatured": "Steam Fragman",
+    "howItWorks": "Nasıl Çalışır?",
+    "features": "Özellikler",
+    "supported": "Desteklenenler",
+    "faq": "SSS",
+    "blog": "Blog",
+    "homeAriaLabel": "SaveVideoHub Ana Sayfa",
+    "menuAriaLabel": "Ana menü",
+    "langSwitcherAria": "Dil seçici"
+  },
+  "platforms": {
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "x": "X",
+    "dailymotion": "Dailymotion",
+    "steam": "Steam Fragman"
+  },
+  "hero": {
+    "badgeText": "4K Video & 320kbps MP3 Desteği",
+    "headingPrefix": "Tüm Platformlardan",
+    "headingHighlight": "Tek Tıkla İndir",
+    "description": "YouTube, Steam Fragman, TikTok ve daha fazlasından saniyeler içinde kayıpsız video veya kristal netliğinde MP3 indirin.",
+    "inputPlaceholder": "Video veya Steam fragman bağlantısını yapıştırın...",
+    "inputAriaLabel": "Video veya MP3 indirme bağlantısı",
+    "clearAriaLabel": "Bağlantıyı temizle",
+    "pasteBtn": "Yapıştır",
+    "pastedBtn": "Yapıştırıldı",
+    "submitBtn": "İndir / Getir",
+    "fetchingBtn": "Getiriliyor...",
+    "supportedPlatformsLabel": "Desteklenen Platformlar",
+    "trySampleSuffix": "örnek bağlantısını dene",
+    "detectedPlatformPrefix": "Algılanan platform:",
+    "waitingLinkTitle": "Bağlantı bekleniyor",
+    "tryExampleLabel": "Örnek Dene:",
+    "tryExamples": [
+      {
+        "label": "Cyberpunk 2077 (Steam)",
+        "url": "https://store.steampowered.com/app/1091500/Cyberpunk_2077/"
+      },
+      {
+        "label": "Elden Ring (Steam)",
+        "url": "https://store.steampowered.com/app/1245620/ELDEN_RING/"
+      }
+    ],
+    "errors": {
+      "emptyUrl": "Lütfen indirmek istediğiniz video veya Steam fragman bağlantısını girin.",
+      "invalidUrl": "Geçersiz bağlantı formatı. Lütfen geçerli bir video veya Steam linki girin.",
+      "unsupportedPlatform": "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion veya Steam bağlantısı deneyin.",
+      "clipboardEmpty": "Panoda yapıştırılacak bir bağlantı bulunamadı.",
+      "clipboardDenied": "Pano izni reddedildi. Bağlantıyı Ctrl+V ile yapıştırabilirsiniz.",
+      "genericFetchError": "Bağlantı analiz edilirken bir hata oluştu. Lütfen tekrar deneyin.",
+      "networkError": "Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+      "dismissErrorAria": "Hata bildirimini kapat"
+    }
+  },
+  "loading": {
+    "statuses": [
+      "Link algılanıyor...",
+      "En yüksek kalite aranıyor..."
+    ]
+  },
+  "downloadCard": {
+    "videoTab": "Video (MP4)",
+    "audioTab": "Ses (MP3)",
+    "tabListAria": "Medya format seçimi",
+    "noAudioMessage": "Bu medya kaynağı doğrudan MP3 ses akışı sağlamıyor.",
+    "noVideoMessage": "Bu medya için indirilebilir video akışı bulunamadı.",
+    "trailersFoundSuffix": "Fragman Bulundu",
+    "steamSectionAria": "Steam Fragman İndirme Seçenekleri",
+    "downloadSectionAria": "İndirme Seçenekleri",
+    "steamTrailersTab": "Fragmanlar",
+    "steamImagesTab": "Görseller / Kapak (HD)",
+    "steamMediaModeAria": "Steam medya görünüm seçimi",
+    "coverImageTitle": "Oyun Kapak Görseli (Header)",
+    "coverImageBadge": "Kapak HD",
+    "screenshotTitle": "Ekran Görüntüsü",
+    "screenshotBadge": "1080p HD",
+    "openDownloadBtn": "Aç / İndir",
+    "noTrailersMessage": "Bu oyun için video fragmanı bulunamadı.",
+    "noImagesMessage": "Bu oyun için ekran görüntüsü veya kapak görseli bulunamadı."
+  },
+  "history": {
+    "title": "Son İndirmeler",
+    "countSuffix": "kayıt",
+    "clearAll": "Tümünü Temizle",
+    "refetch": "Tekrar Getir",
+    "delete": "Sil",
+    "deleteAria": "Kaydı geçmişten sil",
+    "toggleAria": "Son indirmeler panelini aç veya kapat",
+    "empty": "Henüz analiz edilen bir bağlantı yok."
+  },
+  "howItWorks": {
+    "badge": "Hızlı İş Akışı",
+    "stepPrefix": "ADIM",
+    "title": "3 Adımda Nasıl İndirilir?",
+    "subtitle": "Karmaşık yazılımlar veya eklentiler olmadan, tarayıcınız üzerinden saniyeler içinde medyanızı hazırlayın.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Bağlantıyı Kopyalayın",
+        "description": "YouTube, Steam mağaza sayfası, TikTok, Instagram veya X üzerinden indirmek istediğiniz video bağlantısını kopyalayın."
+      },
+      {
+        "number": "02",
+        "title": "Yapıştırın ve Analiz Edin",
+        "description": "Yukarıdaki kutuya yapıştırın. SaveVideoHub platformu otomatik olarak algılar ve mevcut tüm medya akışlarını saniyeler içinde listeler."
+      },
+      {
+        "number": "03",
+        "title": "Kaliteyi Seçip İndirin",
+        "description": "İster 1080p/4K MP4 video, ister 320kbps MP3 ses formatını seçin; tek tıkla doğrudan cihazınıza kaydedin."
+      }
+    ]
+  },
+  "whyUs": {
+    "badge": "Avantajlar",
+    "title": "Neden Biz?",
+    "subtitle": "Hız, gizlilik ve yüksek çözünürlük odaklı modern medya indirme altyapısı.",
+    "features": [
+      {
+        "key": "fast",
+        "title": "Hızlı",
+        "description": "Sunucu tarafında optimize edilmiş çözümleme motoruyla saniyeler içinde indirme bağlantılarına ulaşın.",
+        "featured": false
+      },
+      {
+        "key": "adfree",
+        "title": "Reklamsız",
+        "description": "Açılır pencere, yanıltıcı buton veya gereksiz yönlendirmeler olmadan saf ve temiz SaaS deneyimi.",
+        "featured": false
+      },
+      {
+        "key": "steam",
+        "title": "Steam Destekli",
+        "description": "Oyun mağaza sayfalarındaki tüm HD ve 1080p Steam fragmanlarını harici anahtar olmadan doğrudan yakalayın.",
+        "featured": true
+      },
+      {
+        "key": "free",
+        "title": "Ücretsiz",
+        "description": "Üyelik, kredi kartı veya günlük kota engeli olmadan dilediğiniz kadar video ve MP3 indirin.",
+        "featured": false
+      }
+    ]
+  },
+  "faq": {
+    "badge": "Merak Edilenler",
+    "title": "Sıkça Sorulan Sorular",
+    "subtitle": "Video, MP3 ve Steam fragman indirme süreci hakkında en çok sorulan sorular.",
+    "items": [
+      {
+        "question": "SaveVideoHub hangi platformları destekliyor?",
+        "answer": "YouTube, Steam Fragman (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter) ve Dailymotion bağlantılarını destekliyoruz. Yapıştırılan URL otomatik olarak tanınır ve uygun indirme seçenekleri sunulur."
+      },
+      {
+        "question": "Steam oyun fragmanlarını indirmek için API anahtarı gerekiyor mu?",
+        "answer": "Hayır. Steam mağaza sayfalarındaki oyun fragmanları doğrudan Steam'in açık mağaza verileri üzerinden çözümlenir ve yüksek kalitede indirilebilir."
+      },
+      {
+        "question": "Videoları MP3 ses dosyası olarak indirebilir miyim?",
+        "answer": "Evet. Desteklenen medya kaynaklarında sonuç kartındaki 'Ses (MP3)' sekmesine geçerek 320 kbps, 192 kbps veya 128 kbps gibi ses kalitesi seçeneklerinden birini seçebilirsiniz."
+      },
+      {
+        "question": "SaveVideoHub kullanımı ücretli mi veya kayıt gerektiriyor mu?",
+        "answer": "Tamamen ücretsizdir ve herhangi bir hesap oluşturma, eklenti kurma veya abonelik gerektirmez. Reklamsız ve hızlı bir deneyim sunmak için tasarlanmıştır."
+      },
+      {
+        "question": "İndirilen dosyalar sunucularınızda saklanıyor mu?",
+        "answer": "Hayır. Bağlantı analizi anlık olarak gerçekleştirilir ve oluşturulan indirme bağlantıları doğrudan kaynak sunucudan cihazınıza aktarılır; geçmişiniz veya dosyalarınız depolanmaz."
+      }
+    ]
+  },
+  "footer": {
+    "platformDownloadersLabel": "Platform İndiricileri",
+    "platformLinksAria": "Platform sayfaları",
+    "allPlatformsLabel": "Tüm Platformlar",
+    "legalLinksLabel": "Yasal & Güven",
+    "legalLinksAria": "Yasal ve destek sayfaları",
+    "copyright": "© 2026 SaveVideoHub"
+  },
+  "legalCommon": {
+    "backHome": "Ana Sayfaya Dön",
+    "lastUpdatedLabel": "Son Güncelleme:",
+    "contactEmailLabel": "Resmi İletişim E-postası",
+    "contactEmail": "contact@savevideohub.com",
+    "responseTimeLabel": "Yanıt Süresi",
+    "responseTimeValue": "Genellikle 24–48 saat içinde",
+    "mailButton": "E-posta Gönder"
+  },
+  "legalPages": {
+    "privacy": {
+      "slug": "gizlilik-politikasi",
+      "navLabel": "Gizlilik Politikası",
+      "badge": "Yasal · Gizlilik",
+      "metaTitle": "Gizlilik Politikası",
+      "metaDescription": "SaveVideoHub gizlilik politikası: Sunucularımızda video, ses veya indirme geçmişi tutulmaz; verileriniz yalnızca tarayıcınızda işlenir.",
+      "title": "Gizlilik Politikası",
+      "subtitle": "Kişisel verilerinize ve gizliliğinize saygı duyan, sıfır sunucu depolamalı mimari.",
+      "lastUpdated": "21 Aralık 2026",
+      "sections": [
+        {
+          "heading": "1. Toplanmayan Veriler ve Sıfır Depolama İlkesi",
+          "paragraphs": [
+            "SaveVideoHub, kullanıcı kaydı veya üyelik gerektirmeyen bir medya bağlantı çözümleme aracıdır. Girdiğiniz URL adresleri, indirdiğiniz video veya MP3 dosyaları ve işlem geçmişiniz sunucularımızda kalıcı olarak saklanmaz.",
+            "Sitedeki 'Son İndirmeler' özelliği yalnızca sizin kendi cihazınızdaki tarayıcı yerel belleğinde (localStorage) tutulur ve istediğiniz anda tek tıkla silinebilir."
+          ]
+        },
+        {
+          "heading": "2. Teknik Günlükler ve Trafik Analizi",
+          "paragraphs": [
+            "Hizmet güvenliğini sağlamak, kötüye kullanımı önlemek (hız sınırı / rate limiting) ve site performansını iyileştirmek amacıyla anonimleştirilmiş teknik ziyaret metrikleri (Vercel Analytics) ile geçici bellek içi IP istek sayaçları kullanılabilir.",
+            "Bu teknik veriler kişisel kimliğinizi belirlemek veya reklam profili oluşturmak amacıyla üçüncü taraflarla paylaşılmaz."
+          ]
+        },
+        {
+          "heading": "3. Üçüncü Taraf Bağlantıları",
+          "paragraphs": [
+            "SaveVideoHub yalnızca herkese açık platformların sağladığı doğrudan akış bağlantılarını listeler. Harici platformların (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion) kendi gizlilik politikaları geçerlidir."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "slug": "kullanim-sartlari",
+      "navLabel": "Kullanım Şartları",
+      "badge": "Yasal · Şartlar",
+      "metaTitle": "Kullanım Şartları",
+      "metaDescription": "SaveVideoHub kullanım şartları: Kişisel ve adil kullanım kuralları, fikri mülkiyet sorumlulukları ve hizmet kapsamı.",
+      "title": "Kullanım Şartları",
+      "subtitle": "SaveVideoHub web uygulamasını kullanırken geçerli olan temel kurallar ve sorumluluklar.",
+      "lastUpdated": "21 Aralık 2026",
+      "sections": [
+        {
+          "heading": "1. Hizmetin Kapsamı ve Kişisel Kullanım",
+          "paragraphs": [
+            "SaveVideoHub, internet üzerinde herkese açık olarak paylaşılan bağlantılardaki medya akışlarını teknik olarak analiz etmenize ve kişisel arşivleme, eğitim veya izin verilen adil kullanım amaçlarıyla görüntülemenize yardımcı olur.",
+            "Kullanıcılar, indirdikleri veya eriştikleri her içeriğin bulunduğu platformun kullanım koşullarına ve geçerli telif hakkı yasalarına uymaktan bizzat sorumludur."
+          ]
+        },
+        {
+          "heading": "2. Yasaklanan Kullanımlar",
+          "paragraphs": [
+            "Hizmet altyapısını otomatik botlarla aşırı yüklemek, hız sınırlarını aşmaya çalışmak, gizli/özel hesaplara yetkisiz erişim girişiminde bulunmak veya telif hakkı ihlali oluşturacak ticari dağıtım yapmak kesinlikle yasaktır."
+          ]
+        },
+        {
+          "heading": "3. Sorumluluk Reddi",
+          "paragraphs": [
+            "SaveVideoHub 'olduğu gibi' sunulur. Üçüncü taraf platformların API veya CDN değişikliklerinden kaynaklanan geçici kesintilerden dolayı kesintisiz hizmet garantisi verilmez."
+          ]
+        }
+      ]
+    },
+    "dmca": {
+      "slug": "dmca",
+      "navLabel": "DMCA",
+      "badge": "Telif Hakkı · DMCA",
+      "metaTitle": "DMCA & Telif Hakkı Bildirimi",
+      "metaDescription": "SaveVideoHub DMCA politikası: Sunucularımızda hiçbir video veya ses dosyası barındırılmaz; geçerli telif bildirimleri hızla değerlendirilir.",
+      "title": "DMCA & Telif Hakkı Bildirimi",
+      "subtitle": "Sunucularımızda hiçbir medya dosyası barındırılmaz; telif haklarına ve hızlı bildirim süreçlerine tam saygı gösteririz.",
+      "lastUpdated": "21 Aralık 2026",
+      "sections": [
+        {
+          "heading": "1. Dosya Barındırmama Politikası",
+          "paragraphs": [
+            "SaveVideoHub sunucularında hiçbir video, fragman, görsel veya MP3 ses dosyası barındırılmaz, depolanmaz ve yeniden yayınlanmaz. Sistem yalnızca kullanıcının yapıştırdığı herkese açık URL adreslerini anlık olarak işler ve ilgili kaynağın kendi CDN bağlantısını gösterir.",
+            "Bu nedenle telifli bir içeriğin kaynak platformdan tamamen kaldırılması için öncelikle içeriğin barındırıldığı asıl platforma (YouTube, TikTok, Steam vb.) başvurmanız gerekir."
+          ]
+        },
+        {
+          "heading": "2. Geçerli Telif Hakkı Şikayetleri ve Hızlı Değerlendirme",
+          "paragraphs": [
+            "Buna rağmen belirli bir alan adının veya içerik kaynağının SaveVideoHub üzerinden çözümlenmesinin engellenmesini talep eden hak sahipleri için DMCA ve telif hakkı bildirimleri öncelikli olarak incelenir.",
+            "Geçerli ve belgelenmiş telif hakkı şikayetleri alındıktan sonra en kısa sürede değerlendirilerek gerekli teknik erişim kısıtlamaları uygulanır."
+          ]
+        },
+        {
+          "heading": "3. Bildirimde Yer Alması Gereken Bilgiler",
+          "paragraphs": [
+            "Lütfen telif hakkı bildirimlerinizi contact@savevideohub.com adresine aşağıdaki bilgilerle iletin: hak sahibi veya yetkili temsilci iletişim bilgileri, telife konu eserin tanımı ve engellenmesi talep edilen kaynak URL örnekleri."
+          ]
+        }
+      ]
+    },
+    "contact": {
+      "slug": "iletisim",
+      "navLabel": "İletişim",
+      "badge": "Destek & İletişim",
+      "metaTitle": "İletişim",
+      "metaDescription": "SaveVideoHub ile iletişime geçin: Teknik destek, geri bildirim ve DMCA telif bildirimleri için resmi iletişim kanalı.",
+      "title": "İletişim",
+      "subtitle": "Teknik geri bildirim, iş birliği talepleri ve telif hakkı bildirimleri için bize doğrudan ulaşabilirsiniz.",
+      "lastUpdated": "21 Aralık 2026",
+      "sections": [
+        {
+          "heading": "Doğrudan E-posta Desteği",
+          "paragraphs": [
+            "Platform hatalarını bildirmek, yeni özellik önerisinde bulunmak veya DMCA/yasal konularda yazışmak için aşağıdaki resmi e-posta adresimizi kullanabilirsiniz."
+          ]
+        }
+      ]
+    }
+  },
+  "blog": {
+    "badge": "Rehberler & İpuçları",
+    "title": "SaveVideoHub Blog",
+    "subtitle": "Steam oyun fragmanları, filigransız TikTok, YouTube MP3 ve Instagram Reels indirme rehberleri.",
+    "metaTitle": "Blog & İndirme Rehberleri — Video, MP3 ve Steam Fragman",
+    "metaDescription": "Steam 1080p fragman, filigransız TikTok, YouTube 320kbps MP3 ve Instagram Reels indirme hakkında güncel adım adım rehberler.",
+    "readGuide": "Rehberi Oku",
+    "backToBlog": "Tüm Rehberlere Dön",
+    "quickToolBadge": "Anında Dene · Bağlantı Çözümleyici",
+    "quickToolTitle": "Linki yapıştırıp hemen test edin",
+    "relatedToolLabel": "Özel İndirme Sayfasına Git",
+    "allGuidesCta": "Diğer Rehberler"
+  },
+  "landingPages": {
+    "youtube": {
+      "slug": "youtube-video-indir",
+      "platformId": "youtube",
+      "navLabel": "YouTube Video & MP3 İndir",
+      "metaTitle": "YouTube Video & MP3 İndirici — 4K MP4 ve 320kbps MP3",
+      "metaDescription": "YouTube videolarını 4K, 1080p Full HD MP4 veya 320kbps kristal netliğinde MP3 olarak ücretsiz, hızlı ve reklamsız indirin.",
+      "keywords": [
+        "youtube video indir",
+        "youtube mp3 indir",
+        "youtube 1080p indir",
+        "youtube dönüştürücü",
+        "ücretsiz youtube indirici"
+      ],
+      "badgeText": "4K / 1080p MP4 & 320kbps MP3",
+      "headingPrefix": "YouTube Video ve",
+      "headingHighlight": "MP3 Dönüştürücü",
+      "heroDescription": "YouTube video ve Shorts bağlantılarını yapıştırın; saniyeler içinde 1080p Full HD MP4 veya 320kbps MP3 olarak indirin.",
+      "inputPlaceholder": "https://www.youtube.com/watch?v=... bağlantısını yapıştırın",
+      "stepsTitle": "YouTube Videosu 3 Adımda Nasıl İndirilir?",
+      "stepsSubtitle": "Program kurmadan YouTube videolarını MP4 veya MP3 formatına dönüştürmek için şu adımları izleyin.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "YouTube Linkini Kopyalayın",
+          "description": "İndirmek istediğiniz YouTube videosunun veya Shorts klibinin adres çubuğundaki ya da Paylaş menüsündeki bağlantısını kopyalayın."
+        },
+        {
+          "number": "02",
+          "title": "Kutuya Yapıştırın ve Analiz Edin",
+          "description": "Bağlantıyı yukarıdaki cam efektli alana yapıştırın ve 'İndir / Getir' butonuna tıklayın; SaveVideoHub tüm çözünürlükleri listelesin."
+        },
+        {
+          "number": "03",
+          "title": "MP4 veya MP3 Seçip İndirin",
+          "description": "Video (MP4) sekmesinden 1080p/720p seçin ya da Ses (MP3) sekmesine geçerek 320kbps ses dosyasını hemen cihazınıza kaydedin."
+        }
+      ],
+      "faqTitle": "YouTube İndirici Hakkında SSS",
+      "faqSubtitle": "YouTube video ve MP3 indirme süreciyle ilgili sık sorulan sorular.",
+      "faqs": [
+        {
+          "question": "YouTube Shorts videolarını da indirebilir miyim?",
+          "answer": "Evet. Standart youtube.com/watch, youtu.be kısa bağlantıları ve youtube.com/shorts linklerinin tamamı desteklenir."
+        },
+        {
+          "question": "YouTube'dan sadece MP3 ses dosyası indirmek mümkün mü?",
+          "answer": "Evet. Bağlantı analiz edildikten sonra sonuç kartında 'Ses (MP3)' sekmesini seçerek yüksek bit hızlı MP3 indirme seçeneklerine ulaşabilirsiniz."
+        },
+        {
+          "question": "İndirilen YouTube videolarında süre veya kalite sınırı var mı?",
+          "answer": "SaveVideoHub tarafında günlük adet sınırı yoktur; kaynağın sunduğu en yüksek çözünürlük (1080p/4K dahil) seçenekler arasında listelenir."
+        }
+      ]
+    },
+    "steam": {
+      "slug": "steam-video-indir",
+      "platformId": "steam",
+      "navLabel": "Steam Fragman İndir",
+      "featured": true,
+      "metaTitle": "Steam Oyun Fragmanı MP4 1080p İndirici — Steam Trailer İndir",
+      "metaDescription": "Steam mağaza sayfalarındaki MP4 1080p oyun fragmanlarını ve tanıtım videolarını ücretsiz indirin. API anahtarı veya eklenti gerekmez.",
+      "keywords": [
+        "steam video indir",
+        "steam fragman indir",
+        "steam mp4 1080p oyun fragmanı",
+        "steam trailer indir",
+        "steam oyun videosu indir"
+      ],
+      "badgeText": "Öne Çıkan · MP4 1080p Oyun Fragmanı",
+      "headingPrefix": "Steam Oyun Fragmanı",
+      "headingHighlight": "MP4 1080p İndirici",
+      "heroDescription": "Herhangi bir Steam mağaza sayfasının linkini yapıştırın; oyuna ait tüm resmi MP4 1080p oyun fragmanlarını tek seferde yakalayın.",
+      "inputPlaceholder": "https://store.steampowered.com/app/1091500/... bağlantısını yapıştırın",
+      "stepsTitle": "Steam Oyun Fragmanları 3 Adımda Nasıl İndirilir?",
+      "stepsSubtitle": "Steam oyun sayfalarındaki tüm 1080p tanıtım ve oynanış fragmanlarını doğrudan tarayıcınızdan çıkarın.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Steam Oyun Sayfasını Kopyalayın",
+          "description": "store.steampowered.com/app/... adresindeki oyunun mağaza sayfası URL'sini tarayıcınızdan veya Steam istemcisinden kopyalayın."
+        },
+        {
+          "number": "02",
+          "title": "Fragmanları Otomatik Listeleyin",
+          "description": "Bağlantıyı yapıştırıp 'İndir / Getir' dediğinizde SaveVideoHub oyunun tüm resmi fragmanlarını 2 sütunlu şık bir ızgarada listeler."
+        },
+        {
+          "number": "03",
+          "title": "1080p Fragmanı Kaydedin",
+          "description": "Her fragman kartından HD MP4 veya akış seçeneğini seçerek video montaj, inceleme veya arşiviniz için anında indirin."
+        }
+      ],
+      "faqTitle": "Steam Fragman İndirici Hakkında SSS",
+      "faqSubtitle": "Steam MP4 1080p oyun fragmanı indirme süreci hakkında merak edilenler.",
+      "faqs": [
+        {
+          "question": "Bir Steam oyununda birden fazla fragman varsa hepsini görebilir miyim?",
+          "answer": "Evet. SaveVideoHub, Steam mağaza sayfasında yer alan tüm resmi tanıtım, oynanış ve güncelleme fragmanlarını ayrı kartlar halinde listeler."
+        },
+        {
+          "question": "Steam fragmanlarını indirmek için Steam hesabımla giriş yapmam gerekir mi?",
+          "answer": "Hayır. Herkese açık Steam mağaza verileri kullanıldığı için giriş yapmanız, eklenti kurmanız veya API anahtarı girmeniz gerekmez."
+        },
+        {
+          "question": "Hangi Steam link formatları desteklenir?",
+          "answer": "store.steampowered.com/app/<AppID>/... biçimindeki tüm oyun mağaza bağlantıları otomatik olarak tanınır ve App ID üzerinden işlenir."
+        },
+        {
+          "question": "Steam oyun fragmanları hangi kalitede sunulur?",
+          "answer": "Oyunun Steam CDN üzerinde sağladığı en yüksek çözünürlüklü MP4 / HLS HD 1080p akışları doğrudan listelenir."
+        }
+      ]
+    },
+    "tiktok": {
+      "slug": "tiktok-video-indir",
+      "platformId": "tiktok",
+      "navLabel": "TikTok Video İndir",
+      "metaTitle": "Filigransız TikTok Video İndirici — HD MP4 & MP3",
+      "metaDescription": "TikTok videolarını filigransız (watermark olmadan) yüksek kaliteli MP4 veya MP3 ses dosyası olarak saniyeler içinde indirin.",
+      "keywords": [
+        "tiktok video indir",
+        "filigransız tiktok indir",
+        "tiktok mp3 indir",
+        "tiktok watermark kaldırma"
+      ],
+      "badgeText": "Filigransız HD MP4 & Ses",
+      "headingPrefix": "Filigransız TikTok",
+      "headingHighlight": "Video İndirici",
+      "heroDescription": "TikTok video bağlantısını yapıştırın; filigran olmadan orijinal HD çözünürlükte veya MP3 ses olarak hemen indirin.",
+      "inputPlaceholder": "https://www.tiktok.com/@kullanici/video/... bağlantısını yapıştırın",
+      "stepsTitle": "Filigransız TikTok Videosu Nasıl İndirilir?",
+      "stepsSubtitle": "Hem mobil hem masaüstü tarayıcılardan ekstra uygulama kurmadan TikTok videolarını kaydedin.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "TikTok Paylaş Linkini Alın",
+          "description": "TikTok uygulamasında veya web sitesinde videonun 'Paylaş' butonuna dokunun ve 'Bağlantıyı Kopyala' seçeneğini seçin."
+        },
+        {
+          "number": "02",
+          "title": "SaveVideoHub ile Analiz Başlatın",
+          "description": "Kopyaladığınız tiktok.com veya vm.tiktok.com bağlantısını yukarıdaki kutuya yapıştırın ve 'İndir / Getir'e basın."
+        },
+        {
+          "number": "03",
+          "title": "HD MP4 veya MP3 Olarak İndirin",
+          "description": "Açılan sonuç kartından filigransız MP4 video kalitesini ya da sadece arka plan müziği için MP3 seçeneğini seçip kaydedin."
+        }
+      ],
+      "faqTitle": "TikTok Video İndirici Hakkında SSS",
+      "faqSubtitle": "Filigransız TikTok indirme ve MP3 ses çıkarma hakkında sorular.",
+      "faqs": [
+        {
+          "question": "Videolarda TikTok logosu ve kullanıcı adı filigranı olur mu?",
+          "answer": "Sağlanan akış kaynağa bağlı olarak filigransız orijinal HD MP4 seçeneği öncelikli olarak listelenir."
+        },
+        {
+          "question": "Kısa vm.tiktok.com bağlantıları çalışıyor mu?",
+          "answer": "Evet. Mobil uygulamadan kopyalanan vm.tiktok.com ve standart tiktok.com bağlantılarının tamamı otomatik algılanır."
+        },
+        {
+          "question": "TikTok seslerini sadece MP3 olarak indirebilir miyim?",
+          "answer": "Evet. Sonuç kartındaki 'Ses (MP3)' sekmesinden videonun ses akışını MP3 formatında indirebilirsiniz."
+        }
+      ]
+    },
+    "instagram": {
+      "slug": "instagram-video-indir",
+      "platformId": "instagram",
+      "navLabel": "Instagram Reels İndir",
+      "metaTitle": "Instagram Reels & Video İndirici — HD MP4",
+      "metaDescription": "Instagram Reels, gönderi videoları ve IGTV içeriklerini yüksek çözünürlüklü MP4 veya MP3 olarak hızlı ve reklamsız indirin.",
+      "keywords": [
+        "instagram video indir",
+        "instagram reels indir",
+        "reels video indirme",
+        "instagram mp4 indir"
+      ],
+      "badgeText": "Reels · Gönderi Videosu · MP3",
+      "headingPrefix": "Instagram Reels &",
+      "headingHighlight": "Video İndirici",
+      "heroDescription": "Herkese açık Instagram Reels ve video bağlantılarını yapıştırın; kalite kaybı yaşamadan MP4 veya MP3 olarak cihazınıza indirin.",
+      "inputPlaceholder": "https://www.instagram.com/reel/... bağlantısını yapıştırın",
+      "stepsTitle": "Instagram Reels 3 Adımda Nasıl İndirilir?",
+      "stepsSubtitle": "Instagram Reels ve gönderi videolarını tek tıkla cihazınıza kaydetmek için izlemeniz gereken adımlar.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Reels Bağlantısını Kopyalayın",
+          "description": "Instagram'da kaydetmek istediğiniz Reels veya video gönderisinin paylaş ikonuna dokunup 'Bağlantıyı Kopyala' deyin."
+        },
+        {
+          "number": "02",
+          "title": "Bağlantıyı Kutuyla Çözümleyin",
+          "description": "Linki yukarıdaki alana yapıştırın; Instagram ikonu otomatik algılandıktan sonra 'İndir / Getir' butonuna tıklayın."
+        },
+        {
+          "number": "03",
+          "title": "HD Kalitede Cihazınıza Alın",
+          "description": "Video (MP4) veya Ses (MP3) sekmesinden istediğiniz kalite seçeneğine tıklayarak dosyayı anında indirin."
+        }
+      ],
+      "faqTitle": "Instagram İndirici Hakkında SSS",
+      "faqSubtitle": "Instagram Reels ve video indirme hakkında sık sorulan sorular.",
+      "faqs": [
+        {
+          "question": "Gizli (özel) Instagram hesaplarından video indirebilir miyim?",
+          "answer": "Hayır. Gizlilik kuralları gereği yalnızca herkese açık Instagram hesaplarının Reels ve video paylaşımları indirilebilir."
+        },
+        {
+          "question": "Instagram Reels sesini MP3 olarak kaydedebilir miyim?",
+          "answer": "Evet. Analiz tamamlandığında 'Ses (MP3)' sekmesine geçerek ses dosyasını kolayca indirebilirsiniz."
+        },
+        {
+          "question": "iPhone, Android ve bilgisayarda çalışır mı?",
+          "answer": "Evet. SaveVideoHub tamamen tarayıcı tabanlıdır; Safari, Chrome, Edge ve mobil tarayıcılarda sorunsuz çalışır."
+        }
+      ]
+    },
+    "twitter": {
+      "slug": "twitter-video-indir",
+      "platformId": "x",
+      "navLabel": "X / Twitter Video İndir",
+      "metaTitle": "X (Twitter) Video İndirici — HD MP4 & GIF İndir",
+      "metaDescription": "X ve Twitter gönderilerindeki videoları 1080p, 720p MP4 formatında tek tıkla, hızlı ve ücretsiz olarak cihazınıza indirin.",
+      "keywords": [
+        "twitter video indir",
+        "x video indir",
+        "twitter mp4 indir",
+        "x gif indir"
+      ],
+      "badgeText": "X & Twitter · 1080p MP4",
+      "headingPrefix": "X / Twitter",
+      "headingHighlight": "Video İndirici",
+      "heroDescription": "X (Twitter) gönderi bağlantısını yapıştırın; gömülü videoları yüksek kaliteli MP4 formatında saniyeler içinde indirin.",
+      "inputPlaceholder": "https://x.com/kullanici/status/... bağlantısını yapıştırın",
+      "stepsTitle": "X / Twitter Videosu 3 Adımda Nasıl İndirilir?",
+      "stepsSubtitle": "Hem x.com hem de twitter.com bağlantılarından yüksek çözünürlüklü video indirme adımları.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Gönderi Bağlantısını Kopyalayın",
+          "description": "X veya Twitter akışında videonun bulunduğu gönderinin paylaş butonundan 'Gönderi bağlantısını kopyala'yı seçin."
+        },
+        {
+          "number": "02",
+          "title": "Otomatik Algılama ve Analiz",
+          "description": "URL'yi yukarıdaki giriş alanına yapıştırıp 'İndir / Getir' butonuna tıklayın; mevcut tüm çözünürlükler taranır."
+        },
+        {
+          "number": "03",
+          "title": "En Yüksek Kaliteyi İndirin",
+          "description": "Listelenen 1080p, 720p veya 480p MP4 seçeneklerinden birini seçerek videoyu doğrudan cihazınıza kaydedin."
+        }
+      ],
+      "faqTitle": "X / Twitter Video İndirici Hakkında SSS",
+      "faqSubtitle": "X ve Twitter video indirme ile ilgili bilmeniz gerekenler.",
+      "faqs": [
+        {
+          "question": "Hem x.com hem de eski twitter.com linkleri destekleniyor mu?",
+          "answer": "Evet. Her iki alan adı ve t.co yönlendirme bağlantıları platform algılayıcımız tarafından otomatik olarak tanınır."
+        },
+        {
+          "question": "X gönderilerindeki GIF'leri MP4 olarak indirebilir miyim?",
+          "answer": "Evet. X platformu GIF içeriklerini MP4 akışı olarak sunduğundan video kalitesi seçenekleri arasında indirilebilir."
+        },
+        {
+          "question": "İndirme işlemi için X hesabımla giriş yapmam şart mı?",
+          "answer": "Hayır. Herkese açık X gönderileri için herhangi bir hesap girişi gerekmez."
+        }
+      ]
+    },
+    "dailymotion": {
+      "slug": "dailymotion-video-indir",
+      "platformId": "dailymotion",
+      "navLabel": "Dailymotion Video İndir",
+      "metaTitle": "Dailymotion Video İndirici — Full HD MP4 & MP3",
+      "metaDescription": "Dailymotion videolarını ve belgesellerini 1080p Full HD MP4 veya MP3 formatında reklamsız ve ücretsiz olarak indirin.",
+      "keywords": [
+        "dailymotion video indir",
+        "dailymotion mp4 indir",
+        "dailymotion mp3 indir",
+        "dai.ly video indir"
+      ],
+      "badgeText": "Full HD 1080p MP4 & MP3",
+      "headingPrefix": "Dailymotion",
+      "headingHighlight": "Video İndirici",
+      "heroDescription": "Dailymotion video bağlantısını yapıştırın; HD MP4 veya MP3 formatında beklemeden doğrudan cihazınıza kaydedin.",
+      "inputPlaceholder": "https://www.dailymotion.com/video/... bağlantısını yapıştırın",
+      "stepsTitle": "Dailymotion Videosu 3 Adımda Nasıl İndirilir?",
+      "stepsSubtitle": "Dailymotion ve dai.ly kısa bağlantılarından video indirmek için hızlı rehber.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Dailymotion Linkini Kopyalayın",
+          "description": "İndirmek istediğiniz Dailymotion videosunun tarayıcı URL'sini veya dai.ly paylaşım bağlantısını kopyalayın."
+        },
+        {
+          "number": "02",
+          "title": "SaveVideoHub Kutucuğuna Yapıştırın",
+          "description": "Bağlantıyı yapıştırıp 'İndir / Getir'e tıklayın; sistem kullanılabilir tüm video ve ses kalitelerini analiz etsin."
+        },
+        {
+          "number": "03",
+          "title": "Çözünürlüğü Seçin ve İndirin",
+          "description": "1080p, 720p, 480p MP4 seçeneklerinden birini veya Ses (MP3) sekmesini kullanarak dosyanızı hemen indirin."
+        }
+      ],
+      "faqTitle": "Dailymotion İndirici Hakkında SSS",
+      "faqSubtitle": "Dailymotion videolarını indirme konusunda sık sorulan sorular.",
+      "faqs": [
+        {
+          "question": "Kısa dai.ly bağlantılarıyla da video indirebilir miyim?",
+          "answer": "Evet. Hem dailymotion.com/video/... hem de dai.ly/... kısa bağlantıları otomatik olarak tanınır."
+        },
+        {
+          "question": "Hangi video çözünürlükleri desteklenir?",
+          "answer": "Videonun yüklenme kalitesine bağlı olarak 1080p Full HD, 720p HD ve 480p SD seçenekleri listelenir."
+        },
+        {
+          "question": "Dailymotion videolarından sadece ses (MP3) çıkarabilir miyim?",
+          "answer": "Evet. Medya sağlayıcısının ses akışı sunduğu tüm içeriklerde 'Ses (MP3)' sekmesinden ses dosyasını indirebilirsiniz."
+        }
+      ]
+    }
+  }
+}
