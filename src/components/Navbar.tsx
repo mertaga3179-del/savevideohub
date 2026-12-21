@@ -54,15 +54,15 @@ export function Navbar({
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-purple-400/45 to-transparent"
       />
 
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-8">
         {/* Brand Logo + Wordmark */}
         <Link
           href={`/${lang}`}
-          className="group flex shrink-0 items-center gap-2 focus:outline-none"
+          className="group flex shrink-0 items-center gap-2 focus:outline-none sm:gap-2.5"
           aria-label={dict.navbar.homeAriaLabel}
         >
-          <SaveVideoHubLogo className="h-9 w-9 transition-transform duration-300 group-hover:scale-105" />
-          <span className="font-display text-lg font-bold tracking-tight text-white">
+          <SaveVideoHubLogo className="h-11 w-11 transition-transform duration-300 group-hover:scale-105 sm:h-12 sm:w-12" />
+          <span className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
             SaveVideo
             <span className="bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">
               Hub
