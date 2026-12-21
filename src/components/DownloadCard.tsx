@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Clock,
@@ -8,16 +8,20 @@ import {
   ExternalLink,
   Film,
   Image as ImageIcon,
+  Loader2,
   Music,
   Sparkles,
 } from "lucide-react";
+import { ErrorAlert, type ErrorNotice } from "@/components/ErrorAlert";
 import { PlatformIcon } from "@/components/icons/PlatformIcons";
-import type { Dictionary } from "@/lib/i18n";
-import type {
-  MediaFormatOption,
-  MediaResult,
-  SteamScreenshotItem,
-  SteamTrailerItem,
+import type { Dictionary, Locale } from "@/lib/i18n";
+import {
+  YOUTUBE_FORMATS,
+  type MediaFormatOption,
+  type MediaResult,
+  type SteamScreenshotItem,
+  type SteamTrailerItem,
+  type YouTubeFormat,
 } from "@/lib/media";
 import { SUPPORTED_PLATFORMS, type PlatformId } from "@/lib/platforms";
 
@@ -224,6 +228,178 @@ function QualityButtonGrid({
   );
 }
 
+function YouTubeQualityGrid({
+  sourceUrl,
+  lang,
+  dict,
+}: {
+  sourceUrl: string;
+  lang: Locale;
+  dict: Dictionary;
+}) {
+  const [loadingFormat, setLoadingFormat] = useState<YouTubeFormat | null>(null);
+  const [resolvedUrls, setResolvedUrls] = useState<
+    Partial<Record<YouTubeFormat, string>>
+  >({});
+  const [errorNotice, setErrorNotice] = useState<ErrorNotice | null>(null);
+  const errorSeqRef = useRef(0);
+
+  const ytLabels = dict.downloadCard.youtube;
+
+  const handleSelectFormat = async (format: YouTubeFormat) => {
+    if (loadingFormat) return;
+    setErrorNotice(null);
+    setLoadingFormat(format);
+
+    try {
+      const response = await fetch("/api/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: sourceUrl, format, lang }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as {
+        success?: boolean;
+        download_url?: string;
+        error?: string;
+      };
+
+      if (!response.ok || !data.download_url) {
+        errorSeqRef.current += 1;
+        setErrorNotice({
+          id: errorSeqRef.current,
+          message: data.error || ytLabels.downloadError,
+        });
+        return;
+      }
+
+      const directUrl = data.download_url;
+      setResolvedUrls((prev) => ({ ...prev, [format]: directUrl }));
+      window.open(directUrl, "_blank", "noopener,noreferrer");
+    } catch {
+      errorSeqRef.current += 1;
+      setErrorNotice({
+        id: errorSeqRef.current,
+        message: ytLabels.downloadError,
+      });
+    } finally {
+      setLoadingFormat(null);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {YOUTUBE_FORMATS.map((format) => {
+          const meta = ytLabels.formats[format];
+          const isLoading = loadingFormat === format;
+          const resolvedUrl = resolvedUrls[format];
+          const isMp3 = format === "mp3";
+
+          if (resolvedUrl) {
+            return (
+              <motion.a
+                key={format}
+                href={resolvedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.98 }}
+                className="group/btn relative flex flex-col justify-between overflow-hidden rounded-xl border border-emerald-400/50 bg-emerald-500/[0.14] px-3.5 py-2.5 text-left shadow-[0_0_24px_-4px_rgba(16,185,129,0.45),inset_0_1px_0_0_rgba(255,255,255,0.16)] transition-all duration-200 hover:border-emerald-300/70 hover:bg-emerald-500/[0.22]"
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="font-display text-sm font-bold text-white">
+                    {meta.label}
+                  </span>
+                  <ExternalLink
+                    className="h-3.5 w-3.5 shrink-0 text-emerald-300"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="truncate font-medium text-emerald-200">
+                    {ytLabels.readyLabel}
+                  </span>
+                  <span className="shrink-0 text-emerald-300/80">{meta.quality}</span>
+                </div>
+              </motion.a>
+            );
+          }
+
+          return (
+            <motion.button
+              key={format}
+              type="button"
+              disabled={Boolean(loadingFormat)}
+              onClick={() => void handleSelectFormat(format)}
+              whileHover={{ scale: loadingFormat ? 1 : 1.03, y: loadingFormat ? 0 : -1 }}
+              whileTap={{ scale: loadingFormat ? 1 : 0.98 }}
+              className={`group/btn relative flex flex-col justify-between overflow-hidden rounded-xl border px-3.5 py-2.5 text-left transition-all duration-200 disabled:cursor-wait disabled:opacity-70 ${
+                isMp3
+                  ? "border-cyan-400/30 bg-cyan-500/[0.08] hover:border-cyan-300/60 hover:bg-cyan-500/[0.16] hover:shadow-[0_0_24px_-4px_rgba(6,182,212,0.5)]"
+                  : "border-white/10 bg-white/[0.045] hover:border-purple-400/50 hover:bg-purple-500/[0.14] hover:shadow-[0_0_24px_-4px_rgba(168,85,247,0.55),inset_0_1px_0_0_rgba(255,255,255,0.16)]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="font-display text-sm font-bold text-white">
+                  {meta.label}
+                </span>
+                {isLoading ? (
+                  <Loader2
+                    className="h-3.5 w-3.5 shrink-0 animate-spin text-purple-300"
+                    aria-hidden="true"
+                  />
+                ) : meta.badge ? (
+                  <span
+                    className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${
+                      isMp3
+                        ? "border-cyan-400/40 bg-cyan-500/20 text-cyan-200"
+                        : "border-purple-400/35 bg-purple-500/20 text-purple-200"
+                    }`}
+                  >
+                    {meta.badge}
+                  </span>
+                ) : (
+                  <Download
+                    className="h-3.5 w-3.5 text-zinc-400 transition-transform duration-200 group-hover/btn:translate-y-0.5 group-hover/btn:text-purple-200"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+
+              <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+                <span className="truncate">
+                  {isLoading ? ytLabels.preparingLabel : meta.quality}
+                </span>
+                {!isLoading && (
+                  <span className="shrink-0 font-medium text-zinc-300">
+                    {isMp3 ? (
+                      <Music className="h-3 w-3 text-cyan-300" aria-hidden="true" />
+                    ) : (
+                      ytLabels.clickHint
+                    )}
+                  </span>
+                )}
+              </div>
+            </motion.button>
+          );
+        })}
+      </div>
+
+      <AnimatePresence mode="wait">
+        {errorNotice && (
+          <ErrorAlert
+            key={errorNotice.id}
+            error={errorNotice}
+            dismissAriaLabel={dict.hero.errors.dismissErrorAria}
+            onDismiss={() => setErrorNotice(null)}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 function SteamTrailerCard({
   trailer,
   index,
@@ -402,9 +578,11 @@ function SteamImagesGallery({
 
 export function DownloadCard({
   result,
+  lang,
   dict,
 }: {
   result: MediaResult;
+  lang: Locale;
   dict: Dictionary;
 }) {
   const [activeTab, setActiveTab] = useState<MediaTab>("mp4");
@@ -562,6 +740,7 @@ export function DownloadCard({
     );
   }
 
+  const isYouTube = result.platform === "youtube" && Boolean(result.sourceUrl);
   const currentOptions =
     activeTab === "mp4" ? result.videoOptions : result.audioOptions;
 
@@ -588,7 +767,7 @@ export function DownloadCard({
             />
           </div>
 
-          {/* Right Title + Tabbed Quality Selector */}
+          {/* Right Title + Quality Selector */}
           <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
             <div>
               <h2 className="line-clamp-2 font-display text-base font-bold leading-snug text-white sm:text-lg">
@@ -601,20 +780,30 @@ export function DownloadCard({
               )}
             </div>
 
-            <div className="space-y-3">
-              <FormatTabSwitcher
-                activeTab={activeTab}
-                onChange={setActiveTab}
-                layoutGroupId={`download-tab-${result.id}`}
-                labels={labels}
+            {isYouTube && result.sourceUrl ? (
+              <YouTubeQualityGrid
+                sourceUrl={result.sourceUrl}
+                lang={lang}
+                dict={dict}
               />
+            ) : (
+              <div className="space-y-3">
+                {result.audioOptions.length > 0 && (
+                  <FormatTabSwitcher
+                    activeTab={activeTab}
+                    onChange={setActiveTab}
+                    layoutGroupId={`download-tab-${result.id}`}
+                    labels={labels}
+                  />
+                )}
 
-              <QualityButtonGrid
-                options={currentOptions}
-                activeTab={activeTab}
-                labels={labels}
-              />
-            </div>
+                <QualityButtonGrid
+                  options={currentOptions}
+                  activeTab={activeTab}
+                  labels={labels}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

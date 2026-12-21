@@ -65,6 +65,7 @@
       "emptyUrl": "Lütfen indirmek istediğiniz video veya Steam fragman bağlantısını girin.",
       "invalidUrl": "Geçersiz bağlantı formatı. Lütfen geçerli bir video veya Steam linki girin.",
       "unsupportedPlatform": "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion veya Steam bağlantısı deneyin.",
+      "blockedPlatform": "Bu platform desteklenmiyor.",
       "clipboardEmpty": "Panoda yapıştırılacak bir bağlantı bulunamadı.",
       "clipboardDenied": "Pano izni reddedildi. Bağlantıyı Ctrl+V ile yapıştırabilirsiniz.",
       "genericFetchError": "Bağlantı analiz edilirken bir hata oluştu. Lütfen tekrar deneyin.",
@@ -96,7 +97,20 @@
     "screenshotBadge": "1080p HD",
     "openDownloadBtn": "Aç / İndir",
     "noTrailersMessage": "Bu oyun için video fragmanı bulunamadı.",
-    "noImagesMessage": "Bu oyun için ekran görüntüsü veya kapak görseli bulunamadı."
+    "noImagesMessage": "Bu oyun için ekran görüntüsü veya kapak görseli bulunamadı.",
+    "youtube": {
+      "preparingLabel": "Hazırlanıyor...",
+      "readyLabel": "İndirmeyi Başlat",
+      "clickHint": "Tıkla ve İndir",
+      "downloadError": "İndirme bağlantısı alınamadı. Lütfen tekrar deneyin.",
+      "formats": {
+        "720p": { "label": "720p (MP4)", "quality": "HD Video", "badge": "" },
+        "1080p": { "label": "1080p (MP4)", "quality": "Full HD", "badge": "En İyi" },
+        "1440p": { "label": "1440p / 2K (MP4)", "quality": "2K QHD", "badge": "2K" },
+        "2160p": { "label": "2160p / 4K (MP4)", "quality": "4K Ultra HD", "badge": "4K" },
+        "mp3": { "label": "MP3 (Ses)", "quality": "Yüksek Ses", "badge": "MP3" }
+      }
+    }
   },
   "history": {
     "title": "Son İndirmeler",

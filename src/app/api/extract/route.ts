@@ -1,60 +1,22 @@
 import { NextResponse } from "next/server";
-import { detectPlatform, type PlatformId } from "@/lib/platforms";
-import type {
-  MediaFormatOption,
-  MediaResult,
-  SteamScreenshotItem,
-  SteamTrailerItem,
+import {
+  detectPlatform,
+  isBlockedPlatform,
+  type PlatformId,
+} from "@/lib/platforms";
+import {
+  YOUTUBE_FORMATS,
+  type MediaFormatOption,
+  type MediaResult,
+  type SteamScreenshotItem,
+  type SteamTrailerItem,
+  type YouTubeFormat,
 } from "@/lib/media";
 import type { Locale } from "@/lib/i18n";
 
-interface SteamMovieEntry {
-  id: number;
-  name?: string;
-  thumbnail?: string;
-  webm?: {
-    "480"?: string;
-    max?: string;
-  };
-  mp4?: {
-    "480"?: string;
-    max?: string;
-  };
-  hls_h264?: string;
-  dash_h264?: string;
-  dash_av1?: string;
-}
-
-interface SteamScreenshotEntry {
-  id: number;
-  path_thumbnail?: string;
-  path_full?: string;
-}
-
-interface SteamAppDetailsResponse {
-  [appId: string]: {
-    success: boolean;
-    data?: {
-      name?: string;
-      header_image?: string;
-      developers?: string[];
-      publishers?: string[];
-      movies?: SteamMovieEntry[];
-      screenshots?: SteamScreenshotEntry[];
-    };
-  };
-}
-
-export interface StandardizedSteamMovie {
-  id: string;
-  title: string;
-  thumbnail: string;
-  mp4_max: string | null;
-  mp4_480: string | null;
-  hls_h264: string | null;
-  dash_h264: string | null;
-  dash_av1: string | null;
-}
+const RAPIDAPI_DEFAULT_HOST = "all-in-one-downloader-api.p.rapidapi.com";
+const RAPIDAPI_TIMEOUT_MS = 35_000;
+const STEAM_TIMEOUT_MS = 12_000;
 
 const RATE_LIMIT_MAX = 15;
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -118,14 +80,111 @@ function checkRateLimit(ip: string): {
   };
 }
 
+interface SteamMovieEntry {
+  id: number;
+  name?: string;
+  thumbnail?: string;
+  webm?: {
+    "480"?: string;
+    max?: string;
+  };
+  mp4?: {
+    "480"?: string;
+    max?: string;
+  };
+  hls_h264?: string;
+  dash_h264?: string;
+  dash_av1?: string;
+}
+
+interface SteamScreenshotEntry {
+  id: number;
+  path_thumbnail?: string;
+  path_full?: string;
+}
+
+interface SteamAppDetailsResponse {
+  [appId: string]: {
+    success: boolean;
+    data?: {
+      name?: string;
+      header_image?: string;
+      developers?: string[];
+      publishers?: string[];
+      movies?: SteamMovieEntry[];
+      screenshots?: SteamScreenshotEntry[];
+    };
+  };
+}
+
+export interface StandardizedSteamMovie {
+  id: string;
+  title: string;
+  thumbnail: string;
+  mp4_max: string | null;
+  mp4_480: string | null;
+  hls_h264: string | null;
+  dash_h264: string | null;
+  dash_av1: string | null;
+}
+
+interface RapidApiFetchResponse {
+  ok?: boolean;
+  type?: string;
+  title?: string;
+  caption?: string;
+  author?: string;
+  username?: string;
+  thumbnail?: string;
+  thumb?: string;
+  cover?: string;
+  duration?: string | number;
+  download_url?: string;
+  music_url?: string;
+  detail?: string;
+  message?: string;
+}
+
+interface RapidApiYouTubeInfoResponse {
+  ok?: boolean;
+  title?: string;
+  thumbnail?: string;
+  thumb?: string;
+  duration?: string | number;
+  author?: string;
+  channel?: string;
+  uploader?: string;
+  detail?: string;
+  message?: string;
+}
+
+interface RapidApiYouTubeDownloadResponse {
+  ok?: boolean;
+  download_url?: string;
+  detail?: string;
+  message?: string;
+}
+
 const API_COPY = {
   tr: {
     rateLimitExceeded:
       "Çok fazla istek gönderdiniz. Lütfen bir dakika bekleyip tekrar deneyin.",
     invalidBody: "Lütfen geçerli bir video veya Steam fragman bağlantısı gönderin.",
-    invalidUrl: "Geçersiz URL formatı. Lütfen http/https ile başlayan bir bağlantı girin.",
+    invalidUrl:
+      "Geçersiz URL formatı. Lütfen http/https ile başlayan bir bağlantı girin.",
+    blockedPlatform: "Bu platform desteklenmiyor.",
     unsupportedPlatform:
       "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion veya Steam bağlantısı deneyin.",
+    invalidYoutubeFormat:
+      "Geçersiz YouTube kalite seçimi. Yalnızca 720p, 1080p, 1440p, 2160p ve MP3 desteklenir.",
+    instagramVideoOnly:
+      "Sadece Instagram video ve Reels bağlantıları desteklenmektedir.",
+    tiktokVideoOnly:
+      "TikTok fotoğraf albümleri desteklenmemektedir. Yalnızca filigransız video bağlantıları desteklenir.",
+    facebookVideoOnly:
+      "Sadece Facebook video ve Reels bağlantıları desteklenmektedir.",
+    xVideoOrGifOnly:
+      "Sadece X (Twitter) video ve GIF bağlantıları desteklenmektedir.",
     timeout: "İstek zaman aşımına uğradı. Lütfen bağlantıyı kontrol edip tekrar deneyin.",
     serverError: "Bağlantı işlenirken beklenmeyen bir sunucu hatası oluştu.",
     steamMissingId:
@@ -141,28 +200,52 @@ const API_COPY = {
     steamTrailerFallback: "Fragman",
     steamAppFallback: "Steam Uygulama",
     rapidNotConfigured:
-      "Çoklu platform medya servisi henüz yapılandırılmamış. Lütfen .env.local dosyasında RAPIDAPI_KEY, RAPIDAPI_HOST ve RAPIDAPI_ENDPOINT değerlerini tanımlayın. (Steam Fragman bağlantıları anahtar gerektirmeden çalışır.)",
+      "Çoklu platform medya servisi henüz yapılandırılmamış. Lütfen .env.local dosyasında RAPIDAPI_KEY değişkenini tanımlayın. (Steam Fragman bağlantıları anahtar gerektirmeden çalışır.)",
     rapidUpstreamError:
-      "Harici medya sağlayıcısından yanıt alınamadı. Bağlantının herkese açık olduğundan emin olun veya daha sonra tekrar deneyin.",
-    rapidNoMedia: "Bu bağlantı için indirilebilir bir video veya ses akışı bulunamadı.",
+      "Medya servisinden geçerli yanıt alınamadı. Bağlantının herkese açık olduğundan emin olun veya tekrar deneyin.",
+    rapidNoMedia: "Bu bağlantı için indirilebilir bir medya akışı bulunamadı.",
+    detailPrivate:
+      "Bu içerik gizli bir hesaba ait veya erişime kapalı olduğu için indirilemiyor.",
+    detailNotFound:
+      "Video bulunamadı, silinmiş veya bağlantı geçersiz.",
+    detailUnavailable:
+      "Bu video şu anda ülkenizde veya medya sunucusunda erişilebilir değil.",
+    detailRateLimited:
+      "Medya sağlayıcısı geçici hız sınırına ulaştı. Lütfen birkaç saniye sonra tekrar deneyin.",
+    detailLoginRequired:
+      "Bu içeriği görüntülemek için platform girişi gerekiyor; yalnızca herkese açık videolar desteklenir.",
+    detailAgeRestricted:
+      "Yaş kısıtlamalı içerikler anonim olarak indirilemiyor.",
     bestBadge: "En İyi",
-    highBadge: "Yüksek",
+    originalBadge: "Orijinal",
     directLabel: "Doğrudan",
     streamLabel: "Akış",
-    readyLabel: "Hazır",
     maxHdLabel: "Maksimum HD",
     maxLabel: "Maksimum",
     mp4HighQuality: "MP4 · Yüksek",
     mp4SdQuality: "MP4 · SD",
-    mediaFallbackSuffix: "Medyası",
+    noWatermarkLabel: "HD Video (MP4)",
+    noWatermarkQuality: "Filigransız",
+    originalAudioLabel: "Orijinal Ses",
+    audioTrackLabel: "MP3 / Ses",
+    mediaFallbackSuffix: "Videosu",
   },
   en: {
     rateLimitExceeded:
       "Too many requests from your IP. Please wait a minute and try again.",
     invalidBody: "Please submit a valid video or Steam trailer URL.",
-    invalidUrl: "Invalid URL format. Please enter a link starting with http:// or https://.",
+    invalidUrl:
+      "Invalid URL format. Please enter a link starting with http:// or https://.",
+    blockedPlatform: "This platform is not supported.",
     unsupportedPlatform:
       "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, or Steam link.",
+    invalidYoutubeFormat:
+      "Invalid YouTube format. Only 720p, 1080p, 1440p, 2160p, and MP3 are supported.",
+    instagramVideoOnly: "Only Instagram video and Reels links are supported.",
+    tiktokVideoOnly:
+      "TikTok photo slideshows are not supported. Only video links are supported.",
+    facebookVideoOnly: "Only Facebook video and Reels links are supported.",
+    xVideoOrGifOnly: "Only X (Twitter) video and GIF links are supported.",
     timeout: "Request timed out. Please verify the link and try again.",
     serverError: "An unexpected server error occurred while processing the link.",
     steamMissingId:
@@ -178,20 +261,34 @@ const API_COPY = {
     steamTrailerFallback: "Trailer",
     steamAppFallback: "Steam App",
     rapidNotConfigured:
-      "Multi-platform media service is not configured yet. Please set RAPIDAPI_KEY, RAPIDAPI_HOST, and RAPIDAPI_ENDPOINT in .env.local. (Steam Trailer links work without an API key.)",
+      "Multi-platform media service is not configured yet. Please set RAPIDAPI_KEY in .env.local. (Steam Trailer links work without an API key.)",
     rapidUpstreamError:
-      "Could not retrieve a response from the media provider. Make sure the link is public or try again later.",
-    rapidNoMedia: "No downloadable video or audio stream was found for this URL.",
+      "Could not retrieve a valid response from the media provider. Make sure the link is public and try again.",
+    rapidNoMedia: "No downloadable media stream was found for this URL.",
+    detailPrivate:
+      "This content belongs to a private account or is restricted from public access.",
+    detailNotFound: "Video not found, deleted, or the URL is invalid.",
+    detailUnavailable:
+      "This video is currently unavailable in your region or on the source server.",
+    detailRateLimited:
+      "The upstream provider is temporarily rate limited. Please try again in a few seconds.",
+    detailLoginRequired:
+      "This content requires platform sign-in; only publicly accessible videos are supported.",
+    detailAgeRestricted:
+      "Age-restricted content cannot be downloaded anonymously.",
     bestBadge: "Best",
-    highBadge: "High",
+    originalBadge: "Original",
     directLabel: "Direct",
     streamLabel: "Stream",
-    readyLabel: "Ready",
     maxHdLabel: "Max HD",
     maxLabel: "Maximum",
     mp4HighQuality: "MP4 · High",
     mp4SdQuality: "MP4 · SD",
-    mediaFallbackSuffix: "Media",
+    noWatermarkLabel: "HD Video (MP4)",
+    noWatermarkQuality: "No Watermark",
+    originalAudioLabel: "Original Audio",
+    audioTrackLabel: "MP3 / Audio",
+    mediaFallbackSuffix: "Video",
   },
 } as const;
 
@@ -213,6 +310,67 @@ function extractSteamAppId(url: string): string | null {
   return match?.[1] ?? null;
 }
 
+function formatDuration(raw?: string | number): string | undefined {
+  if (raw === undefined || raw === null || raw === "") return undefined;
+  if (typeof raw === "string" && raw.includes(":")) return raw;
+  const totalSeconds = Number(raw);
+  if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return undefined;
+  const hours = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  const secs = Math.floor(totalSeconds % 60);
+  if (hours > 0) {
+    return `${hours}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function translateRapidApiError(
+  rawDetail: string | undefined,
+  lang: Locale
+): string {
+  const t = API_COPY[lang];
+  const detail = rawDetail?.trim() || "";
+  if (!detail) return t.rapidUpstreamError;
+
+  const lower = detail.toLowerCase();
+
+  if (lower.includes("private") || lower.includes("protected")) {
+    return t.detailPrivate;
+  }
+  if (
+    lower.includes("not found") ||
+    lower.includes("404") ||
+    lower.includes("deleted") ||
+    lower.includes("does not exist") ||
+    lower.includes("invalid url")
+  ) {
+    return t.detailNotFound;
+  }
+  if (lower.includes("login") || lower.includes("sign in") || lower.includes("auth")) {
+    return t.detailLoginRequired;
+  }
+  if (lower.includes("age") || lower.includes("mature")) {
+    return t.detailAgeRestricted;
+  }
+  if (lower.includes("rate") || lower.includes("too many") || lower.includes("429")) {
+    return t.detailRateLimited;
+  }
+  if (lower.includes("unavailable") || lower.includes("region") || lower.includes("geo")) {
+    return t.detailUnavailable;
+  }
+  if (lower.includes("album") || lower.includes("image") || lower.includes("photo") || lower.includes("carousel")) {
+    return t.rapidNoMedia;
+  }
+
+  return detail;
+}
+
+function getRapidApiConfig() {
+  const apiKey = process.env.RAPIDAPI_KEY?.trim() || "";
+  const apiHost = process.env.RAPIDAPI_HOST?.trim() || RAPIDAPI_DEFAULT_HOST;
+  return { apiKey, apiHost };
+}
+
 async function handleSteamExtract(url: string, lang: Locale) {
   const t = API_COPY[lang];
   const appId = extractSteamAppId(url);
@@ -229,7 +387,7 @@ async function handleSteamExtract(url: string, lang: Locale) {
       Accept: "application/json",
       "User-Agent": "SaveVideoHub/1.0",
     },
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(STEAM_TIMEOUT_MS),
     cache: "no-store",
   });
 
@@ -380,9 +538,11 @@ async function handleSteamExtract(url: string, lang: Locale) {
     id: `steam-${appId}`,
     platform: "steam",
     platformName: t.steamPlatformName,
+    sourceUrl: url,
     title: entry.data.name || `${t.steamAppFallback} #${appId}`,
     author,
-    thumbnail: headerImage || trailers[0]?.thumbnail || screenshots[0]?.thumbnail || "",
+    thumbnail:
+      headerImage || trailers[0]?.thumbnail || screenshots[0]?.thumbnail || "",
     headerImage,
     screenshots,
     qualityLabel: trailers[0]?.qualityLabel ?? "HD",
@@ -403,221 +563,229 @@ async function handleSteamExtract(url: string, lang: Locale) {
   });
 }
 
-interface RapidApiRawMedia {
-  url?: string;
-  quality?: string;
-  extension?: string;
-  ext?: string;
-  type?: string;
-  formattedSize?: string;
-  size?: string | number;
-}
-
-interface RapidApiGenericPayload {
-  title?: string;
-  author?: string;
-  channel?: string;
-  thumbnail?: string;
-  thumb?: string;
-  duration?: string | number;
-  medias?: RapidApiRawMedia[];
-  links?: RapidApiRawMedia[];
-  formats?: RapidApiRawMedia[];
-  url?: string;
-  mp4?: string;
-  mp3?: string;
-  error?: string;
-  message?: string;
-}
-
-function formatDuration(raw?: string | number): string | undefined {
-  if (raw === undefined || raw === null || raw === "") return undefined;
-  if (typeof raw === "string" && raw.includes(":")) return raw;
-  const totalSeconds = Number(raw);
-  if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return undefined;
-  const mins = Math.floor(totalSeconds / 60);
-  const secs = Math.floor(totalSeconds % 60);
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
-
-function normalizeRapidApiResponse(
-  payload: RapidApiGenericPayload,
-  platformId: PlatformId,
-  platformName: string,
-  lang: Locale
-): MediaResult {
+async function handleYouTubeInfo(url: string, lang: Locale) {
   const t = API_COPY[lang];
-  const rawList = payload.medias ?? payload.links ?? payload.formats ?? [];
+  const { apiKey, apiHost } = getRapidApiConfig();
 
-  const videoOptions: MediaFormatOption[] = [];
-  const audioOptions: MediaFormatOption[] = [];
+  if (!apiKey) {
+    return NextResponse.json({ error: t.rapidNotConfigured }, { status: 503 });
+  }
 
-  rawList.forEach((item, idx) => {
-    if (!item?.url) return;
-    const ext = (item.extension || item.ext || "").toLowerCase();
-    const type = (item.type || "").toLowerCase();
-    const quality = item.quality?.trim() || "HD";
-    const size =
-      item.formattedSize ||
-      (typeof item.size === "string" ? item.size : undefined) ||
-      t.readyLabel;
+  const encodedUrl = encodeURIComponent(url);
+  const endpoint = `https://${apiHost}/youtube/info?url=${encodedUrl}`;
 
-    const isAudio =
-      type === "audio" ||
-      ext === "mp3" ||
-      ext === "m4a" ||
-      ext === "aac" ||
-      /kbps|audio/i.test(quality);
-
-    if (isAudio) {
-      audioOptions.push({
-        id: `rapid-audio-${idx}`,
-        label: quality,
-        quality: ext ? ext.toUpperCase() : "MP3",
-        size,
-        format: "mp3",
-        url: item.url,
-        badge: audioOptions.length === 0 ? t.highBadge : undefined,
-      });
-    } else {
-      videoOptions.push({
-        id: `rapid-video-${idx}`,
-        label: quality,
-        quality: ext ? ext.toUpperCase() : "MP4",
-        size,
-        format: "mp4",
-        url: item.url,
-        badge: videoOptions.length === 0 ? t.bestBadge : undefined,
-      });
-    }
+  const response = await fetch(endpoint, {
+    method: "GET",
+    headers: {
+      "x-rapidapi-key": apiKey,
+      "x-rapidapi-host": apiHost,
+    },
+    signal: AbortSignal.timeout(RAPIDAPI_TIMEOUT_MS),
+    cache: "no-store",
   });
 
-  if (videoOptions.length === 0 && payload.mp4) {
-    videoOptions.push({
-      id: "rapid-mp4-direct",
-      label: "HD Video",
-      quality: "MP4",
-      size: t.directLabel,
-      format: "mp4",
-      url: payload.mp4,
-      badge: t.bestBadge,
-    });
-  } else if (videoOptions.length === 0 && payload.url) {
-    videoOptions.push({
-      id: "rapid-url-direct",
-      label: "Video",
-      quality: "MP4",
-      size: t.directLabel,
-      format: "mp4",
-      url: payload.url,
-      badge: t.bestBadge,
-    });
+  const data = (await response.json().catch(() => null)) as RapidApiYouTubeInfoResponse | null;
+
+  if (!data || data.ok === false) {
+    return NextResponse.json(
+      { error: translateRapidApiError(data?.detail || data?.message, lang) },
+      { status: 422 }
+    );
   }
 
-  if (audioOptions.length === 0 && payload.mp3) {
-    audioOptions.push({
-      id: "rapid-mp3-direct",
-      label: "320 kbps",
-      quality: "MP3",
-      size: t.directLabel,
-      format: "mp3",
-      url: payload.mp3,
-      badge: t.highBadge,
-    });
-  }
-
-  return {
-    id: `${platformId}-${Date.now()}`,
-    platform: platformId,
-    platformName,
-    title: payload.title?.trim() || `${platformName} ${t.mediaFallbackSuffix}`,
-    author: payload.author || payload.channel,
-    thumbnail: payload.thumbnail || payload.thumb || "",
-    duration: formatDuration(payload.duration),
-    qualityLabel: videoOptions[0]?.label,
-    videoOptions,
-    audioOptions,
+  const result: MediaResult = {
+    id: `youtube-${Date.now()}`,
+    platform: "youtube",
+    platformName: "YouTube",
+    sourceUrl: url,
+    mediaType: "youtube_info",
+    title: data.title?.trim() || `YouTube ${t.mediaFallbackSuffix}`,
+    author: data.author || data.channel || data.uploader,
+    thumbnail: data.thumbnail || data.thumb || "",
+    duration: formatDuration(data.duration),
+    qualityLabel: "4K / HD",
+    videoOptions: [],
+    audioOptions: [],
   };
+
+  return NextResponse.json({
+    success: true,
+    platform: "youtube",
+    result,
+  });
 }
 
-async function extractViaRapidApi(
+async function handleYouTubeDownload(
+  url: string,
+  format: YouTubeFormat,
+  lang: Locale
+) {
+  const t = API_COPY[lang];
+  const { apiKey, apiHost } = getRapidApiConfig();
+
+  if (!apiKey) {
+    return NextResponse.json({ error: t.rapidNotConfigured }, { status: 503 });
+  }
+
+  const endpoint = `https://${apiHost}/youtube/download`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-rapidapi-key": apiKey,
+      "x-rapidapi-host": apiHost,
+    },
+    body: JSON.stringify({ url, format }),
+    signal: AbortSignal.timeout(RAPIDAPI_TIMEOUT_MS),
+    cache: "no-store",
+  });
+
+  const data = (await response.json().catch(() => null)) as RapidApiYouTubeDownloadResponse | null;
+
+  if (!data || data.ok === false || !data.download_url?.trim()) {
+    return NextResponse.json(
+      { error: translateRapidApiError(data?.detail || data?.message, lang) },
+      { status: 422 }
+    );
+  }
+
+  return NextResponse.json({
+    success: true,
+    platform: "youtube",
+    format,
+    download_url: data.download_url.trim(),
+  });
+}
+
+async function handleSocialFetch(
   url: string,
   platformId: PlatformId,
   platformName: string,
   lang: Locale
 ) {
   const t = API_COPY[lang];
-  const apiKey = process.env.RAPIDAPI_KEY?.trim();
-  const apiHost = process.env.RAPIDAPI_HOST?.trim();
-  const apiEndpoint = process.env.RAPIDAPI_ENDPOINT?.trim();
 
-  if (!apiKey || !apiHost || !apiEndpoint) {
+  // Pre-URL checks to reject unsupported media types before spending API credits
+  if (platformId === "instagram" && /\/stories\//i.test(url)) {
+    return NextResponse.json({ error: t.instagramVideoOnly }, { status: 422 });
+  }
+  if (platformId === "tiktok" && /\/photo\//i.test(url)) {
+    return NextResponse.json({ error: t.tiktokVideoOnly }, { status: 422 });
+  }
+
+  const { apiKey, apiHost } = getRapidApiConfig();
+  if (!apiKey) {
     return NextResponse.json({ error: t.rapidNotConfigured }, { status: 503 });
   }
 
-  const endpointUrl = new URL(apiEndpoint);
-  const usePost = process.env.RAPIDAPI_METHOD?.toUpperCase() === "POST";
+  const encodedUrl = encodeURIComponent(url);
+  const endpoint = `https://${apiHost}/fetch?url=${encodedUrl}`;
 
-  let response: Response;
-  if (usePost) {
-    response = await fetch(endpointUrl.toString(), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-rapidapi-key": apiKey,
-        "x-rapidapi-host": apiHost,
-      },
-      body: JSON.stringify({ url }),
-      signal: AbortSignal.timeout(15000),
-      cache: "no-store",
-    });
-  } else {
-    endpointUrl.searchParams.set("url", url);
-    response = await fetch(endpointUrl.toString(), {
-      method: "GET",
-      headers: {
-        "x-rapidapi-key": apiKey,
-        "x-rapidapi-host": apiHost,
-      },
-      signal: AbortSignal.timeout(15000),
-      cache: "no-store",
-    });
-  }
+  const response = await fetch(endpoint, {
+    method: "GET",
+    headers: {
+      "x-rapidapi-key": apiKey,
+      "x-rapidapi-host": apiHost,
+    },
+    signal: AbortSignal.timeout(RAPIDAPI_TIMEOUT_MS),
+    cache: "no-store",
+  });
 
-  if (!response.ok) {
+  const data = (await response.json().catch(() => null)) as RapidApiFetchResponse | null;
+
+  if (!data || data.ok === false) {
     return NextResponse.json(
-      { error: t.rapidUpstreamError },
-      { status: response.status >= 500 ? 502 : response.status }
-    );
-  }
-
-  const payload = (await response.json()) as RapidApiGenericPayload;
-
-  if (payload.error) {
-    return NextResponse.json(
-      { error: payload.message || payload.error },
+      { error: translateRapidApiError(data?.detail || data?.message, lang) },
       { status: 422 }
     );
   }
 
-  const mediaResult = normalizeRapidApiResponse(
-    payload,
-    platformId,
-    platformName,
-    lang
-  );
+  const mediaType =
+    typeof data.type === "string" ? data.type.trim().toLowerCase() : "";
 
+  // Strict per-platform media type filters
+  if (platformId === "instagram" && mediaType !== "video") {
+    return NextResponse.json({ error: t.instagramVideoOnly }, { status: 422 });
+  }
+  if (platformId === "tiktok" && mediaType !== "video") {
+    return NextResponse.json({ error: t.tiktokVideoOnly }, { status: 422 });
+  }
+  if (platformId === "facebook" && mediaType !== "video") {
+    return NextResponse.json({ error: t.facebookVideoOnly }, { status: 422 });
+  }
+  if (platformId === "x" && mediaType !== "video" && mediaType !== "gif") {
+    return NextResponse.json({ error: t.xVideoOrGifOnly }, { status: 422 });
+  }
   if (
-    mediaResult.videoOptions.length === 0 &&
-    mediaResult.audioOptions.length === 0
+    platformId === "dailymotion" &&
+    mediaType &&
+    mediaType !== "video"
   ) {
+    return NextResponse.json({ error: t.rapidNoMedia }, { status: 422 });
+  }
+
+  const downloadUrl = data.download_url?.trim();
+  if (!downloadUrl) {
     return NextResponse.json({ error: t.rapidNoMedia }, { status: 404 });
   }
+
+  const isGif = platformId === "x" && mediaType === "gif";
+  const videoOptions: MediaFormatOption[] = [
+    {
+      id: `${platformId}-direct-video`,
+      label: isGif ? "GIF (MP4)" : t.noWatermarkLabel,
+      quality: isGif
+        ? "MP4 GIF"
+        : platformId === "tiktok"
+          ? t.noWatermarkQuality
+          : "MP4",
+      size: t.directLabel,
+      format: "mp4",
+      url: downloadUrl,
+      badge: t.bestBadge,
+    },
+  ];
+
+  const audioOptions: MediaFormatOption[] = [];
+  if (platformId === "tiktok" && data.music_url?.trim()) {
+    audioOptions.push({
+      id: "tiktok-original-audio",
+      label: t.audioTrackLabel,
+      quality: t.originalAudioLabel,
+      size: t.directLabel,
+      format: "mp3",
+      url: data.music_url.trim(),
+      badge: t.originalBadge,
+    });
+  }
+
+  const result: MediaResult = {
+    id: `${platformId}-${Date.now()}`,
+    platform: platformId,
+    platformName,
+    sourceUrl: url,
+    mediaType: isGif ? "gif" : "video",
+    title:
+      data.title?.trim() ||
+      data.caption?.trim() ||
+      `${platformName} ${t.mediaFallbackSuffix}`,
+    author: data.author || data.username,
+    thumbnail: data.thumbnail || data.thumb || data.cover || "",
+    duration: formatDuration(data.duration),
+    qualityLabel: isGif
+      ? "GIF MP4"
+      : platformId === "tiktok"
+        ? t.noWatermarkQuality
+        : "HD MP4",
+    videoOptions,
+    audioOptions,
+  };
 
   return NextResponse.json({
     success: true,
     platform: platformId,
-    result: mediaResult,
+    result,
   });
 }
 
@@ -633,6 +801,7 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => null)) as {
       url?: unknown;
       lang?: unknown;
+      format?: unknown;
     } | null;
 
     if (body?.lang === "en" || body?.lang === "tr") {
@@ -666,8 +835,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: t.invalidUrl }, { status: 400 });
     }
 
-    const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    const normalizedUrl = /^https?:\/\//i.test(rawUrl)
+      ? rawUrl
+      : `https://${rawUrl}`;
 
+    // Explicitly blocked platforms (RuTube, Likee, Pinterest)
+    if (isBlockedPlatform(normalizedUrl)) {
+      return NextResponse.json({ error: t.blockedPlatform }, { status: 400 });
+    }
+
+    // Native free Steam API (unchanged, never sent to RapidAPI)
     if (/store\.steampowered\.com\/app\//i.test(normalizedUrl)) {
       return await handleSteamExtract(normalizedUrl, lang);
     }
@@ -677,7 +854,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: t.unsupportedPlatform }, { status: 400 });
     }
 
-    return await extractViaRapidApi(normalizedUrl, platform.id, platform.name, lang);
+    // YouTube 2-step flow: info first, then on-demand download only for allowed formats
+    if (platform.id === "youtube") {
+      if (body.format !== undefined) {
+        if (
+          typeof body.format !== "string" ||
+          !YOUTUBE_FORMATS.includes(body.format as YouTubeFormat)
+        ) {
+          return NextResponse.json(
+            { error: t.invalidYoutubeFormat },
+            { status: 400 }
+          );
+        }
+        return await handleYouTubeDownload(
+          normalizedUrl,
+          body.format as YouTubeFormat,
+          lang
+        );
+      }
+      return await handleYouTubeInfo(normalizedUrl, lang);
+    }
+
+    return await handleSocialFetch(
+      normalizedUrl,
+      platform.id,
+      platform.name,
+      lang
+    );
   } catch (error) {
     const t = API_COPY[lang];
     const isTimeout =

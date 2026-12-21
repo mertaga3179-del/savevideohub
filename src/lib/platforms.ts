@@ -98,17 +98,36 @@ const PLATFORM_MATCHERS: Array<{ id: PlatformId; pattern: RegExp }> = [
   },
 ];
 
-export function detectPlatform(rawInput: string): PlatformInfo | null {
-  const trimmed = rawInput.trim();
-  if (!trimmed) return null;
+const BLOCKED_PLATFORM_PATTERNS: RegExp[] = [
+  /(?:^|\.)rutube\.ru(?:\/|$)/i,
+  /(?:^|\.)(?:likee\.video|likee\.com|like\.video)(?:\/|$)/i,
+  /(?:^|\.)(?:pinterest\.[a-z.]+|pin\.it)(?:\/|$)/i,
+];
 
-  let hostname = "";
+function extractHostname(rawInput: string): string {
+  const trimmed = rawInput.trim();
   try {
     const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-    hostname = new URL(normalized).hostname;
+    return new URL(normalized).hostname;
   } catch {
-    hostname = trimmed;
+    return trimmed;
   }
+}
+
+export function isBlockedPlatform(rawInput: string): boolean {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return false;
+  const hostname = extractHostname(trimmed);
+  return BLOCKED_PLATFORM_PATTERNS.some(
+    (pattern) => pattern.test(hostname) || pattern.test(trimmed)
+  );
+}
+
+export function detectPlatform(rawInput: string): PlatformInfo | null {
+  const trimmed = rawInput.trim();
+  if (!trimmed || isBlockedPlatform(trimmed)) return null;
+
+  const hostname = extractHostname(trimmed);
 
   for (const matcher of PLATFORM_MATCHERS) {
     if (matcher.pattern.test(hostname) || matcher.pattern.test(trimmed)) {

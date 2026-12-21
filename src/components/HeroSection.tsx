@@ -38,6 +38,7 @@ import { isValidHttpUrl, type MediaResult } from "@/lib/media";
 import {
   SUPPORTED_PLATFORMS,
   detectPlatform,
+  isBlockedPlatform,
   type PlatformId,
   type PlatformInfo,
 } from "@/lib/platforms";
@@ -169,6 +170,12 @@ export function HeroSection({
         return;
       }
 
+      if (isBlockedPlatform(trimmed)) {
+        triggerError(dict.hero.errors.blockedPlatform);
+        inputRef.current?.focus();
+        return;
+      }
+
       if (!detectPlatform(trimmed)) {
         triggerError(dict.hero.errors.unsupportedPlatform);
         inputRef.current?.focus();
@@ -215,6 +222,7 @@ export function HeroSection({
     },
     [
       addHistoryEntry,
+      dict.hero.errors.blockedPlatform,
       dict.hero.errors.emptyUrl,
       dict.hero.errors.genericFetchError,
       dict.hero.errors.invalidUrl,
@@ -636,7 +644,7 @@ export function HeroSection({
           {isFetching ? (
             <LoadingSkeleton key="loading-skeleton" statuses={dict.loading.statuses} />
           ) : result ? (
-            <DownloadCard key={result.id} result={result} dict={dict} />
+            <DownloadCard key={result.id} result={result} lang={lang} dict={dict} />
           ) : null}
         </AnimatePresence>
 

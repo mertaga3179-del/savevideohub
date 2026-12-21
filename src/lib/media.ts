@@ -1,5 +1,15 @@
 import type { PlatformId } from "@/lib/platforms";
 
+export type YouTubeFormat = "720p" | "1080p" | "1440p" | "2160p" | "mp3";
+
+export const YOUTUBE_FORMATS: YouTubeFormat[] = [
+  "720p",
+  "1080p",
+  "1440p",
+  "2160p",
+  "mp3",
+];
+
 export interface MediaFormatOption {
   id: string;
   label: string;
@@ -30,6 +40,8 @@ export interface MediaResult {
   id: string;
   platform: PlatformId;
   platformName: string;
+  sourceUrl?: string;
+  mediaType?: "video" | "gif" | "youtube_info";
   title: string;
   author?: string;
   thumbnail: string;

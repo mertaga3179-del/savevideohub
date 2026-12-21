@@ -64,6 +64,7 @@
       "emptyUrl": "Please enter a video or Steam trailer link to continue.",
       "invalidUrl": "Invalid URL format. Please enter a valid http/https video or Steam link.",
       "unsupportedPlatform": "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, or Steam link.",
+      "blockedPlatform": "This platform is not supported.",
       "clipboardEmpty": "No link was found in your clipboard.",
       "clipboardDenied": "Clipboard permission denied. You can paste the link using Ctrl+V.",
       "genericFetchError": "An error occurred while analyzing the link. Please try again.",
@@ -95,7 +96,20 @@
     "screenshotBadge": "1080p HD",
     "openDownloadBtn": "Open / Download",
     "noTrailersMessage": "No video trailers were found for this game.",
-    "noImagesMessage": "No screenshots or cover art were found for this game."
+    "noImagesMessage": "No screenshots or cover art were found for this game.",
+    "youtube": {
+      "preparingLabel": "Preparing...",
+      "readyLabel": "Start Download",
+      "clickHint": "Click to Download",
+      "downloadError": "Could not retrieve download link. Please try again.",
+      "formats": {
+        "720p": { "label": "720p (MP4)", "quality": "HD Video", "badge": "" },
+        "1080p": { "label": "1080p (MP4)", "quality": "Full HD", "badge": "Best" },
+        "1440p": { "label": "1440p / 2K (MP4)", "quality": "2K QHD", "badge": "2K" },
+        "2160p": { "label": "2160p / 4K (MP4)", "quality": "4K Ultra HD", "badge": "4K" },
+        "mp3": { "label": "MP3 (Audio)", "quality": "High Quality", "badge": "MP3" }
+      }
+    }
   },
   "history": {
     "title": "Recent Downloads",
