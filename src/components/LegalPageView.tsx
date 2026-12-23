@@ -128,9 +128,12 @@ export function LegalPageView({
                     <Mail className="h-4 w-4 text-cyan-300" aria-hidden="true" />
                     <span>{common.contactEmailLabel}</span>
                   </div>
-                  <p className="font-display text-lg font-bold text-white sm:text-xl">
+                  <a
+                    href={`mailto:${common.contactEmail}`}
+                    className="inline-block font-display text-lg font-bold text-white transition-colors hover:text-cyan-300 sm:text-xl"
+                  >
                     {common.contactEmail}
-                  </p>
+                  </a>
                   <div className="flex items-center gap-1.5 text-xs text-zinc-400">
                     <Clock className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
                     <span>

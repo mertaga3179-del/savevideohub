@@ -1,6 +1,6 @@
 # SaveVideoHub — Multi-Platform Video, MP3 & Steam Trailer Downloader
 
-> SaveVideoHub is a fast, ad-free, bilingual (Turkish & English) web application for extracting and downloading high-definition videos, MP3 audio, and Steam game trailers & HD media assets in one click.
+> SaveVideoHub (`https://savevideohub.net`) is a fast, ad-free, bilingual (Turkish & English) web application for extracting and downloading high-definition videos, MP3 audio, and Steam game trailers & HD media assets in one click.
 
 ## Supported Platforms & Media Formats
 
@@ -15,47 +15,52 @@
 - **Streamable (`streamable.com`)**: Direct native extraction without external API keys or daily quotas. Supports MP4 & mobile MP4 video downloads.
 - **Vimeo (`vimeo.com`, `player.vimeo.com`)**: Direct native extraction for public videos without external API keys or daily quotas. Supports progressive MP4 and HLS stream options.
 
-## Guides & Blog (`/tr/blog` & `/en/blog`)
+## Bilingual URL Structure (`https://savevideohub.net`)
 
-Includes bilingual step-by-step guides covering Steam 1080p trailers & cover art, Reddit video with audio, Dailymotion free MP4, Streamable gaming clips, Vimeo public 1080p MP4, YouTube HD thumbnails, TikTok, Instagram Reels, X, Facebook, and quality preservation.
+The root URL `https://savevideohub.net/` automatically redirects visitors to `https://savevideohub.net/tr` or `https://savevideohub.net/en` based on the `Accept-Language` header.
 
-## Bilingual URL Structure
+### Turkish (`https://savevideohub.net/tr`)
+- Home: `https://savevideohub.net/tr`
+- YouTube Video & MP3 Downloader: `https://savevideohub.net/tr/youtube-video-indir`
+- Steam Game Trailer & HD Images Downloader: `https://savevideohub.net/tr/steam-video-indir`
+- TikTok Downloader (No Watermark): `https://savevideohub.net/tr/tiktok-video-indir`
+- Instagram Reels & Video Downloader: `https://savevideohub.net/tr/instagram-video-indir`
+- X / Twitter Video Downloader: `https://savevideohub.net/tr/twitter-x-video-indir`
+- Dailymotion Video Downloader: `https://savevideohub.net/tr/dailymotion-video-indir`
+- Reddit Video Downloader: `https://savevideohub.net/tr/reddit-video-indir`
+- Facebook Video & Reels Downloader: `https://savevideohub.net/tr/facebook-video-indir`
+- Streamable Video Downloader: `https://savevideohub.net/tr/streamable-video-indir`
+- Vimeo Video Downloader: `https://savevideohub.net/tr/vimeo-video-indir`
+- YouTube Thumbnail Downloader: `https://savevideohub.net/tr/youtube-thumbnail-indir`
+- Blog Index: `https://savevideohub.net/tr/blog`
 
-The root path `/` automatically redirects users to `/tr` or `/en` based on the `Accept-Language` header.
+### English (`https://savevideohub.net/en`)
+- Home: `https://savevideohub.net/en`
+- YouTube Video & MP3 Downloader: `https://savevideohub.net/en/youtube-video-downloader`
+- Steam Game Trailer & HD Images Downloader: `https://savevideohub.net/en/steam-video-downloader`
+- TikTok Downloader (No Watermark): `https://savevideohub.net/en/tiktok-video-downloader`
+- Instagram Reels & Video Downloader: `https://savevideohub.net/en/instagram-video-downloader`
+- X / Twitter Video Downloader: `https://savevideohub.net/en/twitter-x-video-downloader`
+- Dailymotion Video Downloader: `https://savevideohub.net/en/dailymotion-video-downloader`
+- Reddit Video Downloader: `https://savevideohub.net/en/reddit-video-downloader`
+- Facebook Video & Reels Downloader: `https://savevideohub.net/en/facebook-video-downloader`
+- Streamable Video Downloader: `https://savevideohub.net/en/streamable-video-downloader`
+- Vimeo Video Downloader: `https://savevideohub.net/en/vimeo-video-downloader`
+- YouTube Thumbnail Downloader: `https://savevideohub.net/en/youtube-thumbnail-downloader`
+- Blog Index: `https://savevideohub.net/en/blog`
 
-### Turkish (`/tr`)
-- Home: `/tr`
-- YouTube Video & MP3 Downloader: `/tr/youtube-video-indir`
-- Steam Game Trailer & HD Images Downloader: `/tr/steam-video-indir`
-- TikTok Downloader (No Watermark): `/tr/tiktok-video-indir`
-- Instagram Reels & Video Downloader: `/tr/instagram-video-indir`
-- X / Twitter Video Downloader: `/tr/twitter-video-indir`
-- Dailymotion Video Downloader: `/tr/dailymotion-video-indir`
-- Reddit Video Downloader: `/tr/reddit-video-indir`
-- Facebook Video & Reels Downloader: `/tr/facebook-video-indir`
-- Streamable Video Downloader: `/tr/streamable-video-indir`
-- Vimeo Video Downloader: `/tr/vimeo-video-indir`
-- YouTube Thumbnail Downloader: `/tr/youtube-thumbnail-indir`
+## Guides & Blog
 
-### English (`/en`)
-- Home: `/en`
-- YouTube Video & MP3 Downloader: `/en/youtube-video-downloader`
-- Steam Game Trailer & HD Images Downloader: `/en/steam-trailer-downloader`
-- TikTok Downloader (No Watermark): `/en/tiktok-video-downloader`
-- Instagram Reels & Video Downloader: `/en/instagram-video-downloader`
-- X / Twitter Video Downloader: `/en/twitter-video-downloader`
-- Dailymotion Video Downloader: `/en/dailymotion-video-downloader`
-- Reddit Video Downloader: `/en/reddit-video-downloader`
-- Facebook Video & Reels Downloader: `/en/facebook-video-downloader`
-- Streamable Video Downloader: `/en/streamable-video-downloader`
-- Vimeo Video Downloader: `/en/vimeo-video-downloader`
-- YouTube Thumbnail Downloader: `/en/youtube-thumbnail-downloader`
+- Turkish Guides: `https://savevideohub.net/tr/blog` (covering Steam 1080p trailers & cover art, Reddit video with audio, Dailymotion free MP4, Streamable gaming clips, Vimeo public 1080p MP4, YouTube HD thumbnails, TikTok, Instagram Reels, X, Facebook, and quality preservation)
+- English Guides: `https://savevideohub.net/en/blog`
 
 ## Technical Endpoints & Metadata
 
 - Official Brand: `SaveVideoHub`
-- Extraction API: `POST /api/extract` (`{ "url": "...", "lang": "tr" | "en" }`)
-- Sitemap (with `hreflang` alternates): `/sitemap.xml`
-- Robots Policy: `/robots.txt`
-- Web App Manifest (PWA): `/manifest.webmanifest`
+- Official Domain: `https://savevideohub.net`
+- Support & DMCA Contact: `info@savevideohub.net`
+- Extraction API: `POST https://savevideohub.net/api/extract` (`{ "url": "...", "lang": "tr" | "en" }`)
+- Sitemap (with `hreflang` alternates): `https://savevideohub.net/sitemap.xml`
+- Robots Policy: `https://savevideohub.net/robots.txt`
+- Web App Manifest (PWA): `https://savevideohub.net/manifest.webmanifest`
 - Privacy: Zero server-side file or history storage; recent download history is stored strictly in the user's browser (`localStorage`).

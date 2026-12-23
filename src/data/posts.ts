@@ -407,7 +407,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
       category: "X / Twitter",
       platformId: "x",
       relatedLandingKey: "twitter",
-      relatedPath: "/tr/twitter-video-indir",
+      relatedPath: "/tr/twitter-x-video-indir",
       relatedTitle: "X / Twitter Video İndirici",
       date: "2026-12-15",
       formattedDate: "15 Aralık 2026",
@@ -452,7 +452,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
           ],
           internalLink: {
             label: "X / Twitter Video İndirici sayfasına git →",
-            href: "/tr/twitter-video-indir",
+            href: "/tr/twitter-x-video-indir",
           },
         },
         {
@@ -593,8 +593,8 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
             },
           ],
           internalLink: {
-            label: "SaveVideoHub Ana Sayfasında Facebook Linki Dene →",
-            href: "/tr",
+            label: "Facebook Video & Reels İndirici aracını aç →",
+            href: "/tr/facebook-video-indir",
           },
         },
         {
@@ -945,8 +945,8 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
             },
           ],
           internalLink: {
-            label: "Ana Sayfadaki İndiriciyi Aç →",
-            href: "/tr",
+            label: "Streamable Video İndirici sayfasını aç →",
+            href: "/tr/streamable-video-indir",
           },
         },
         {
@@ -1018,8 +1018,8 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
             },
           ],
           internalLink: {
-            label: "SaveVideoHub Ana Sayfasında Dene →",
-            href: "/tr",
+            label: "Vimeo Video İndirici aracını kullan →",
+            href: "/tr/vimeo-video-indir",
           },
         },
         {
@@ -1091,8 +1091,8 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
             },
           ],
           internalLink: {
-            label: "YouTube Kapak / Thumbnail Aracını Kullan →",
-            href: "/tr",
+            label: "YouTube Kapak / Thumbnail İndirici sayfasına git →",
+            href: "/tr/youtube-thumbnail-indir",
           },
         },
         {
@@ -1128,7 +1128,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
       category: "Steam Guide",
       platformId: "steam",
       relatedLandingKey: "steam",
-      relatedPath: "/en/steam-trailer-downloader",
+      relatedPath: "/en/steam-video-downloader",
       relatedTitle: "Steam Game Trailer MP4 1080p Downloader",
       date: "2026-12-20",
       formattedDate: "Dec 20, 2026",
@@ -1172,7 +1172,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
           ],
           internalLink: {
             label: "Open the Steam Trailer Downloader →",
-            href: "/en/steam-trailer-downloader",
+            href: "/en/steam-video-downloader",
           },
         },
         {
@@ -1194,7 +1194,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
       category: "Steam Images",
       platformId: "steam",
       relatedLandingKey: "steam",
-      relatedPath: "/en/steam-trailer-downloader",
+      relatedPath: "/en/steam-video-downloader",
       relatedTitle: "Steam Trailer & HD Images Downloader",
       date: "2026-12-19",
       formattedDate: "Dec 19, 2026",
@@ -1233,7 +1233,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
           ],
           internalLink: {
             label: "Try the Steam Trailer & HD Images Tool →",
-            href: "/en/steam-trailer-downloader",
+            href: "/en/steam-video-downloader",
           },
         },
         {
@@ -1466,7 +1466,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
       category: "X / Twitter",
       platformId: "x",
       relatedLandingKey: "twitter",
-      relatedPath: "/en/twitter-video-downloader",
+      relatedPath: "/en/twitter-x-video-downloader",
       relatedTitle: "X / Twitter Video Downloader",
       date: "2026-12-15",
       formattedDate: "Dec 15, 2026",
@@ -1505,7 +1505,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
           ],
           internalLink: {
             label: "Open the X / Twitter Video Downloader →",
-            href: "/en/twitter-video-downloader",
+            href: "/en/twitter-x-video-downloader",
           },
         },
         {
@@ -1646,8 +1646,8 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
             },
           ],
           internalLink: {
-            label: "Try a Facebook Link on SaveVideoHub Home →",
-            href: "/en",
+            label: "Open the Facebook Video Downloader →",
+            href: "/en/facebook-video-downloader",
           },
         },
         {
@@ -1673,7 +1673,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
       category: "Gaming Editing",
       platformId: "steam",
       relatedLandingKey: "steam",
-      relatedPath: "/en/steam-trailer-downloader",
+      relatedPath: "/en/steam-video-downloader",
       relatedTitle: "Steam Game Trailer MP4 1080p Downloader",
       date: "2026-12-12",
       formattedDate: "Dec 12, 2026",
@@ -1718,7 +1718,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
           ],
           internalLink: {
             label: "Launch the Steam Trailer Downloader →",
-            href: "/en/steam-trailer-downloader",
+            href: "/en/steam-video-downloader",
           },
         },
         {
@@ -1993,8 +1993,8 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
             },
           ],
           internalLink: {
-            label: "Try It on the SaveVideoHub Home Page →",
-            href: "/en",
+            label: "Open the Streamable Video Downloader →",
+            href: "/en/streamable-video-downloader",
           },
         },
         {
@@ -2066,8 +2066,8 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
             },
           ],
           internalLink: {
-            label: "Open the SaveVideoHub Downloader →",
-            href: "/en",
+            label: "Use the Vimeo Video Downloader →",
+            href: "/en/vimeo-video-downloader",
           },
         },
         {
@@ -2140,7 +2140,7 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
           ],
           internalLink: {
             label: "Open YouTube Thumbnail Downloader →",
-            href: "/en",
+            href: "/en/youtube-thumbnail-downloader",
           },
         },
         {

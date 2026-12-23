@@ -9,7 +9,7 @@ import {
   SUPPORTED_LOCALES,
 } from "@/lib/i18n";
 
-const LAST_MODIFIED = new Date("2026-12-21T00:00:00.000Z");
+const LAST_MODIFIED = new Date("2026-12-23T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const homeAlternates = {

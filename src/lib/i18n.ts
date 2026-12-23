@@ -5,11 +5,12 @@ export const SUPPORTED_LOCALES = ["tr", "en"] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 export type Dictionary = typeof trDict;
 
+const rawEnvSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "https://savevideohub.com")
+  rawEnvSiteUrl && !/(?:vercel\.app|localhost|example\.com)/i.test(rawEnvSiteUrl)
+    ? rawEnvSiteUrl
+    : "https://savevideohub.net"
 ).replace(/\/+$/, "");
 
 export const LANDING_PAGE_KEYS = [
@@ -35,7 +36,7 @@ export const LANDING_SLUGS: Record<Locale, Record<LandingPageKey, string>> = {
     steam: "steam-video-indir",
     tiktok: "tiktok-video-indir",
     instagram: "instagram-video-indir",
-    twitter: "twitter-video-indir",
+    twitter: "twitter-x-video-indir",
     dailymotion: "dailymotion-video-indir",
     reddit: "reddit-video-indir",
     facebook: "facebook-video-indir",
@@ -45,16 +46,26 @@ export const LANDING_SLUGS: Record<Locale, Record<LandingPageKey, string>> = {
   },
   en: {
     youtube: "youtube-video-downloader",
-    steam: "steam-trailer-downloader",
+    steam: "steam-video-downloader",
     tiktok: "tiktok-video-downloader",
     instagram: "instagram-video-downloader",
-    twitter: "twitter-video-downloader",
+    twitter: "twitter-x-video-downloader",
     dailymotion: "dailymotion-video-downloader",
     reddit: "reddit-video-downloader",
     facebook: "facebook-video-downloader",
     streamable: "streamable-video-downloader",
     vimeo: "vimeo-video-downloader",
     youtubeThumbnail: "youtube-thumbnail-downloader",
+  },
+};
+
+export const LEGACY_LANDING_REDIRECTS: Record<Locale, Record<string, LandingPageKey>> = {
+  tr: {
+    "twitter-video-indir": "twitter",
+  },
+  en: {
+    "twitter-video-downloader": "twitter",
+    "steam-trailer-downloader": "steam",
   },
 };
 

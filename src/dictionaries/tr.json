@@ -231,7 +231,7 @@
     "backHome": "Ana Sayfaya Dön",
     "lastUpdatedLabel": "Son Güncelleme:",
     "contactEmailLabel": "Resmi İletişim E-postası",
-    "contactEmail": "contact@savevideohub.com",
+    "contactEmail": "info@savevideohub.net",
     "responseTimeLabel": "Yanıt Süresi",
     "responseTimeValue": "Genellikle 24–48 saat içinde",
     "mailButton": "E-posta Gönder"
@@ -262,9 +262,10 @@
           ]
         },
         {
-          "heading": "3. Üçüncü Taraf Bağlantıları",
+          "heading": "3. Üçüncü Taraf Bağlantıları ve Gizlilik İletişimi",
           "paragraphs": [
-            "SaveVideoHub yalnızca herkese açık platformların sağladığı doğrudan akış bağlantılarını listeler. Harici platformların (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit, Streamable, Vimeo) kendi gizlilik politikaları geçerlidir."
+            "SaveVideoHub yalnızca herkese açık platformların sağladığı doğrudan akış bağlantılarını listeler. Harici platformların (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit, Streamable, Vimeo) kendi gizlilik politikaları geçerlidir.",
+            "Gizlilik politikamız veya kişisel verilerinizin işlenmemesi ilkemizle ilgili her türlü soruyu info@savevideohub.net adresine iletebilirsiniz."
           ]
         }
       ]
@@ -293,9 +294,10 @@
           ]
         },
         {
-          "heading": "3. Sorumluluk Reddi",
+          "heading": "3. Sorumluluk Reddi ve Destek",
           "paragraphs": [
-            "SaveVideoHub 'olduğu gibi' sunulur. Üçüncü taraf platformların API veya CDN değişikliklerinden kaynaklanan geçici kesintilerden dolayı kesintisiz hizmet garantisi verilmez."
+            "SaveVideoHub 'olduğu gibi' sunulur. Üçüncü taraf platformların API veya CDN değişikliklerinden kaynaklanan geçici kesintilerden dolayı kesintisiz hizmet garantisi verilmez.",
+            "Hata bildirimleri, teknik destek veya kullanım şartlarına dair sorularınız için info@savevideohub.net adresinden bize ulaşabilirsiniz."
           ]
         }
       ]
@@ -327,7 +329,7 @@
         {
           "heading": "3. Bildirimde Yer Alması Gereken Bilgiler",
           "paragraphs": [
-            "Lütfen telif hakkı bildirimlerinizi contact@savevideohub.com adresine aşağıdaki bilgilerle iletin: hak sahibi veya yetkili temsilci iletişim bilgileri, telife konu eserin tanımı ve engellenmesi talep edilen kaynak URL örnekleri."
+            "Lütfen telif hakkı bildirimlerinizi info@savevideohub.net adresine aşağıdaki bilgilerle iletin: hak sahibi veya yetkili temsilci iletişim bilgileri, telife konu eserin tanımı ve engellenmesi talep edilen kaynak URL örnekleri."
           ]
         }
       ]
@@ -337,7 +339,7 @@
       "navLabel": "İletişim",
       "badge": "Destek & İletişim",
       "metaTitle": "İletişim",
-      "metaDescription": "SaveVideoHub ile iletişime geçin: Teknik destek, geri bildirim ve DMCA telif bildirimleri için resmi iletişim kanalı.",
+      "metaDescription": "SaveVideoHub ile iletişime geçin: Teknik destek, geri bildirim ve DMCA telif bildirimleri için info@savevideohub.net resmi iletişim kanalı.",
       "title": "İletişim",
       "subtitle": "Teknik geri bildirim, iş birliği talepleri ve telif hakkı bildirimleri için bize doğrudan ulaşabilirsiniz.",
       "lastUpdated": "21 Aralık 2026",
@@ -585,7 +587,7 @@
       ]
     },
     "twitter": {
-      "slug": "twitter-video-indir",
+      "slug": "twitter-x-video-indir",
       "platformId": "x",
       "navLabel": "X / Twitter Video İndir",
       "metaTitle": "X (Twitter) Video İndirici — HD MP4 & GIF İndir",

@@ -4,6 +4,7 @@ import {
   findLandingKeyAcrossLocales,
   findLegalKeyAcrossLocales,
   LANDING_SLUGS,
+  LEGACY_LANDING_REDIRECTS,
   LEGAL_SLUGS,
   type Locale,
 } from "@/lib/i18n";
@@ -53,6 +54,17 @@ export function proxy(request: NextRequest) {
   );
 
   if (hasSupportedPrefix) {
+    const [, langPrefix, maybeSlug] = pathname.split("/");
+    if (
+      (langPrefix === "tr" || langPrefix === "en") &&
+      maybeSlug &&
+      LEGACY_LANDING_REDIRECTS[langPrefix][maybeSlug]
+    ) {
+      const targetKey = LEGACY_LANDING_REDIRECTS[langPrefix][maybeSlug];
+      const canonicalUrl = request.nextUrl.clone();
+      canonicalUrl.pathname = `/${langPrefix}/${LANDING_SLUGS[langPrefix][targetKey]}`;
+      return NextResponse.redirect(canonicalUrl, 308);
+    }
     return NextResponse.next();
   }
 
@@ -66,7 +78,14 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  // Redirect legacy unprefixed SEO or legal slugs cleanly
+  // Redirect legacy unprefixed or deprecated SEO slugs cleanly
+  const legacyKey =
+    LEGACY_LANDING_REDIRECTS.tr[cleanSlug] ??
+    LEGACY_LANDING_REDIRECTS.en[cleanSlug];
+  if (legacyKey) {
+    redirectUrl.pathname = `/${targetLocale}/${LANDING_SLUGS[targetLocale][legacyKey]}`;
+    return NextResponse.redirect(redirectUrl, 308);
+  }
   const matchedLandingKey = findLandingKeyAcrossLocales(cleanSlug);
   if (matchedLandingKey) {
     redirectUrl.pathname = `/${targetLocale}/${LANDING_SLUGS[targetLocale][matchedLandingKey]}`;

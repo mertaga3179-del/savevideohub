@@ -230,7 +230,7 @@
     "backHome": "Back to Home",
     "lastUpdatedLabel": "Last Updated:",
     "contactEmailLabel": "Official Contact Email",
-    "contactEmail": "contact@savevideohub.com",
+    "contactEmail": "info@savevideohub.net",
     "responseTimeLabel": "Response Time",
     "responseTimeValue": "Typically within 24–48 hours",
     "mailButton": "Send Email"
@@ -261,9 +261,10 @@
           ]
         },
         {
-          "heading": "3. Third-Party Platforms",
+          "heading": "3. Third-Party Platforms & Privacy Inquiries",
           "paragraphs": [
-            "SaveVideoHub only surfaces direct stream URLs provided publicly by supported platforms (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit, Streamable, Vimeo). Each external platform remains governed by its own privacy policy."
+            "SaveVideoHub only surfaces direct stream URLs provided publicly by supported platforms (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit, Streamable, Vimeo). Each external platform remains governed by its own privacy policy.",
+            "For any privacy-related questions or requests, you can reach us directly at info@savevideohub.net."
           ]
         }
       ]
@@ -292,9 +293,10 @@
           ]
         },
         {
-          "heading": "3. Disclaimer of Warranties",
+          "heading": "3. Disclaimer & Support",
           "paragraphs": [
-            "SaveVideoHub is provided 'as is' without warranties of uninterrupted availability, as external platform APIs or CDN structures may change at any time."
+            "SaveVideoHub is provided 'as is' without warranties of uninterrupted availability, as external platform APIs or CDN structures may change at any time.",
+            "For bug reports, support inquiries, or questions regarding these terms, please contact info@savevideohub.net."
           ]
         }
       ]
@@ -325,7 +327,7 @@
         {
           "heading": "3. Required Notice Details",
           "paragraphs": [
-            "Please send formal copyright notices to contact@savevideohub.com including your contact details as the copyright owner or authorized agent, identification of the copyrighted work, and the exact URLs requested for restriction."
+            "Please send formal copyright notices to info@savevideohub.net including your contact details as the copyright owner or authorized agent, identification of the copyrighted work, and the exact URLs requested for restriction."
           ]
         }
       ]
@@ -335,7 +337,7 @@
       "navLabel": "Contact",
       "badge": "Support & Contact",
       "metaTitle": "Contact",
-      "metaDescription": "Contact SaveVideoHub for technical feedback, partnership inquiries, or formal DMCA copyright notices via contact@savevideohub.com.",
+      "metaDescription": "Contact SaveVideoHub for technical feedback, partnership inquiries, or formal DMCA copyright notices via info@savevideohub.net.",
       "title": "Contact",
       "subtitle": "Reach out directly for bug reports, feature suggestions, or copyright and legal inquiries.",
       "lastUpdated": "Dec 21, 2026",
@@ -418,7 +420,7 @@
       ]
     },
     "steam": {
-      "slug": "steam-trailer-downloader",
+      "slug": "steam-video-downloader",
       "platformId": "steam",
       "navLabel": "Steam Trailer Downloader",
       "featured": true,
@@ -583,7 +585,7 @@
       ]
     },
     "twitter": {
-      "slug": "twitter-video-downloader",
+      "slug": "twitter-x-video-downloader",
       "platformId": "x",
       "navLabel": "X / Twitter Downloader",
       "metaTitle": "X (Twitter) Video Downloader — HD 1080p MP4 & GIF",

@@ -2,7 +2,7 @@
 
 import type { MouseEvent } from "react";
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { Mail, Sparkles } from "lucide-react";
 import { SaveVideoHubLogo } from "@/components/SaveVideoHubLogo";
 import {
   LANDING_PAGE_KEYS,
@@ -92,6 +92,13 @@ export function Footer({
                 </Link>
               );
             })}
+            <a
+              href={`mailto:${dict.legalCommon.contactEmail}`}
+              className="inline-flex items-center gap-1.5 text-zinc-300 transition-colors hover:text-cyan-300"
+            >
+              <Mail className="h-3.5 w-3.5 text-purple-300" aria-hidden="true" />
+              <span>{dict.legalCommon.contactEmail}</span>
+            </a>
           </nav>
         </div>
 

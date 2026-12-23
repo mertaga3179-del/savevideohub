@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n";
+import { SITE_URL, type Locale } from "@/lib/i18n";
 
 export interface SchemaFaqItem {
   question: string;
@@ -18,6 +18,29 @@ export function JsonLdSchema({
   url: string;
   faqs: SchemaFaqItem[];
 }) {
+  const webSiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name,
+    url: `${SITE_URL}/${lang}`,
+    inLanguage: lang,
+    publisher: {
+      "@type": "Organization",
+      name: "SaveVideoHub",
+      url: SITE_URL,
+      email: "info@savevideohub.net",
+    },
+  };
+
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "SaveVideoHub",
+    url: SITE_URL,
+    email: "info@savevideohub.net",
+    logo: `${SITE_URL}/icon`,
+  };
+
   const webApplicationSchema = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -54,6 +77,14 @@ export function JsonLdSchema({
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationSchema) }}
@@ -94,10 +125,17 @@ export function ArticleJsonLd({
     author: {
       "@type": "Organization",
       name: "SaveVideoHub",
+      url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       name: "SaveVideoHub",
+      url: SITE_URL,
+      email: "info@savevideohub.net",
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/icon`,
+      },
     },
   };
 
