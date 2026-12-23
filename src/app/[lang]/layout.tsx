@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import {
   SITE_URL,
@@ -96,6 +97,8 @@ export default async function LangLayout({
     notFound();
   }
 
+  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
+
   return (
     <html
       lang={lang}
@@ -104,6 +107,22 @@ export default async function LangLayout({
       <body className="min-h-full bg-[#07070D] font-sans text-zinc-100 selection:bg-purple-500/30 selection:text-purple-100">
         {children}
         <Analytics />
+        {gaId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', ${JSON.stringify(gaId)});
+              `}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );
