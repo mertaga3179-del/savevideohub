@@ -30,6 +30,29 @@ type SteamViewTab = "trailers" | "images";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+function buildSteamDownloadProxyUrl(
+  rawUrl: string,
+  title: string,
+  optionLabel: string
+): string {
+  const slug = `${title}-${optionLabel}`
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase()
+    .slice(0, 90);
+
+  const extMatch = rawUrl
+    .split("?")[0]
+    ?.match(/\.(mp4|webm|m3u8|mpd|jpe?g|png)$/i);
+  const ext = extMatch ? extMatch[1].toLowerCase() : "mp4";
+  const filename = `${slug || "steam-video"}.${ext}`;
+
+  return `/api/download?url=${encodeURIComponent(rawUrl)}&filename=${encodeURIComponent(filename)}`;
+}
+
 function ThumbnailPoster({
   src,
   alt,
@@ -190,12 +213,15 @@ function QualityButtonGrid({
           transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
           className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
         >
-          {options.map((option) => (
+          {options.map((option) => {
+            const isProxyDownload = option.url.startsWith("/api/download?");
+            return (
             <motion.a
               key={option.id}
               href={option.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={isProxyDownload ? undefined : "_blank"}
+              rel={isProxyDownload ? undefined : "noopener noreferrer"}
+              download={isProxyDownload ? true : undefined}
               whileHover={{ scale: 1.03, y: -1 }}
               whileTap={{ scale: 0.98 }}
               className="group/btn relative flex flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-white/[0.045] px-3.5 py-2.5 text-left transition-all duration-200 hover:border-purple-400/50 hover:bg-purple-500/[0.14] hover:shadow-[0_0_24px_-4px_rgba(168,85,247,0.55),inset_0_1px_0_0_rgba(255,255,255,0.16)]"
@@ -229,7 +255,8 @@ function QualityButtonGrid({
                 <span className="shrink-0 font-medium text-zinc-300">{option.size}</span>
               </div>
             </motion.a>
-          ))}
+            );
+          })}
         </motion.div>
       )}
     </AnimatePresence>
@@ -414,19 +441,29 @@ function YouTubeQualityGrid({
 }
 
 function SteamTrailerCard({
+  gameTitle,
   trailer,
   index,
   steamLabel,
   labels,
 }: {
+  gameTitle: string;
   trailer: SteamTrailerItem;
   index: number;
   steamLabel: string;
   labels: Dictionary["downloadCard"];
 }) {
   const [activeTab, setActiveTab] = useState<MediaTab>("mp4");
-  const currentOptions =
+  const rawOptions =
     activeTab === "mp4" ? trailer.videoOptions : trailer.audioOptions;
+  const currentOptions = rawOptions.map((option) => ({
+    ...option,
+    url: buildSteamDownloadProxyUrl(
+      option.url,
+      `${gameTitle}-${trailer.title}`,
+      option.label
+    ),
+  }));
 
   return (
     <motion.article
@@ -721,6 +758,7 @@ export function DownloadCard({
                 {trailers.map((trailer, idx) => (
                   <SteamTrailerCard
                     key={trailer.id}
+                    gameTitle={result.title}
                     trailer={trailer}
                     index={idx}
                     steamLabel={dict.platforms.steam}
