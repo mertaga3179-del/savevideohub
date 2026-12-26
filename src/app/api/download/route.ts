@@ -38,27 +38,14 @@ function parseAllowedTargetUrl(rawUrl: string): URL | null {
 }
 
 function inferExtensionFromUrl(targetUrl: URL): string {
-  const match = targetUrl.pathname.match(/\.(mp4|webm|m3u8|mpd|jpe?g|png)$/i);
+  const match = targetUrl.pathname.match(/\.(mp4|webm|jpe?g|png)$/i);
   if (!match) return "mp4";
   const ext = match[1].toLowerCase();
   return ext === "jpeg" ? "jpg" : ext;
 }
 
-function inferContentTypeFromExt(ext: string): string {
-  switch (ext) {
-    case "webm":
-      return "video/webm";
-    case "m3u8":
-      return "application/vnd.apple.mpegurl";
-    case "mpd":
-      return "application/dash+xml";
-    case "jpg":
-      return "image/jpeg";
-    case "png":
-      return "image/png";
-    default:
-      return "video/mp4";
-  }
+function isPlaylistUrl(targetUrl: URL): boolean {
+  return /\.(m3u8|mpd)$/i.test(targetUrl.pathname);
 }
 
 function sanitizeFilename(rawName: string | null, fallbackExt: string): string {
@@ -76,7 +63,7 @@ function sanitizeFilename(rawName: string | null, fallbackExt: string): string {
     return `steam-video.${fallbackExt}`;
   }
 
-  if (/\.(mp4|webm|m3u8|mpd|jpg|jpeg|png)$/i.test(cleaned)) {
+  if (/\.(mp4|webm|jpg|jpeg|png)$/i.test(cleaned)) {
     return cleaned;
   }
 
@@ -155,6 +142,16 @@ export async function GET(request: Request) {
     );
   }
 
+  if (isPlaylistUrl(targetUrl)) {
+    return NextResponse.json(
+      {
+        error:
+          "HLS/DASH playlist files (.m3u8/.mpd) cannot be downloaded directly as video files.",
+      },
+      { status: 422 }
+    );
+  }
+
   try {
     const upstream = await fetchWithSafeRedirects(targetUrl);
     if (!upstream) {
@@ -175,19 +172,13 @@ export async function GET(request: Request) {
     const fallbackExt = inferExtensionFromUrl(targetUrl);
     const safeFilename = sanitizeFilename(rawFilename, fallbackExt);
 
-    const upstreamContentType = upstream.headers.get("content-type")?.trim();
-    const contentType =
-      upstreamContentType &&
-      !upstreamContentType.toLowerCase().startsWith("text/html")
-        ? upstreamContentType
-        : inferContentTypeFromExt(fallbackExt);
-
     const responseHeaders = new Headers();
     responseHeaders.set(
       "Content-Disposition",
       `attachment; filename="${safeFilename}"; filename*=UTF-8''${encodeURIComponent(safeFilename)}`
     );
-    responseHeaders.set("Content-Type", contentType);
+    // Force binary download so browsers never open the inline <video> player
+    responseHeaders.set("Content-Type", "application/octet-stream");
     responseHeaders.set("Cache-Control", "private, no-store");
     responseHeaders.set("X-Content-Type-Options", "nosniff");
 

@@ -643,7 +643,7 @@ export function DownloadCard({
     (trailers.length > 0 || Boolean(result.headerImage) || screenshots.length > 0);
 
   const [steamView, setSteamView] = useState<SteamViewTab>(
-    trailers.length > 0 ? "trailers" : "images"
+    trailers.length > 0 || Boolean(result.steamNotice) ? "trailers" : "images"
   );
 
   const labels = dict.downloadCard;
@@ -772,9 +772,9 @@ export function DownloadCard({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-6 text-center text-sm text-zinc-400"
+                className="rounded-2xl border border-amber-400/25 bg-amber-500/[0.08] px-5 py-6 text-center text-sm text-amber-100 backdrop-blur-xl"
               >
-                {labels.noTrailersMessage}
+                {result.steamNotice ?? labels.noTrailersMessage}
               </motion.div>
             )
           ) : (

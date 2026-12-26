@@ -52,6 +52,7 @@ export interface MediaResult {
   videoOptions: MediaFormatOption[];
   audioOptions: MediaFormatOption[];
   trailers?: SteamTrailerItem[];
+  steamNotice?: string;
 }
 
 export function isValidHttpUrl(rawInput: string): boolean {

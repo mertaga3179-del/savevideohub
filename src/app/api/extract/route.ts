@@ -17,6 +17,7 @@ import type { Locale } from "@/lib/i18n";
 const RAPIDAPI_DEFAULT_HOST = "all-in-one-downloader-api.p.rapidapi.com";
 const RAPIDAPI_TIMEOUT_MS = 35_000;
 const STEAM_TIMEOUT_MS = 12_000;
+const STEAM_HEAD_PROBE_TIMEOUT_MS = 2_500;
 const DAILYMOTION_TIMEOUT_MS = 15_000;
 const REDDIT_TIMEOUT_MS = 15_000;
 const REDDIT_AUDIO_HEAD_TIMEOUT_MS = 4_500;
@@ -537,8 +538,10 @@ const API_COPY = {
     steamNotFound:
       "Bu Steam uygulamasına ait bilgi alınamadı. Oyun bölgenizde kısıtlı veya kaldırılmış olabilir.",
     steamNoMovies: "Bu Steam oyunu için indirilebilir bir fragman videosu bulunamadı.",
+    steamHlsOnly:
+      "Bu Steam videosu yalnızca HLS akışı olarak sunuluyor, doğrudan indirilemiyor.",
     steamNoStreams:
-      "Bu Steam oyunundaki fragmanlar için doğrudan MP4/WebM veya akış bağlantısı bulunamadı.",
+      "Bu Steam oyunundaki fragmanlar için doğrudan MP4 veya WebM bağlantısı bulunamadı.",
     steamPlatformName: "Steam Fragman",
     steamTrailerFallback: "Fragman",
     steamAppFallback: "Steam Uygulama",
@@ -640,8 +643,10 @@ const API_COPY = {
     steamNotFound:
       "Could not retrieve details for this Steam app. It may be region-locked or removed.",
     steamNoMovies: "No downloadable trailer videos were found for this Steam game.",
+    steamHlsOnly:
+      "This Steam video is only available as an HLS stream and cannot be downloaded directly.",
     steamNoStreams:
-      "No direct MP4/WebM or streaming URLs were found for this Steam game's trailers.",
+      "No direct MP4 or WebM video files were found for this Steam game's trailers.",
     steamPlatformName: "Steam Trailer",
     steamTrailerFallback: "Trailer",
     steamAppFallback: "Steam App",
@@ -962,6 +967,85 @@ function getRapidApiConfig() {
   return { apiKey, apiHost };
 }
 
+async function probeSteamDirectUrl(
+  candidateUrl: string
+): Promise<{ url: string; size?: string } | null> {
+  try {
+    const res = await fetch(candidateUrl, {
+      method: "HEAD",
+      headers: { "User-Agent": "SaveVideoHub/1.0" },
+      signal: AbortSignal.timeout(STEAM_HEAD_PROBE_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    await res.body?.cancel().catch(() => {});
+    if (!res.ok) return null;
+    const ct = res.headers.get("content-type")?.toLowerCase() ?? "";
+    if (ct.includes("text/html")) return null;
+    const len = Number(res.headers.get("content-length"));
+    return {
+      url: candidateUrl,
+      size: formatByteSize(Number.isFinite(len) ? len : undefined),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function resolveSteamMovieDirectFiles(movie: SteamMovieEntry): Promise<{
+  mp4Max?: { url: string; size?: string };
+  mp4480?: { url: string; size?: string };
+  webmMax?: { url: string; size?: string };
+  webm480?: { url: string; size?: string };
+}> {
+  if (movie.mp4?.max || movie.mp4?.["480"]) {
+    return {
+      mp4Max: movie.mp4?.max ? { url: movie.mp4.max } : undefined,
+      mp4480: movie.mp4?.["480"] ? { url: movie.mp4["480"] } : undefined,
+      webmMax: movie.webm?.max ? { url: movie.webm.max } : undefined,
+      webm480: movie.webm?.["480"] ? { url: movie.webm["480"] } : undefined,
+    };
+  }
+
+  if (!movie.id) {
+    return {
+      webmMax: movie.webm?.max ? { url: movie.webm.max } : undefined,
+      webm480: movie.webm?.["480"] ? { url: movie.webm["480"] } : undefined,
+    };
+  }
+
+  const base = `https://video.akamai.steamstatic.com/store_trailers/${movie.id}`;
+  const [mp4Max, mp4480] = await Promise.all([
+    probeSteamDirectUrl(`${base}/movie_max.mp4`),
+    probeSteamDirectUrl(`${base}/movie480.mp4`),
+  ]);
+
+  if (mp4Max || mp4480) {
+    return {
+      mp4Max: mp4Max ?? undefined,
+      mp4480: mp4480 ?? undefined,
+    };
+  }
+
+  const [webmVp9Max, webmLegacyMax, webmVp9480, webmLegacy480] =
+    await Promise.all([
+      probeSteamDirectUrl(`${base}/movie_max_vp9.webm`),
+      probeSteamDirectUrl(`${base}/movie_max.webm`),
+      probeSteamDirectUrl(`${base}/movie480_vp9.webm`),
+      probeSteamDirectUrl(`${base}/movie480.webm`),
+    ]);
+
+  return {
+    webmMax:
+      webmVp9Max ??
+      webmLegacyMax ??
+      (movie.webm?.max ? { url: movie.webm.max } : undefined),
+    webm480:
+      webmVp9480 ??
+      webmLegacy480 ??
+      (movie.webm?.["480"] ? { url: movie.webm["480"] } : undefined),
+  };
+}
+
 async function handleSteamExtract(url: string, lang: Locale) {
   const t = API_COPY[lang];
   const appId = extractSteamAppId(url);
@@ -1007,12 +1091,16 @@ async function handleSteamExtract(url: string, lang: Locale) {
       full: s.path_full || s.path_thumbnail || "",
     }));
 
+  const probedMovies = await Promise.all(
+    movies.map((movie) => resolveSteamMovieDirectFiles(movie))
+  );
+
   const standardizedMovies: StandardizedSteamMovie[] = movies.map((movie, idx) => ({
     id: String(movie.id ?? idx + 1),
     title: movie.name?.trim() || `${t.steamTrailerFallback} ${idx + 1}`,
     thumbnail: movie.thumbnail || entry.data?.header_image || "",
-    mp4_max: movie.mp4?.max ?? null,
-    mp4_480: movie.mp4?.["480"] ?? null,
+    mp4_max: probedMovies[idx]?.mp4Max?.url ?? movie.mp4?.max ?? null,
+    mp4_480: probedMovies[idx]?.mp4480?.url ?? movie.mp4?.["480"] ?? null,
     hls_h264: movie.hls_h264 ?? null,
     dash_h264: movie.dash_h264 ?? null,
     dash_av1: movie.dash_av1 ?? null,
@@ -1020,15 +1108,16 @@ async function handleSteamExtract(url: string, lang: Locale) {
 
   const trailers: SteamTrailerItem[] = standardizedMovies
     .map((m, idx) => {
-      const rawMovie = movies[idx];
+      const probed = probedMovies[idx];
       const videoOptions: MediaFormatOption[] = [];
 
+      // Priority 1: Direct MP4 (max > 480)
       if (m.mp4_max) {
         videoOptions.push({
           id: `${m.id}-mp4-max`,
           label: t.maxHdLabel,
           quality: t.mp4HighQuality,
-          size: t.directLabel,
+          size: probed?.mp4Max?.size ?? t.directLabel,
           format: "mp4",
           url: m.mp4_max,
           badge: t.bestBadge,
@@ -1040,67 +1129,42 @@ async function handleSteamExtract(url: string, lang: Locale) {
           id: `${m.id}-mp4-480`,
           label: "480p",
           quality: t.mp4SdQuality,
-          size: t.directLabel,
+          size: probed?.mp4480?.size ?? t.directLabel,
           format: "mp4",
           url: m.mp4_480,
-        });
-      }
-
-      if (m.hls_h264) {
-        videoOptions.push({
-          id: `${m.id}-hls-h264`,
-          label: "HLS H.264",
-          quality: "M3U8 · HD",
-          size: t.streamLabel,
-          format: "mp4",
-          url: m.hls_h264,
           badge: videoOptions.length === 0 ? t.bestBadge : undefined,
         });
       }
 
-      if (m.dash_h264) {
-        videoOptions.push({
-          id: `${m.id}-dash-h264`,
-          label: "DASH H.264",
-          quality: "MPD · HD",
-          size: t.streamLabel,
-          format: "mp4",
-          url: m.dash_h264,
-        });
-      }
+      // Priority 2: Direct WebM (max > 480) only when no MP4 is available
+      // Never expose .m3u8 (HLS) or .mpd (DASH) playlists as download buttons
+      const webmMaxUrl = probed?.webmMax?.url;
+      const webm480Url = probed?.webm480?.url;
 
-      if (m.dash_av1) {
-        videoOptions.push({
-          id: `${m.id}-dash-av1`,
-          label: "DASH AV1",
-          quality: "MPD · AV1",
-          size: t.streamLabel,
-          format: "mp4",
-          url: m.dash_av1,
-        });
-      }
+      if (videoOptions.length === 0) {
+        if (webmMaxUrl) {
+          videoOptions.push({
+            id: `${m.id}-webm-max`,
+            label: t.maxLabel,
+            quality: "WebM · HD",
+            size: probed?.webmMax?.size ?? t.directLabel,
+            format: "mp4",
+            url: webmMaxUrl,
+            badge: t.bestBadge,
+          });
+        }
 
-      if (videoOptions.length === 0 && rawMovie?.webm?.max) {
-        videoOptions.push({
-          id: `${m.id}-webm-max`,
-          label: t.maxLabel,
-          quality: "WebM · HD",
-          size: t.directLabel,
-          format: "mp4",
-          url: rawMovie.webm.max,
-          badge: t.bestBadge,
-        });
-      }
-
-      if (videoOptions.length === 0 && rawMovie?.webm?.["480"]) {
-        videoOptions.push({
-          id: `${m.id}-webm-480`,
-          label: "480p",
-          quality: "WebM · SD",
-          size: t.directLabel,
-          format: "mp4",
-          url: rawMovie.webm["480"],
-        });
+        if (webm480Url) {
+          videoOptions.push({
+            id: `${m.id}-webm-480`,
+            label: "480p",
+            quality: "WebM · SD",
+            size: probed?.webm480?.size ?? t.directLabel,
+            format: "mp4",
+            url: webm480Url,
+            badge: videoOptions.length === 0 ? t.bestBadge : undefined,
+          });
+        }
       }
 
       return {
@@ -1108,17 +1172,28 @@ async function handleSteamExtract(url: string, lang: Locale) {
         title: m.title,
         thumbnail: m.thumbnail,
         duration: "",
-        qualityLabel: m.mp4_max ? "HD MP4" : m.hls_h264 ? "HLS HD" : t.streamLabel,
+        qualityLabel: m.mp4_max || m.mp4_480 ? "HD MP4" : "HD WebM",
         videoOptions,
         audioOptions: [],
       };
     })
     .filter((tr) => tr.videoOptions.length > 0);
 
+  const hasOnlyHlsMovies =
+    movies.length > 0 &&
+    trailers.length === 0 &&
+    movies.some((m) => Boolean(m.hls_h264 || m.dash_h264 || m.dash_av1));
+
   if (trailers.length === 0 && screenshots.length === 0 && !headerImage) {
     return NextResponse.json(
-      { error: movies.length === 0 ? t.steamNoMovies : t.steamNoStreams },
-      { status: 404 }
+      {
+        error: hasOnlyHlsMovies
+          ? t.steamHlsOnly
+          : movies.length === 0
+            ? t.steamNoMovies
+            : t.steamNoStreams,
+      },
+      { status: hasOnlyHlsMovies ? 422 : 404 }
     );
   }
 
@@ -1140,6 +1215,7 @@ async function handleSteamExtract(url: string, lang: Locale) {
     videoOptions: trailers[0]?.videoOptions ?? [],
     audioOptions: [],
     trailers,
+    steamNotice: hasOnlyHlsMovies ? t.steamHlsOnly : undefined,
   };
 
   return NextResponse.json({
