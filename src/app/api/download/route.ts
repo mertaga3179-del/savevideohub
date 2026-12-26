@@ -2,24 +2,54 @@ import { NextResponse } from "next/server";
 
 const UPSTREAM_CONNECT_TIMEOUT_MS = 15_000;
 const MAX_REDIRECT_HOPS = 3;
+const BROWSER_USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-const ALLOWED_STEAM_CDN_EXACT_HOSTS = new Set([
+const ALLOWED_MEDIA_CDN_EXACT_HOSTS = new Set([
   "steamcdn-a.akamaihd.net",
   "steamvideo-a.akamaihd.net",
   "steamuserimages-a.akamaihd.net",
+  "steamstatic.com",
+  "steampowered.com",
+  "streamable.com",
+  "tiktokcdn.com",
+  "tiktokcdn-us.com",
+  "tiktokcdn-eu.com",
+  "tiktokv.com",
+  "musical.ly",
+  "byteoversea.com",
+  "ibytedtos.com",
 ]);
 
-const ALLOWED_STEAM_CDN_SUFFIXES = [".steamstatic.com", ".steampowered.com"];
+const ALLOWED_MEDIA_CDN_SUFFIXES = [
+  ".steamstatic.com",
+  ".steampowered.com",
+  ".streamable.com",
+  ".tiktokcdn.com",
+  ".tiktokcdn-us.com",
+  ".tiktokcdn-eu.com",
+  ".tiktokv.com",
+  ".musical.ly",
+  ".byteoversea.com",
+  ".ibytedtos.com",
+];
 
-function isAllowedSteamCdnHostname(hostname: string): boolean {
+function isAllowedMediaCdnHostname(hostname: string): boolean {
   const lower = hostname.toLowerCase();
-  if (ALLOWED_STEAM_CDN_EXACT_HOSTS.has(lower)) {
+  if (ALLOWED_MEDIA_CDN_EXACT_HOSTS.has(lower)) {
     return true;
   }
-  if (lower === "steamstatic.com" || lower === "steampowered.com") {
-    return true;
-  }
-  return ALLOWED_STEAM_CDN_SUFFIXES.some((suffix) => lower.endsWith(suffix));
+  return ALLOWED_MEDIA_CDN_SUFFIXES.some((suffix) => lower.endsWith(suffix));
+}
+
+function isTikTokCdnHostname(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return (
+    lower.includes("tiktok") ||
+    lower.endsWith("musical.ly") ||
+    lower.endsWith("byteoversea.com") ||
+    lower.endsWith("ibytedtos.com")
+  );
 }
 
 function parseAllowedTargetUrl(rawUrl: string): URL | null {
@@ -28,7 +58,7 @@ function parseAllowedTargetUrl(rawUrl: string): URL | null {
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
       return null;
     }
-    if (!isAllowedSteamCdnHostname(parsed.hostname)) {
+    if (!isAllowedMediaCdnHostname(parsed.hostname)) {
       return null;
     }
     return parsed;
@@ -38,7 +68,9 @@ function parseAllowedTargetUrl(rawUrl: string): URL | null {
 }
 
 function inferExtensionFromUrl(targetUrl: URL): string {
-  const match = targetUrl.pathname.match(/\.(mp4|webm|jpe?g|png)$/i);
+  const match = targetUrl.pathname.match(
+    /\.(mp4|webm|mp3|m4a|jpe?g|png)$/i
+  );
   if (!match) return "mp4";
   const ext = match[1].toLowerCase();
   return ext === "jpeg" ? "jpg" : ext;
@@ -63,7 +95,7 @@ function sanitizeFilename(rawName: string | null, fallbackExt: string): string {
     return `steam-video.${fallbackExt}`;
   }
 
-  if (/\.(mp4|webm|jpg|jpeg|png)$/i.test(cleaned)) {
+  if (/\.(mp4|webm|mp3|m4a|jpg|jpeg|png)$/i.test(cleaned)) {
     return cleaned;
   }
 
@@ -77,15 +109,20 @@ async function fetchWithSafeRedirects(initialUrl: URL): Promise<Response | null>
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), UPSTREAM_CONNECT_TIMEOUT_MS);
 
+    const requestHeaders: Record<string, string> = {
+      "User-Agent": BROWSER_USER_AGENT,
+      Accept: "*/*",
+    };
+    if (isTikTokCdnHostname(currentUrl.hostname)) {
+      requestHeaders.Referer = "https://www.tiktok.com/";
+    }
+
     let response: Response;
     try {
       response = await fetch(currentUrl.toString(), {
         method: "GET",
         redirect: "manual",
-        headers: {
-          "User-Agent": "SaveVideoHub/1.0",
-          Accept: "*/*",
-        },
+        headers: requestHeaders,
         signal: controller.signal,
         cache: "no-store",
       });
@@ -107,7 +144,7 @@ async function fetchWithSafeRedirects(initialUrl: URL): Promise<Response | null>
 
       if (
         (nextUrl.protocol !== "https:" && nextUrl.protocol !== "http:") ||
-        !isAllowedSteamCdnHostname(nextUrl.hostname)
+        !isAllowedMediaCdnHostname(nextUrl.hostname)
       ) {
         return null;
       }

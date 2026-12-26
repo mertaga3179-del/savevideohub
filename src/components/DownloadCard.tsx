@@ -30,10 +30,11 @@ type SteamViewTab = "trailers" | "images";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-function buildSteamDownloadProxyUrl(
+function buildDownloadProxyUrl(
   rawUrl: string,
   title: string,
-  optionLabel: string
+  optionLabel: string,
+  fallbackFormat: "mp4" | "mp3" = "mp4"
 ): string {
   const slug = `${title}-${optionLabel}`
     .normalize("NFKD")
@@ -46,9 +47,9 @@ function buildSteamDownloadProxyUrl(
 
   const extMatch = rawUrl
     .split("?")[0]
-    ?.match(/\.(mp4|webm|m3u8|mpd|jpe?g|png)$/i);
-  const ext = extMatch ? extMatch[1].toLowerCase() : "mp4";
-  const filename = `${slug || "steam-video"}.${ext}`;
+    ?.match(/\.(mp4|webm|mp3|m4a|jpe?g|png)$/i);
+  const ext = extMatch ? extMatch[1].toLowerCase() : fallbackFormat;
+  const filename = `${slug || "savevideohub-media"}.${ext}`;
 
   return `/api/download?url=${encodeURIComponent(rawUrl)}&filename=${encodeURIComponent(filename)}`;
 }
@@ -458,10 +459,11 @@ function SteamTrailerCard({
     activeTab === "mp4" ? trailer.videoOptions : trailer.audioOptions;
   const currentOptions = rawOptions.map((option) => ({
     ...option,
-    url: buildSteamDownloadProxyUrl(
+    url: buildDownloadProxyUrl(
       option.url,
       `${gameTitle}-${trailer.title}`,
-      option.label
+      option.label,
+      option.format
     ),
   }));
 
@@ -792,8 +794,21 @@ export function DownloadCard({
   }
 
   const isYouTube = result.platform === "youtube" && Boolean(result.sourceUrl);
-  const currentOptions =
+  const rawOptions =
     activeTab === "mp4" ? result.videoOptions : result.audioOptions;
+  const shouldProxyDownload =
+    result.platform === "tiktok" || result.platform === "streamable";
+  const currentOptions = shouldProxyDownload
+    ? rawOptions.map((option) => ({
+        ...option,
+        url: buildDownloadProxyUrl(
+          option.url,
+          result.title,
+          option.label,
+          option.format
+        ),
+      }))
+    : rawOptions;
 
   return (
     <motion.section

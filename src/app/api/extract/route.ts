@@ -283,13 +283,18 @@ function checkAndConsumeRapidApiQuota(
     };
   }
 
-  daily.socialCount += 1;
+  // For social media, only consume daily quota after a successful 200 extraction
   return {
     allowed: true,
     limitMax: SOCIAL_DAILY_MAX,
     remaining: Math.max(0, SOCIAL_DAILY_MAX - daily.socialCount),
     retryAfterSeconds: dailyRetryAfter,
   };
+}
+
+function consumeSocialDailyQuota(ip: string) {
+  const daily = getOrResetDailyEntry(ip, Date.now());
+  daily.socialCount += 1;
 }
 
 interface SteamMovieEntry {
@@ -560,9 +565,13 @@ const API_COPY = {
     redditNotFound:
       "Reddit gönderisi bulunamadı, silinmiş veya kaldırılmış olabilir.",
     redditPrivateOrBlocked:
-      "Bu Reddit gönderisi gizli bir topluluğa ait veya şu anda erişime kapalı.",
+      "Reddit bu bağlantıya şu an erişimi kısıtlıyor.",
     redditNetworkBlocked:
-      "Reddit sunucuları anonim JSON isteğini ağ güvenliği nedeniyle engelledi (403). Kısa süre sonra tekrar deneyin veya farklı bir ağdan çalıştırın.",
+      "Reddit bu bağlantıya şu an erişimi kısıtlıyor.",
+    hlsOnlyUnsupported:
+      "Bu video yalnızca korumalı/HLS akışı olarak sunuluyor, doğrudan MP4 olarak indirilemiyor.",
+    detailFetchFailed:
+      "Bu bağlantıdan video alınamadı. Linkin herkese açık olduğundan veya geçerli olduğundan emin olup tekrar deneyin.",
     redditRateLimited:
       "Reddit istek sınırına ulaşıldı. Lütfen kısa süre sonra tekrar deneyin.",
     redditUnavailable:
@@ -665,9 +674,13 @@ const API_COPY = {
     redditNotFound:
       "Reddit post was not found, or it may have been deleted or removed.",
     redditPrivateOrBlocked:
-      "This Reddit post belongs to a private community or is currently restricted.",
+      "Reddit is currently restricting access to this link.",
     redditNetworkBlocked:
-      "Reddit servers blocked the anonymous JSON request due to network security (403). Please try again later or from a different network.",
+      "Reddit is currently restricting access to this link.",
+    hlsOnlyUnsupported:
+      "This video is only available as a protected/HLS stream and cannot be downloaded directly as MP4.",
+    detailFetchFailed:
+      "Could not fetch video from this link. Make sure the link is public and valid, then try again.",
     redditRateLimited:
       "Reddit rate limit was reached. Please wait a moment and try again.",
     redditUnavailable:
@@ -956,6 +969,16 @@ function translateRapidApiError(
   }
   if (lower.includes("album") || lower.includes("image") || lower.includes("photo") || lower.includes("carousel")) {
     return t.rapidNoMedia;
+  }
+  if (
+    lower.includes("fetch.failed") ||
+    lower.includes("fetch_failed") ||
+    lower.includes("extract") ||
+    lower === "failed" ||
+    lower === "error" ||
+    /^[a-z0-9_.-]+$/i.test(detail)
+  ) {
+    return t.detailFetchFailed;
   }
 
   return detail;
@@ -1340,12 +1363,14 @@ async function handleDailymotionExtract(url: string, lang: Locale) {
     }
   }
 
-  const rawVideoOptions = mp4Options.length > 0 ? mp4Options : fallbackOptions;
-  if (rawVideoOptions.length === 0) {
+  if (mp4Options.length === 0) {
+    if (fallbackOptions.length > 0) {
+      return NextResponse.json({ error: t.hlsOnlyUnsupported }, { status: 422 });
+    }
     return NextResponse.json({ error: t.dailymotionNotFound }, { status: 404 });
   }
 
-  const videoOptions: MediaFormatOption[] = rawVideoOptions.map((opt, idx) =>
+  const videoOptions: MediaFormatOption[] = mp4Options.map((opt, idx) =>
     idx === 0 ? { ...opt, badge: t.bestBadge } : opt
   );
 
@@ -1372,7 +1397,11 @@ async function handleDailymotionExtract(url: string, lang: Locale) {
   });
 }
 
-async function handleRedditExtract(url: string, lang: Locale) {
+async function handleRedditExtract(
+  url: string,
+  lang: Locale,
+  clientIp: string
+) {
   const t = API_COPY[lang];
   const jsonUrl = await resolveRedditPostUrl(url);
 
@@ -1408,10 +1437,30 @@ async function handleRedditExtract(url: string, lang: Locale) {
     return NextResponse.json({ error: t.redditNotFound }, { status: 404 });
   }
   if (response.status === 401 || response.status === 403) {
-    const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
-    const isHtmlBlock = contentType.includes("text/html");
+    await response.body?.cancel().catch(() => {});
+    // Try RapidAPI fallback when configured & within RapidAPI quota if Reddit blocks datacenter IP
+    const { apiKey } = getRapidApiConfig();
+    if (apiKey) {
+      const fallbackQuota = checkAndConsumeRapidApiQuota(clientIp, "social");
+      if (fallbackQuota.allowed) {
+        try {
+          const fallbackResp = await handleSocialFetch(
+            url,
+            "reddit",
+            "Reddit",
+            lang
+          );
+          if (fallbackResp.status === 200) {
+            consumeSocialDailyQuota(clientIp);
+            return fallbackResp;
+          }
+        } catch {
+          // Ignore fallback failure and return clean Reddit restriction notice
+        }
+      }
+    }
     return NextResponse.json(
-      { error: isHtmlBlock ? t.redditNetworkBlocked : t.redditPrivateOrBlocked },
+      { error: t.redditNetworkBlocked },
       { status: 403 }
     );
   }
@@ -1767,32 +1816,15 @@ async function handleVimeoExtract(url: string, lang: Locale) {
     });
   }
 
-  // Fallback to HLS stream when Vimeo omits progressive MP4 files on newer uploads
-  if (videoOptions.length === 0 && config.request?.files?.hls?.cdns) {
-    const hlsData = config.request.files.hls;
-    const defaultCdnKey = hlsData.default_cdn;
-    const cdnEntry =
-      (defaultCdnKey ? hlsData.cdns?.[defaultCdnKey] : undefined) ??
-      Object.values(hlsData.cdns ?? {})[0];
-    const hlsUrl = normalizeRemoteUrl(
-      cdnEntry?.url || cdnEntry?.avc_url || cdnEntry?.fallback_url
-    );
-
-    if (hlsUrl) {
-      videoOptions.push({
-        id: `vimeo-${videoId}-hls`,
-        label: t.autoHdLabel,
-        quality: "HLS (M3U8)",
-        size: t.streamLabel,
-        format: "mp4",
-        url: hlsUrl,
-        badge: t.bestBadge,
-      });
-    }
-  }
-
   if (videoOptions.length === 0) {
-    return NextResponse.json({ error: t.vimeoNoStreams }, { status: 404 });
+    const hasHlsOnly = Boolean(
+      config.request?.files?.hls?.cdns &&
+        Object.keys(config.request.files.hls.cdns).length > 0
+    );
+    return NextResponse.json(
+      { error: hasHlsOnly ? t.hlsOnlyUnsupported : t.vimeoNoStreams },
+      { status: hasHlsOnly ? 422 : 404 }
+    );
   }
 
   const result: MediaResult = {
@@ -2146,7 +2178,7 @@ export async function POST(request: Request) {
     if (platform.id === "reddit") {
       const blocked = enforceNativeLimit();
       if (blocked) return blocked;
-      return await handleRedditExtract(normalizedUrl, lang);
+      return await handleRedditExtract(normalizedUrl, lang, clientIp);
     }
 
     // Native free Streamable extractor (no daily limit, max 10 req/min anti-spam)
@@ -2204,18 +2236,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: t.tiktokVideoOnly }, { status: 422 });
     }
 
-    // Social media RapidAPI flow (Instagram, TikTok, Facebook, X: max 2 req/min global + 3 req/day)
+    // Social media RapidAPI flow (Instagram, TikTok, Facebook, X: max 2 req/min global + 3 successful req/day)
     const socialQuota = checkAndConsumeRapidApiQuota(clientIp, "social");
     if (!socialQuota.allowed) {
       return buildRateLimitResponse(socialQuota, lang);
     }
 
-    return await handleSocialFetch(
+    const socialResponse = await handleSocialFetch(
       normalizedUrl,
       platform.id,
       platform.name,
       lang
     );
+    if (socialResponse.status === 200) {
+      consumeSocialDailyQuota(clientIp);
+    }
+    return socialResponse;
   } catch (error) {
     const t = API_COPY[lang];
     const isTimeout =
