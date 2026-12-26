@@ -19,6 +19,11 @@ const ALLOWED_MEDIA_CDN_EXACT_HOSTS = new Set([
   "musical.ly",
   "byteoversea.com",
   "ibytedtos.com",
+  "fbcdn.net",
+  "facebook.com",
+  "cdninstagram.com",
+  "instagram.com",
+  "twimg.com",
 ]);
 
 const ALLOWED_MEDIA_CDN_SUFFIXES = [
@@ -32,6 +37,11 @@ const ALLOWED_MEDIA_CDN_SUFFIXES = [
   ".musical.ly",
   ".byteoversea.com",
   ".ibytedtos.com",
+  ".fbcdn.net",
+  ".facebook.com",
+  ".cdninstagram.com",
+  ".instagram.com",
+  ".twimg.com",
 ];
 
 function isAllowedMediaCdnHostname(hostname: string): boolean {

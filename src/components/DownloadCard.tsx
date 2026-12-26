@@ -797,7 +797,11 @@ export function DownloadCard({
   const rawOptions =
     activeTab === "mp4" ? result.videoOptions : result.audioOptions;
   const shouldProxyDownload =
-    result.platform === "tiktok" || result.platform === "streamable";
+    result.platform === "tiktok" ||
+    result.platform === "streamable" ||
+    result.platform === "facebook" ||
+    result.platform === "instagram" ||
+    result.platform === "x";
   const currentOptions = shouldProxyDownload
     ? rawOptions.map((option) => ({
         ...option,

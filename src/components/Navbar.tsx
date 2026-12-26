@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { SaveVideoHubLogo } from "@/components/SaveVideoHubLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   getSwitchedLocalePath,
   type Dictionary,
@@ -98,6 +99,12 @@ export function Navbar({
               {dict.navbar.blog}
             </Link>
           </nav>
+
+          {/* Minimalist Dark / Light Theme Toggle */}
+          <ThemeToggle
+            toLightLabel={dict.navbar.themeToLight}
+            toDarkLabel={dict.navbar.themeToDark}
+          />
 
           {/* Glassmorphic TR | EN Language Switcher */}
           <div

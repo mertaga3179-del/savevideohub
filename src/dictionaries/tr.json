@@ -24,7 +24,9 @@
     "blog": "Blog",
     "homeAriaLabel": "SaveVideoHub Ana Sayfa",
     "menuAriaLabel": "Ana menü",
-    "langSwitcherAria": "Dil seçici"
+    "langSwitcherAria": "Dil seçici",
+    "themeToLight": "Açık temaya geç",
+    "themeToDark": "Koyu temaya geç"
   },
   "platforms": {
     "youtube": "YouTube",

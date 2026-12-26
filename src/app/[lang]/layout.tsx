@@ -102,8 +102,16 @@ export default async function LangLayout({
   return (
     <html
       lang={lang}
+      suppressHydrationWarning
       className={`${plusJakarta.variable} ${inter.variable} dark h-full scroll-smooth antialiased`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(localStorage.getItem("savevideohub_theme")==="light"){var r=document.documentElement;r.classList.remove("dark");r.classList.add("light");r.style.colorScheme="light";}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-full bg-[#07070D] font-sans text-zinc-100 selection:bg-purple-500/30 selection:text-purple-100">
         {children}
         <Analytics />
