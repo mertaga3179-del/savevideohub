@@ -801,17 +801,22 @@ export function DownloadCard({
     result.platform === "streamable" ||
     result.platform === "facebook" ||
     result.platform === "instagram" ||
-    result.platform === "x";
+    result.platform === "x" ||
+    result.platform === "dailymotion" ||
+    result.platform === "vimeo" ||
+    result.platform === "reddit";
+  const mapProxyOptions = (options: MediaFormatOption[]) =>
+    options.map((option) => ({
+      ...option,
+      url: buildDownloadProxyUrl(
+        option.url,
+        result.title,
+        option.label,
+        option.format
+      ),
+    }));
   const currentOptions = shouldProxyDownload
-    ? rawOptions.map((option) => ({
-        ...option,
-        url: buildDownloadProxyUrl(
-          option.url,
-          result.title,
-          option.label,
-          option.format
-        ),
-      }))
+    ? mapProxyOptions(rawOptions)
     : rawOptions;
 
   return (
@@ -859,7 +864,10 @@ export function DownloadCard({
             ) : result.platform === "reddit" ? (
               <div className="space-y-3">
                 <QualityButtonGrid
-                  options={[...result.videoOptions, ...result.audioOptions]}
+                  options={mapProxyOptions([
+                    ...result.videoOptions,
+                    ...result.audioOptions,
+                  ])}
                   activeTab="mp4"
                   labels={labels}
                 />

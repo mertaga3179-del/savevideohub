@@ -21,7 +21,8 @@ const STEAM_HEAD_PROBE_TIMEOUT_MS = 2_500;
 const DAILYMOTION_TIMEOUT_MS = 15_000;
 const REDDIT_TIMEOUT_MS = 15_000;
 const REDDIT_AUDIO_HEAD_TIMEOUT_MS = 4_500;
-const REDDIT_USER_AGENT = "SaveVideoHub/1.0 (+https://savevideohub.com)";
+const REDDIT_USER_AGENT = "web:savevideohub:v1.0 (by /u/savevideohub)";
+const REDDIT_ALT_USER_AGENT = "web:savevideohub:v1.0";
 const STREAMABLE_TIMEOUT_MS = 15_000;
 const VIMEO_TIMEOUT_MS = 15_000;
 const BROWSER_USER_AGENT =
@@ -1409,28 +1410,60 @@ async function handleRedditExtract(
     return NextResponse.json({ error: t.redditInvalidUrl }, { status: 400 });
   }
 
-  const fetchHeaders = {
-    Accept: "application/json",
-    "User-Agent": REDDIT_USER_AGENT,
-  };
+  const parsedJsonUrl = new URL(jsonUrl);
+  const cleanPostPath = parsedJsonUrl.pathname
+    .replace(/\/\.json$/i, "")
+    .replace(/\.json$/i, "")
+    .replace(/\/+$/, "");
+  const postIdMatch = cleanPostPath.match(/\/comments\/([a-z0-9]+)/i);
+  const postId = postIdMatch?.[1] ?? null;
 
-  let response = await fetch(jsonUrl, {
-    method: "GET",
-    headers: fetchHeaders,
-    signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
-    cache: "no-store",
-  });
+  // Ordered native attempts: old.reddit.com -> www.reddit.com -> api.reddit.com/api/info
+  const redditAttempts: Array<{ endpoint: string; userAgent: string }> = [
+    {
+      endpoint: `https://old.reddit.com${cleanPostPath}.json?raw_json=1`,
+      userAgent: REDDIT_USER_AGENT,
+    },
+    {
+      endpoint: `https://www.reddit.com${cleanPostPath}.json?raw_json=1`,
+      userAgent: REDDIT_ALT_USER_AGENT,
+    },
+  ];
+  if (postId) {
+    redditAttempts.push({
+      endpoint: `https://api.reddit.com/api/info/?id=t3_${encodeURIComponent(postId)}&raw_json=1`,
+      userAgent: REDDIT_USER_AGENT,
+    });
+  }
 
-  // Fallback without trailing slash before .json if WAF rejects "/.json"
-  if (response.status === 403 && jsonUrl.endsWith("/.json")) {
-    await response.body?.cancel().catch(() => {});
-    const altJsonUrl = `${jsonUrl.slice(0, -6)}.json`;
-    response = await fetch(altJsonUrl, {
+  let response: Response | null = null;
+  for (const attempt of redditAttempts) {
+    const candidateResp = await fetch(attempt.endpoint, {
       method: "GET",
-      headers: fetchHeaders,
+      headers: {
+        Accept: "application/json",
+        "User-Agent": attempt.userAgent,
+      },
       signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
       cache: "no-store",
     });
+
+    if (candidateResp.ok) {
+      response = candidateResp;
+      break;
+    }
+
+    if (candidateResp.status === 404 || candidateResp.status === 429) {
+      response = candidateResp;
+      break;
+    }
+
+    await candidateResp.body?.cancel().catch(() => {});
+    response = candidateResp;
+  }
+
+  if (!response) {
+    return NextResponse.json({ error: t.redditUnavailable }, { status: 502 });
   }
 
   if (response.status === 404) {
@@ -1797,7 +1830,13 @@ async function handleVimeoExtract(url: string, lang: Locale) {
   const videoOptions: MediaFormatOption[] = [];
   for (const item of sortedProgressive) {
     const streamUrl = normalizeRemoteUrl(item.url);
-    if (!streamUrl || seenUrls.has(streamUrl)) continue;
+    if (
+      !streamUrl ||
+      seenUrls.has(streamUrl) ||
+      /\.(m3u8|mpd)(?:\?|$)/i.test(streamUrl)
+    ) {
+      continue;
+    }
     seenUrls.add(streamUrl);
 
     const qualityLabel =
@@ -2015,6 +2054,9 @@ async function handleSocialFetch(
   const downloadUrl = data.download_url?.trim();
   if (!downloadUrl) {
     return NextResponse.json({ error: t.rapidNoMedia }, { status: 404 });
+  }
+  if (/\.(m3u8|mpd)(?:\?|$)/i.test(downloadUrl)) {
+    return NextResponse.json({ error: t.hlsOnlyUnsupported }, { status: 422 });
   }
 
   const isGif = platformId === "x" && mediaType === "gif";
