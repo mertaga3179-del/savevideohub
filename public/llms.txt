@@ -4,16 +4,14 @@
 
 ## Supported Platforms & Media Formats
 
-- **Steam Store (`store.steampowered.com/app/...`)**: Direct extraction without external API keys. Supports official game trailers (`MP4`, `HLS H.264`, `DASH`), game cover art (`header_image`), and 1080p screenshots (`screenshots`).
+- **Steam Store (`store.steampowered.com/app/...`)**: Direct extraction without external API keys. Supports official game trailers (`MP4`, `WebM`), game cover art (`header_image`), and 1080p screenshots (`screenshots`).
 - **YouTube (`youtube.com`, `youtu.be`)**: Video (`2160p/4K`, `1440p/2K`, `1080p`, `720p` MP4) and audio (`MP3`). Also includes a 100% client-side **YouTube Thumbnail Downloader** (`1280x720`, `640x480`, `480x360` `.jpg`, 0 server credits).
 - **TikTok (`tiktok.com`, `vm.tiktok.com`)**: Watermark-free HD MP4 video and optional original audio extraction.
 - **Instagram (`instagram.com`, `instagr.am`)**: Public Reels and video posts.
 - **Facebook (`facebook.com`, `fb.watch`)**: Public video and Reels MP4 downloads.
 - **X / Twitter (`x.com`, `twitter.com`)**: Video and GIF-as-MP4 downloads.
-- **Dailymotion (`dailymotion.com`, `dai.ly`)**: Direct native extraction without external API keys or daily quotas. Supports HD streaming and MP4 download links.
-- **Reddit (`reddit.com`, `redd.it`, `/s/...`)**: Direct native extraction without external API keys or daily quotas. Supports MP4 video (`fallback_url`) and verified separate DASH audio streams.
+- **Reddit (`reddit.com`, `redd.it`, `/s/...`)**: Direct native extraction without external API keys or daily quotas. Supports muxed MP4 (`packaged-media.redd.it`) and `v.redd.it` DASH MP4 video + separate audio streams.
 - **Streamable (`streamable.com`)**: Direct native extraction without external API keys or daily quotas. Supports MP4 & mobile MP4 video downloads.
-- **Vimeo (`vimeo.com`, `player.vimeo.com`)**: Direct native extraction for public videos without external API keys or daily quotas. Supports progressive MP4 and HLS stream options.
 
 ## Bilingual URL Structure (`https://savevideohub.net`)
 
@@ -26,11 +24,9 @@ The root URL `https://savevideohub.net/` automatically redirects visitors to `ht
 - TikTok Downloader (No Watermark): `https://savevideohub.net/tr/tiktok-video-indir`
 - Instagram Reels & Video Downloader: `https://savevideohub.net/tr/instagram-video-indir`
 - X / Twitter Video Downloader: `https://savevideohub.net/tr/twitter-x-video-indir`
-- Dailymotion Video Downloader: `https://savevideohub.net/tr/dailymotion-video-indir`
 - Reddit Video Downloader: `https://savevideohub.net/tr/reddit-video-indir`
 - Facebook Video & Reels Downloader: `https://savevideohub.net/tr/facebook-video-indir`
 - Streamable Video Downloader: `https://savevideohub.net/tr/streamable-video-indir`
-- Vimeo Video Downloader: `https://savevideohub.net/tr/vimeo-video-indir`
 - YouTube Thumbnail Downloader: `https://savevideohub.net/tr/youtube-thumbnail-indir`
 - Blog Index: `https://savevideohub.net/tr/blog`
 
@@ -41,17 +37,15 @@ The root URL `https://savevideohub.net/` automatically redirects visitors to `ht
 - TikTok Downloader (No Watermark): `https://savevideohub.net/en/tiktok-video-downloader`
 - Instagram Reels & Video Downloader: `https://savevideohub.net/en/instagram-video-downloader`
 - X / Twitter Video Downloader: `https://savevideohub.net/en/twitter-x-video-downloader`
-- Dailymotion Video Downloader: `https://savevideohub.net/en/dailymotion-video-downloader`
 - Reddit Video Downloader: `https://savevideohub.net/en/reddit-video-downloader`
 - Facebook Video & Reels Downloader: `https://savevideohub.net/en/facebook-video-downloader`
 - Streamable Video Downloader: `https://savevideohub.net/en/streamable-video-downloader`
-- Vimeo Video Downloader: `https://savevideohub.net/en/vimeo-video-downloader`
 - YouTube Thumbnail Downloader: `https://savevideohub.net/en/youtube-thumbnail-downloader`
 - Blog Index: `https://savevideohub.net/en/blog`
 
 ## Guides & Blog
 
-- Turkish Guides: `https://savevideohub.net/tr/blog` (covering Steam 1080p trailers & cover art, Reddit video with audio, Dailymotion free MP4, Streamable gaming clips, Vimeo public 1080p MP4, YouTube HD thumbnails, TikTok, Instagram Reels, X, Facebook, and quality preservation)
+- Turkish Guides: `https://savevideohub.net/tr/blog` (covering Steam 1080p trailers & cover art, Reddit video with audio, Streamable gaming clips, YouTube HD thumbnails, TikTok, Instagram Reels, X, Facebook, and quality preservation)
 - English Guides: `https://savevideohub.net/en/blog`
 
 ## Technical Endpoints & Metadata

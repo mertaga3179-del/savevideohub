@@ -802,8 +802,6 @@ export function DownloadCard({
     result.platform === "facebook" ||
     result.platform === "instagram" ||
     result.platform === "x" ||
-    result.platform === "dailymotion" ||
-    result.platform === "vimeo" ||
     result.platform === "reddit";
   const mapProxyOptions = (options: MediaFormatOption[]) =>
     options.map((option) => ({

@@ -4,10 +4,8 @@ export type PlatformId =
   | "instagram"
   | "facebook"
   | "x"
-  | "dailymotion"
   | "reddit"
   | "streamable"
-  | "vimeo"
   | "steam";
 
 export interface PlatformInfo {
@@ -68,15 +66,6 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
     placeholderHint: "https://x.com/.../status/...",
   },
   {
-    id: "dailymotion",
-    name: "Dailymotion",
-    accentClass: "text-sky-400",
-    glowColor: "rgba(56, 189, 248, 0.35)",
-    badgeBorderClass: "hover:border-sky-400/30",
-    badgeBgClass: "hover:bg-sky-500/[0.08]",
-    placeholderHint: "https://www.dailymotion.com/video/...",
-  },
-  {
     id: "reddit",
     name: "Reddit",
     accentClass: "text-orange-400",
@@ -93,15 +82,6 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
     badgeBorderClass: "hover:border-indigo-400/35",
     badgeBgClass: "hover:bg-indigo-500/[0.08]",
     placeholderHint: "https://streamable.com/...",
-  },
-  {
-    id: "vimeo",
-    name: "Vimeo",
-    accentClass: "text-sky-300",
-    glowColor: "rgba(56, 189, 248, 0.35)",
-    badgeBorderClass: "hover:border-sky-400/35",
-    badgeBgClass: "hover:bg-sky-500/[0.08]",
-    placeholderHint: "https://vimeo.com/...",
   },
   {
     id: "steam",
@@ -121,10 +101,8 @@ const PLATFORM_MATCHERS: Array<{ id: PlatformId; pattern: RegExp }> = [
   { id: "instagram", pattern: /(?:^|\.)(instagram\.com|instagr\.am)(?:\/|$)/i },
   { id: "facebook", pattern: /(?:^|\.)(facebook\.com|fb\.watch|fb\.com)(?:\/|$)/i },
   { id: "x", pattern: /(?:^|\.)(x\.com|twitter\.com|t\.co)(?:\/|$)/i },
-  { id: "dailymotion", pattern: /(?:^|\.)(dailymotion\.com|dai\.ly)(?:\/|$)/i },
   { id: "reddit", pattern: /(?:^|\.)(reddit\.com|redd\.it)(?:\/|$)/i },
   { id: "streamable", pattern: /(?:^|\.)streamable\.com(?:\/|$)/i },
-  { id: "vimeo", pattern: /(?:^|\.)vimeo\.com(?:\/|$)/i },
   {
     id: "steam",
     pattern: /(?:^|\.)(steampowered\.com|steamcommunity\.com|steamstatic\.com)(?:\/|$)/i,
@@ -135,6 +113,8 @@ const BLOCKED_PLATFORM_PATTERNS: RegExp[] = [
   /(?:^|\.)rutube\.ru(?:\/|$)/i,
   /(?:^|\.)(?:likee\.video|likee\.com|like\.video)(?:\/|$)/i,
   /(?:^|\.)(?:pinterest\.[a-z.]+|pin\.it)(?:\/|$)/i,
+  /(?:^|\.)(?:dailymotion\.com|dai\.ly)(?:\/|$)/i,
+  /(?:^|\.)vimeo\.com(?:\/|$)/i,
 ];
 
 function extractHostname(rawInput: string): string {

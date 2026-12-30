@@ -18,7 +18,6 @@ const RAPIDAPI_DEFAULT_HOST = "all-in-one-downloader-api.p.rapidapi.com";
 const RAPIDAPI_TIMEOUT_MS = 35_000;
 const STEAM_TIMEOUT_MS = 12_000;
 const STEAM_HEAD_PROBE_TIMEOUT_MS = 2_500;
-const DAILYMOTION_TIMEOUT_MS = 15_000;
 const REDDIT_TIMEOUT_MS = 15_000;
 const REDDIT_AUDIO_HEAD_TIMEOUT_MS = 4_500;
 const REDDIT_USER_AGENT = "web:savevideohub:v1.0 (by /u/savevideohub)";
@@ -108,7 +107,6 @@ async function getRedditOAuthAccessToken(
   }
 }
 const STREAMABLE_TIMEOUT_MS = 15_000;
-const VIMEO_TIMEOUT_MS = 15_000;
 const BROWSER_USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
@@ -485,67 +483,6 @@ interface StreamableVideoResponse {
   files?: Record<string, StreamableFileEntry>;
 }
 
-interface VimeoProgressiveStream {
-  url?: string;
-  quality?: string;
-  width?: number;
-  height?: number;
-  fps?: number;
-}
-
-interface VimeoHlsCdnEntry {
-  url?: string;
-  avc_url?: string;
-  fallback_url?: string;
-}
-
-interface VimeoConfigResponse {
-  view?: number;
-  request?: {
-    password_required?: boolean;
-    files?: {
-      progressive?: VimeoProgressiveStream[];
-      hls?: {
-        default_cdn?: string;
-        cdns?: Record<string, VimeoHlsCdnEntry>;
-      };
-    };
-  };
-  video?: {
-    id?: number | string;
-    title?: string;
-    duration?: number;
-    privacy?: string;
-    thumbnail_url?: string;
-    thumbs?: Record<string, string>;
-    owner?: {
-      name?: string;
-    };
-  };
-}
-
-interface DailymotionQualityStream {
-  type?: string;
-  url?: string;
-}
-
-interface DailymotionMetadataResponse {
-  id?: string;
-  title?: string;
-  duration?: number;
-  owner?: {
-    screenname?: string;
-    username?: string;
-  };
-  thumbnails?: Record<string, string>;
-  qualities?: Record<string, DailymotionQualityStream[]>;
-  error?: {
-    type?: string;
-    title?: string;
-    message?: string;
-  };
-}
-
 interface RedditVideoData {
   fallback_url?: string;
   hls_url?: string;
@@ -602,15 +539,15 @@ const API_COPY = {
     rateLimitExceeded:
       "Çok fazla istek gönderdiniz. Lütfen bir dakika bekleyip tekrar deneyin.",
     rapidMinuteLimitExceeded:
-      "Çok hızlı işlem yapıyorsunuz. Dakikada en fazla 2 istek yapılabilir; lütfen bir dakika bekleyin veya Steam, Dailymotion ve Reddit'ten sınırsız indirmeye devam edin.",
+      "Çok hızlı işlem yapıyorsunuz. Dakikada en fazla 2 istek yapılabilir; lütfen bir dakika bekleyin veya Steam, Streamable ve Reddit'ten sınırsız indirmeye devam edin.",
     dailyLimitExceeded:
-      "Günlük ücretsiz indirme limitinize ulaştınız. Yarın tekrar deneyebilir veya Steam, Dailymotion ve Reddit'ten sınırsız indirmeye devam edebilirsiniz.",
+      "Günlük ücretsiz indirme limitinize ulaştınız. Yarın tekrar deneyebilir veya Steam, Streamable ve Reddit'ten sınırsız indirmeye devam edebilirsiniz.",
     invalidBody: "Lütfen geçerli bir video veya Steam fragman bağlantısı gönderin.",
     invalidUrl:
       "Geçersiz URL formatı. Lütfen http/https ile başlayan bir bağlantı girin.",
     blockedPlatform: "Bu platform desteklenmiyor.",
     unsupportedPlatform:
-      "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit veya Steam bağlantısı deneyin.",
+      "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Reddit, Streamable veya Steam bağlantısı deneyin.",
     invalidYoutubeFormat:
       "Geçersiz YouTube kalite seçimi. Yalnızca 720p, 1080p, 1440p, 2160p ve MP3 desteklenir.",
     instagramVideoOnly:
@@ -637,15 +574,6 @@ const API_COPY = {
     steamPlatformName: "Steam Fragman",
     steamTrailerFallback: "Fragman",
     steamAppFallback: "Steam Uygulama",
-    dailymotionInvalidId:
-      "Geçerli bir Dailymotion video kimliği bulunamadı. Lütfen dailymotion.com/video/... veya dai.ly/... bağlantısı girin.",
-    dailymotionNotFound:
-      "Dailymotion videosu bulunamadı, silinmiş veya gizli olabilir.",
-    dailymotionPrivate:
-      "Bu Dailymotion videosu gizli, parola korumalı veya bölgenizde kısıtlı olduğu için indirilemiyor.",
-    dailymotionUnavailable:
-      "Dailymotion sunucusuna şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.",
-    autoHdLabel: "Otomatik HD",
     redditInvalidUrl:
       "Geçerli bir Reddit gönderi bağlantısı bulunamadı. Lütfen reddit.com/r/.../comments/..., reddit.com/r/.../s/... veya redd.it/... bağlantısı girin.",
     redditVideoOnly: "Sadece Reddit video bağlantıları desteklenmektedir.",
@@ -671,16 +599,8 @@ const API_COPY = {
       "Streamable videosu bulunamadı veya silinmiş olabilir.",
     streamableUnavailable:
       "Streamable sunucusuna şu anda ulaşılamıyor veya video henüz işleniyor.",
-    vimeoInvalidId:
-      "Geçerli bir Vimeo video kimliği bulunamadı. Lütfen vimeo.com/... veya player.vimeo.com/video/... bağlantısı girin.",
-    vimeoNotFound: "Vimeo videosu bulunamadı veya silinmiş olabilir.",
-    vimeoPrivate:
-      "Bu Vimeo videosu gizli, parola korumalı veya dışa aktarmaya kapalı olduğu için indirilemiyor.",
-    vimeoUnavailable:
-      "Vimeo sunucularına şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.",
-    vimeoNoStreams: "Bu Vimeo videosu için indirilebilir akış bağlantısı bulunamadı.",
     rapidNotConfigured:
-      "Çoklu platform medya servisi henüz yapılandırılmamış. Lütfen .env.local dosyasında RAPIDAPI_KEY değişkenini tanımlayın. (Steam, Dailymotion, Reddit, Streamable ve Vimeo bağlantıları anahtar gerektirmeden çalışır.)",
+      "Çoklu platform medya servisi henüz yapılandırılmamış. Lütfen .env.local dosyasında RAPIDAPI_KEY değişkenini tanımlayın. (Steam, Reddit ve Streamable bağlantıları anahtar gerektirmeden çalışır.)",
     rapidUpstreamError:
       "Medya servisinden geçerli yanıt alınamadı. Bağlantının herkese açık olduğundan emin olun veya tekrar deneyin.",
     rapidNoMedia: "Bu bağlantı için indirilebilir bir medya akışı bulunamadı.",
@@ -714,15 +634,15 @@ const API_COPY = {
     rateLimitExceeded:
       "Too many requests from your IP. Please wait a minute and try again.",
     rapidMinuteLimitExceeded:
-      "You are sending requests too fast. Up to 2 requests per minute are allowed; please wait a minute or continue downloading unlimitedly from Steam, Dailymotion, and Reddit.",
+      "You are sending requests too fast. Up to 2 requests per minute are allowed; please wait a minute or continue downloading unlimitedly from Steam, Streamable, and Reddit.",
     dailyLimitExceeded:
-      "You have reached your daily free download limit. Please try again tomorrow or continue downloading unlimitedly from Steam, Dailymotion, and Reddit.",
+      "You have reached your daily free download limit. Please try again tomorrow or continue downloading unlimitedly from Steam, Streamable, and Reddit.",
     invalidBody: "Please submit a valid video or Steam trailer URL.",
     invalidUrl:
       "Invalid URL format. Please enter a link starting with http:// or https://.",
     blockedPlatform: "This platform is not supported.",
     unsupportedPlatform:
-      "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit, Streamable, Vimeo, or Steam link.",
+      "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Reddit, Streamable, or Steam link.",
     invalidYoutubeFormat:
       "Invalid YouTube format. Only 720p, 1080p, 1440p, 2160p, and MP3 are supported.",
     instagramVideoOnly: "Only Instagram video and Reels links are supported.",
@@ -746,15 +666,6 @@ const API_COPY = {
     steamPlatformName: "Steam Trailer",
     steamTrailerFallback: "Trailer",
     steamAppFallback: "Steam App",
-    dailymotionInvalidId:
-      "Could not extract a valid Dailymotion video ID. Please enter a dailymotion.com/video/... or dai.ly/... link.",
-    dailymotionNotFound:
-      "Dailymotion video was not found, or it may have been deleted or set to private.",
-    dailymotionPrivate:
-      "This Dailymotion video is private, password-protected, or restricted in your region.",
-    dailymotionUnavailable:
-      "Dailymotion servers are currently unreachable. Please try again shortly.",
-    autoHdLabel: "Auto HD",
     redditInvalidUrl:
       "Could not find a valid Reddit post URL. Please enter a reddit.com/r/.../comments/..., reddit.com/r/.../s/..., or redd.it/... link.",
     redditVideoOnly: "Only Reddit video links are supported.",
@@ -780,16 +691,8 @@ const API_COPY = {
       "Streamable video was not found or may have been removed.",
     streamableUnavailable:
       "Streamable servers are currently unreachable or the video is still processing.",
-    vimeoInvalidId:
-      "Could not extract a valid Vimeo video ID. Please enter a vimeo.com/... or player.vimeo.com/video/... link.",
-    vimeoNotFound: "Vimeo video was not found or may have been removed.",
-    vimeoPrivate:
-      "This Vimeo video is private, password-protected, or restricted from embedding.",
-    vimeoUnavailable:
-      "Vimeo servers are currently unreachable. Please try again shortly.",
-    vimeoNoStreams: "No downloadable stream URLs were found for this Vimeo video.",
     rapidNotConfigured:
-      "Multi-platform media service is not configured yet. Please set RAPIDAPI_KEY in .env.local. (Steam, Dailymotion, Reddit, Streamable, and Vimeo links work without an API key.)",
+      "Multi-platform media service is not configured yet. Please set RAPIDAPI_KEY in .env.local. (Steam, Reddit, and Streamable links work without an API key.)",
     rapidUpstreamError:
       "Could not retrieve a valid response from the media provider. Make sure the link is public and try again.",
     rapidNoMedia: "No downloadable media stream was found for this URL.",
@@ -835,13 +738,6 @@ function isValidHttpUrl(rawUrl: string): boolean {
 
 function extractSteamAppId(url: string): string | null {
   const match = url.match(/store\.steampowered\.com\/app\/(\d+)/i);
-  return match?.[1] ?? null;
-}
-
-function extractDailymotionVideoId(url: string): string | null {
-  const match = url.match(
-    /(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/)([a-z0-9]+)/i
-  );
   return match?.[1] ?? null;
 }
 
@@ -1345,278 +1241,6 @@ async function handleSteamExtract(url: string, lang: Locale) {
     screenshots,
     movies: standardizedMovies,
     result: mediaResult,
-  });
-}
-
-function generateRandomizedProbeHeaders(): Record<string, string> {
-  const consonants = "bcdfghjklmnpqrstvwxz";
-  const randStr = (min: number, max: number) => {
-    const len = min + Math.floor(Math.random() * (max - min + 1));
-    let out = "";
-    for (let i = 0; i < len; i++) {
-      out += consonants[Math.floor(Math.random() * consonants.length)];
-    }
-    return out;
-  };
-  const count = 3 + Math.floor(Math.random() * 4);
-  const headers: Record<string, string> = {};
-  for (let i = 0; i < count; i++) {
-    headers[randStr(8, 18)] = randStr(16, 28);
-  }
-  return headers;
-}
-
-async function probeDailymotionProgressiveFromM3u8(
-  m3u8Url: string,
-  cookieHeader: string,
-  lang: Locale
-): Promise<MediaFormatOption[]> {
-  const t = API_COPY[lang];
-  try {
-    const manifestResp = await fetch(m3u8Url, {
-      method: "GET",
-      headers: {
-        "User-Agent": BROWSER_USER_AGENT,
-        Accept: "*/*",
-        ...(cookieHeader ? { Cookie: cookieHeader } : {}),
-        ...generateRandomizedProbeHeaders(),
-      },
-      signal: AbortSignal.timeout(8_000),
-      cache: "no-store",
-    });
-
-    const manifestText = manifestResp.ok
-      ? await manifestResp.text().catch(() => "")
-      : "";
-    if (!manifestResp.ok) {
-      await manifestResp.body?.cancel().catch(() => {});
-    }
-
-    const hasProgressive = /PROGRESSIVE-URI="/i.test(manifestText);
-    const hasEncryption = /#EXT-X-KEY:/i.test(manifestText);
-
-    console.log("[Dailymotion Debug][Manifest Probe]", {
-      status: manifestResp.status,
-      contentType: manifestResp.headers.get("content-type") ?? null,
-      hasProgressive,
-      hasEncryption,
-    });
-
-    if (!manifestResp.ok || !hasProgressive) {
-      return [];
-    }
-
-    const parsed: Array<{ height: number; option: MediaFormatOption }> = [];
-    const seen = new Set<string>();
-    const streamLines = manifestText.split(/\r?\n/);
-
-    for (const line of streamLines) {
-      if (!line.startsWith("#EXT-X-STREAM-INF:")) continue;
-      const progMatch = line.match(/PROGRESSIVE-URI="([^"]+)"/i);
-      const rawProgUrl = progMatch?.[1]?.trim();
-      if (
-        !rawProgUrl ||
-        seen.has(rawProgUrl) ||
-        /\.(m3u8|mpd)(?:\?|$)/i.test(rawProgUrl)
-      ) {
-        continue;
-      }
-      seen.add(rawProgUrl);
-
-      const resMatch = line.match(/RESOLUTION=(\d+)x(\d+)/i);
-      const nameMatch = line.match(/NAME="(\d+)"/i);
-      const height = Number(resMatch?.[2] || nameMatch?.[1] || 0);
-      const label = height > 0 ? `${height}p` : t.autoHdLabel;
-      const dims =
-        resMatch?.[1] && resMatch?.[2]
-          ? `${resMatch[1]}×${resMatch[2]} · MP4`
-          : "MP4";
-
-      parsed.push({
-        height,
-        option: {
-          id: `dm-prog-${height || parsed.length}`,
-          label,
-          quality: dims,
-          size: t.directLabel,
-          format: "mp4",
-          url: rawProgUrl,
-        },
-      });
-    }
-
-    return parsed
-      .sort((a, b) => b.height - a.height)
-      .map((entry) => entry.option);
-  } catch (err) {
-    console.warn("[Dailymotion Debug][Manifest Probe] Failed", {
-      name: err instanceof Error ? err.name : "UnknownError",
-    });
-    return [];
-  }
-}
-
-async function handleDailymotionExtract(url: string, lang: Locale) {
-  const t = API_COPY[lang];
-  const videoId = extractDailymotionVideoId(url);
-
-  if (!videoId) {
-    return NextResponse.json({ error: t.dailymotionInvalidId }, { status: 400 });
-  }
-
-  const metadataUrl = `https://www.dailymotion.com/player/metadata/video/${encodeURIComponent(videoId)}`;
-
-  const response = await fetch(metadataUrl, {
-    method: "GET",
-    headers: {
-      Accept: "application/json",
-      "User-Agent": BROWSER_USER_AGENT,
-    },
-    signal: AbortSignal.timeout(DAILYMOTION_TIMEOUT_MS),
-    cache: "no-store",
-  });
-
-  const setCookies =
-    typeof response.headers.getSetCookie === "function"
-      ? response.headers.getSetCookie()
-      : [];
-  const cookieHeader = setCookies
-    .map((entry) => entry.split(";")[0]?.trim())
-    .filter(Boolean)
-    .join("; ");
-
-  if (!response.ok && response.status >= 500) {
-    return NextResponse.json(
-      { error: t.dailymotionUnavailable },
-      { status: 502 }
-    );
-  }
-
-  const data = (await response
-    .json()
-    .catch(() => null)) as DailymotionMetadataResponse | null;
-
-  if (!data) {
-    return NextResponse.json(
-      { error: t.dailymotionUnavailable },
-      { status: 502 }
-    );
-  }
-
-  if (data.error) {
-    const errText = `${data.error.type ?? ""} ${data.error.title ?? ""} ${data.error.message ?? ""}`.toLowerCase();
-    const isPrivateOrRestricted =
-      errText.includes("private") ||
-      errText.includes("password") ||
-      errText.includes("geo") ||
-      errText.includes("restrict") ||
-      errText.includes("forbidden");
-
-    return NextResponse.json(
-      { error: isPrivateOrRestricted ? t.dailymotionPrivate : t.dailymotionNotFound },
-      { status: isPrivateOrRestricted ? 403 : 404 }
-    );
-  }
-
-  // Pick highest-resolution thumbnail available
-  let bestThumbnail = "";
-  if (data.thumbnails && typeof data.thumbnails === "object") {
-    const sortedThumbs = Object.entries(data.thumbnails)
-      .filter(([, thumbUrl]) => typeof thumbUrl === "string" && thumbUrl.trim().length > 0)
-      .sort(([a], [b]) => (Number(b) || 0) - (Number(a) || 0));
-    bestThumbnail = sortedThumbs[0]?.[1]?.trim() ?? "";
-  }
-
-  // Parse qualities: prefer direct MP4 links if available, otherwise expose available quality streams
-  const mp4Options: MediaFormatOption[] = [];
-  const fallbackOptions: MediaFormatOption[] = [];
-  const seenUrls = new Set<string>();
-
-  if (data.qualities && typeof data.qualities === "object") {
-    const qualityEntries = Object.entries(data.qualities).sort(([a], [b]) => {
-      if (a === "auto") return 1;
-      if (b === "auto") return -1;
-      return (Number(b) || 0) - (Number(a) || 0);
-    });
-
-    for (const [qualityKey, streams] of qualityEntries) {
-      if (!Array.isArray(streams)) continue;
-
-      for (const stream of streams) {
-        const streamUrl = stream?.url?.trim();
-        if (!streamUrl || seenUrls.has(streamUrl)) continue;
-        seenUrls.add(streamUrl);
-
-        const mime = (stream.type || "").toLowerCase();
-        const isMp4 = mime.includes("mp4") || /\.mp4(?:\?|$)/i.test(streamUrl);
-        const label =
-          qualityKey.toLowerCase() === "auto"
-            ? t.autoHdLabel
-            : /^\d+$/.test(qualityKey)
-              ? `${qualityKey}p`
-              : qualityKey;
-
-        const option: MediaFormatOption = {
-          id: `dm-${qualityKey}-${isMp4 ? "mp4" : "hls"}`,
-          label,
-          quality: isMp4 ? "MP4" : "HLS (M3U8)",
-          size: isMp4 ? t.directLabel : t.streamLabel,
-          format: "mp4",
-          url: streamUrl,
-        };
-
-        if (isMp4) {
-          mp4Options.push(option);
-        } else {
-          fallbackOptions.push(option);
-        }
-      }
-    }
-  }
-
-  if (mp4Options.length === 0 && fallbackOptions.length > 0) {
-    const firstHlsUrl = fallbackOptions[0]?.url;
-    if (firstHlsUrl) {
-      const progressiveFromManifest = await probeDailymotionProgressiveFromM3u8(
-        firstHlsUrl,
-        cookieHeader,
-        lang
-      );
-      mp4Options.push(...progressiveFromManifest);
-    }
-  }
-
-  if (mp4Options.length === 0) {
-    if (fallbackOptions.length > 0) {
-      return NextResponse.json({ error: t.hlsOnlyUnsupported }, { status: 422 });
-    }
-    return NextResponse.json({ error: t.dailymotionNotFound }, { status: 404 });
-  }
-
-  const videoOptions: MediaFormatOption[] = mp4Options.map((opt, idx) =>
-    idx === 0 ? { ...opt, badge: t.bestBadge } : opt
-  );
-
-  const result: MediaResult = {
-    id: `dailymotion-${videoId}`,
-    platform: "dailymotion",
-    platformName: "Dailymotion",
-    sourceUrl: url,
-    mediaType: "video",
-    title: data.title?.trim() || `Dailymotion ${t.mediaFallbackSuffix}`,
-    author: data.owner?.screenname || data.owner?.username,
-    thumbnail: bestThumbnail,
-    duration: formatDuration(data.duration),
-    qualityLabel: videoOptions[0]?.label,
-    videoOptions,
-    audioOptions: [],
-  };
-
-  return NextResponse.json({
-    success: true,
-    platform: "dailymotion",
-    videoId,
-    result,
   });
 }
 
@@ -2347,13 +1971,6 @@ function extractStreamableShortcode(url: string): string | null {
   }
 }
 
-function extractVimeoVideoId(url: string): string | null {
-  const match = url.match(
-    /(?:player\.vimeo\.com\/video\/|vimeo\.com\/(?:channels\/[^/]+\/|groups\/[^/]+\/videos\/|album\/\d+\/video\/|showcase\/\d+\/video\/|video\/)?)(\d{4,15})/i
-  );
-  return match?.[1] ?? null;
-}
-
 async function handleStreamableExtract(url: string, lang: Locale) {
   const t = API_COPY[lang];
   const shortcode = extractStreamableShortcode(url);
@@ -2449,136 +2066,6 @@ async function handleStreamableExtract(url: string, lang: Locale) {
     success: true,
     platform: "streamable",
     shortcode,
-    result,
-  });
-}
-
-async function handleVimeoExtract(url: string, lang: Locale) {
-  const t = API_COPY[lang];
-  const videoId = extractVimeoVideoId(url);
-
-  if (!videoId) {
-    return NextResponse.json({ error: t.vimeoInvalidId }, { status: 400 });
-  }
-
-  const configUrl = `https://player.vimeo.com/video/${encodeURIComponent(videoId)}/config`;
-  const response = await fetch(configUrl, {
-    method: "GET",
-    headers: {
-      Accept: "application/json",
-      "User-Agent": BROWSER_USER_AGENT,
-      Referer: "https://vimeo.com/",
-    },
-    signal: AbortSignal.timeout(VIMEO_TIMEOUT_MS),
-    cache: "no-store",
-  });
-
-  if (response.status === 401 || response.status === 403) {
-    return NextResponse.json({ error: t.vimeoPrivate }, { status: 403 });
-  }
-  if (response.status === 404) {
-    return NextResponse.json({ error: t.vimeoNotFound }, { status: 404 });
-  }
-  if (!response.ok) {
-    return NextResponse.json({ error: t.vimeoUnavailable }, { status: 502 });
-  }
-
-  const config = (await response
-    .json()
-    .catch(() => null)) as VimeoConfigResponse | null;
-
-  if (!config || !config.video) {
-    return NextResponse.json({ error: t.vimeoNotFound }, { status: 404 });
-  }
-
-  if (
-    config.view === 0 ||
-    config.request?.password_required ||
-    config.video.privacy === "password"
-  ) {
-    return NextResponse.json({ error: t.vimeoPrivate }, { status: 403 });
-  }
-
-  // Pick highest-resolution thumbnail from video.thumbs, or fallback to video.thumbnail_url
-  let bestThumb = "";
-  if (config.video.thumbs && typeof config.video.thumbs === "object") {
-    const sortedThumbs = Object.entries(config.video.thumbs)
-      .filter(([, thumbUrl]) => typeof thumbUrl === "string" && thumbUrl.trim().length > 0)
-      .sort(([a], [b]) => (Number(b) || 0) - (Number(a) || 0));
-    bestThumb = normalizeRemoteUrl(sortedThumbs[0]?.[1]);
-  }
-  if (!bestThumb && config.video.thumbnail_url) {
-    bestThumb = normalizeRemoteUrl(config.video.thumbnail_url);
-  }
-
-  // Parse progressive MP4 files sorted by height descending
-  const progressive = Array.isArray(config.request?.files?.progressive)
-    ? config.request.files.progressive
-    : [];
-
-  const seenUrls = new Set<string>();
-  const sortedProgressive = [...progressive]
-    .filter((item) => Boolean(item?.url?.trim()))
-    .sort((a, b) => (b.height || 0) - (a.height || 0));
-
-  const videoOptions: MediaFormatOption[] = [];
-  for (const item of sortedProgressive) {
-    const streamUrl = normalizeRemoteUrl(item.url);
-    if (
-      !streamUrl ||
-      seenUrls.has(streamUrl) ||
-      /\.(m3u8|mpd)(?:\?|$)/i.test(streamUrl)
-    ) {
-      continue;
-    }
-    seenUrls.add(streamUrl);
-
-    const qualityLabel =
-      item.quality?.trim() || (item.height ? `${item.height}p` : "HD");
-    const dimensionText =
-      item.width && item.height ? `${item.width}×${item.height} · MP4` : "MP4";
-
-    videoOptions.push({
-      id: `vimeo-${videoId}-${qualityLabel}`,
-      label: `${qualityLabel} (MP4)`,
-      quality: dimensionText,
-      size: t.directLabel,
-      format: "mp4",
-      url: streamUrl,
-      badge: videoOptions.length === 0 ? t.bestBadge : undefined,
-    });
-  }
-
-  if (videoOptions.length === 0) {
-    const hasHlsOnly = Boolean(
-      config.request?.files?.hls?.cdns &&
-        Object.keys(config.request.files.hls.cdns).length > 0
-    );
-    return NextResponse.json(
-      { error: hasHlsOnly ? t.hlsOnlyUnsupported : t.vimeoNoStreams },
-      { status: hasHlsOnly ? 422 : 404 }
-    );
-  }
-
-  const result: MediaResult = {
-    id: `vimeo-${videoId}`,
-    platform: "vimeo",
-    platformName: "Vimeo",
-    sourceUrl: url,
-    mediaType: "video",
-    title: config.video.title?.trim() || `Vimeo ${t.mediaFallbackSuffix}`,
-    author: config.video.owner?.name,
-    thumbnail: bestThumb,
-    duration: formatDuration(config.video.duration),
-    qualityLabel: videoOptions[0]?.label,
-    videoOptions,
-    audioOptions: [],
-  };
-
-  return NextResponse.json({
-    success: true,
-    platform: "vimeo",
-    videoId,
     result,
   });
 }
@@ -2737,13 +2224,6 @@ async function handleSocialFetch(
   if (platformId === "x" && mediaType !== "video" && mediaType !== "gif") {
     return NextResponse.json({ error: t.xVideoOrGifOnly }, { status: 422 });
   }
-  if (
-    platformId === "dailymotion" &&
-    mediaType &&
-    mediaType !== "video"
-  ) {
-    return NextResponse.json({ error: t.rapidNoMedia }, { status: 422 });
-  }
 
   const downloadUrl = data.download_url?.trim();
   if (!downloadUrl) {
@@ -2880,7 +2360,7 @@ export async function POST(request: Request) {
       ? rawUrl
       : `https://${rawUrl}`;
 
-    // Explicitly blocked platforms (RuTube, Likee, Pinterest)
+    // Explicitly blocked / unsupported platforms (RuTube, Likee, Pinterest, Dailymotion, Vimeo)
     if (isBlockedPlatform(normalizedUrl)) {
       return (
         enforceNativeLimit() ??
@@ -2903,13 +2383,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Native free Dailymotion extractor (no daily limit, max 10 req/min anti-spam)
-    if (platform.id === "dailymotion") {
-      const blocked = enforceNativeLimit();
-      if (blocked) return blocked;
-      return await handleDailymotionExtract(normalizedUrl, lang);
-    }
-
     // Native free Reddit extractor (no daily limit, max 10 req/min anti-spam)
     if (platform.id === "reddit") {
       const blocked = enforceNativeLimit();
@@ -2922,13 +2395,6 @@ export async function POST(request: Request) {
       const blocked = enforceNativeLimit();
       if (blocked) return blocked;
       return await handleStreamableExtract(normalizedUrl, lang);
-    }
-
-    // Native free Vimeo extractor (no daily limit, max 10 req/min anti-spam)
-    if (platform.id === "vimeo") {
-      const blocked = enforceNativeLimit();
-      if (blocked) return blocked;
-      return await handleVimeoExtract(normalizedUrl, lang);
     }
 
     // YouTube 2-step RapidAPI flow (max 2 req/min global + 5 info & 2 download/day with lock rule)

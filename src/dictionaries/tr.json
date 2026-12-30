@@ -1,7 +1,7 @@
 {
   "metadata": {
     "homeTitle": "SaveVideoHub — Ücretsiz Video, MP3 ve Steam Fragman İndirici",
-    "homeDescription": "YouTube, Steam oyun fragmanı, TikTok, Instagram, Facebook, X, Dailymotion ve Reddit üzerinden tek tıkla yüksek kaliteli 4K/1080p MP4 video ve 320kbps MP3 indirin. Ücretsiz, hızlı ve reklamsız.",
+    "homeDescription": "YouTube, Steam oyun fragmanı, TikTok, Instagram, Facebook, X, Reddit ve Streamable üzerinden tek tıkla yüksek kaliteli 4K/1080p MP4 video ve 320kbps MP3 indirin. Ücretsiz, hızlı ve reklamsız.",
     "keywords": [
       "video indir",
       "mp3 indir",
@@ -11,8 +11,8 @@
       "instagram reels indir",
       "twitter x video indir",
       "facebook video indir",
-      "dailymotion video indir",
-      "reddit video indir"
+      "reddit video indir",
+      "streamable video indir"
     ]
   },
   "navbar": {
@@ -34,10 +34,8 @@
     "instagram": "Instagram",
     "facebook": "Facebook",
     "x": "X",
-    "dailymotion": "Dailymotion",
     "reddit": "Reddit",
     "streamable": "Streamable",
-    "vimeo": "Vimeo",
     "steam": "Steam Fragman"
   },
   "thumbnailTool": {
@@ -80,7 +78,7 @@
     "errors": {
       "emptyUrl": "Lütfen indirmek istediğiniz video veya Steam fragman bağlantısını girin.",
       "invalidUrl": "Geçersiz bağlantı formatı. Lütfen geçerli bir video veya Steam linki girin.",
-      "unsupportedPlatform": "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit, Streamable, Vimeo veya Steam bağlantısı deneyin.",
+      "unsupportedPlatform": "Bu platform henüz desteklenmiyor. YouTube, TikTok, Instagram, Facebook, X, Reddit, Streamable veya Steam bağlantısı deneyin.",
       "blockedPlatform": "Bu platform desteklenmiyor.",
       "clipboardEmpty": "Panoda yapıştırılacak bir bağlantı bulunamadı.",
       "clipboardDenied": "Pano izni reddedildi. Bağlantıyı Ctrl+V ile yapıştırabilirsiniz.",
@@ -201,7 +199,7 @@
     "items": [
       {
         "question": "SaveVideoHub hangi platformları destekliyor?",
-        "answer": "YouTube, Steam Fragman (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), Dailymotion, Reddit, Streamable ve Vimeo bağlantılarını destekliyoruz. Yapıştırılan URL otomatik olarak tanınır ve uygun indirme seçenekleri sunulur."
+        "answer": "YouTube, Steam Fragman (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), Reddit ve Streamable bağlantılarını destekliyoruz. Yapıştırılan URL otomatik olarak tanınır ve uygun indirme seçenekleri sunulur."
       },
       {
         "question": "Steam oyun fragmanlarını indirmek için API anahtarı gerekiyor mu?",
@@ -266,7 +264,7 @@
         {
           "heading": "3. Üçüncü Taraf Bağlantıları ve Gizlilik İletişimi",
           "paragraphs": [
-            "SaveVideoHub yalnızca herkese açık platformların sağladığı doğrudan akış bağlantılarını listeler. Harici platformların (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit, Streamable, Vimeo) kendi gizlilik politikaları geçerlidir.",
+            "SaveVideoHub yalnızca herkese açık platformların sağladığı doğrudan akış bağlantılarını listeler. Harici platformların (YouTube, Steam, TikTok, Instagram, X, Facebook, Reddit, Streamable) kendi gizlilik politikaları geçerlidir.",
             "Gizlilik politikamız veya kişisel verilerinizin işlenmemesi ilkemizle ilgili her türlü soruyu info@savevideohub.net adresine iletebilirsiniz."
           ]
         }
@@ -641,59 +639,6 @@
         }
       ]
     },
-    "dailymotion": {
-      "slug": "dailymotion-video-indir",
-      "platformId": "dailymotion",
-      "navLabel": "Dailymotion Video İndir",
-      "metaTitle": "Dailymotion Video İndirici — Full HD MP4 & MP3",
-      "metaDescription": "Dailymotion videolarını ve belgesellerini 1080p Full HD MP4 veya MP3 formatında reklamsız ve ücretsiz olarak indirin.",
-      "keywords": [
-        "dailymotion video indir",
-        "dailymotion mp4 indir",
-        "dailymotion mp3 indir",
-        "dai.ly video indir"
-      ],
-      "badgeText": "Full HD 1080p MP4 & MP3",
-      "headingPrefix": "Dailymotion",
-      "headingHighlight": "Video İndirici",
-      "heroDescription": "Dailymotion video bağlantısını yapıştırın; HD MP4 veya MP3 formatında beklemeden doğrudan cihazınıza kaydedin.",
-      "inputPlaceholder": "https://www.dailymotion.com/video/... bağlantısını yapıştırın",
-      "stepsTitle": "Dailymotion Videosu 3 Adımda Nasıl İndirilir?",
-      "stepsSubtitle": "Dailymotion ve dai.ly kısa bağlantılarından video indirmek için hızlı rehber.",
-      "steps": [
-        {
-          "number": "01",
-          "title": "Dailymotion Linkini Kopyalayın",
-          "description": "İndirmek istediğiniz Dailymotion videosunun tarayıcı URL'sini veya dai.ly paylaşım bağlantısını kopyalayın."
-        },
-        {
-          "number": "02",
-          "title": "SaveVideoHub Kutucuğuna Yapıştırın",
-          "description": "Bağlantıyı yapıştırıp 'İndir / Getir'e tıklayın; sistem kullanılabilir tüm video ve ses kalitelerini analiz etsin."
-        },
-        {
-          "number": "03",
-          "title": "Çözünürlüğü Seçin ve İndirin",
-          "description": "1080p, 720p, 480p MP4 seçeneklerinden birini veya Ses (MP3) sekmesini kullanarak dosyanızı hemen indirin."
-        }
-      ],
-      "faqTitle": "Dailymotion İndirici Hakkında SSS",
-      "faqSubtitle": "Dailymotion videolarını indirme konusunda sık sorulan sorular.",
-      "faqs": [
-        {
-          "question": "Kısa dai.ly bağlantılarıyla da video indirebilir miyim?",
-          "answer": "Evet. Hem dailymotion.com/video/... hem de dai.ly/... kısa bağlantıları otomatik olarak tanınır."
-        },
-        {
-          "question": "Hangi video çözünürlükleri desteklenir?",
-          "answer": "Videonun yüklenme kalitesine bağlı olarak 1080p Full HD, 720p HD ve 480p SD seçenekleri listelenir."
-        },
-        {
-          "question": "Dailymotion videolarından sadece ses (MP3) çıkarabilir miyim?",
-          "answer": "Evet. Medya sağlayıcısının ses akışı sunduğu tüm içeriklerde 'Ses (MP3)' sekmesinden ses dosyasını indirebilirsiniz."
-        }
-      ]
-    },
     "reddit": {
       "slug": "reddit-video-indir",
       "platformId": "reddit",
@@ -850,59 +795,6 @@
         {
           "question": "Gömülü (embed) Streamable linkleri çalışır mı?",
           "answer": "Evet. Standart linklerin yanında streamable.com/e/... ve /s/... bağlantıları da desteklenir."
-        }
-      ]
-    },
-    "vimeo": {
-      "slug": "vimeo-video-indir",
-      "platformId": "vimeo",
-      "navLabel": "Vimeo Video İndir",
-      "metaTitle": "Vimeo Video İndirici — 1080p, 720p & 360p MP4",
-      "metaDescription": "Herkese açık Vimeo videolarını 1080p Full HD, 720p ve 360p MP4 kalitesinde ücretsiz, reklamsız ve günlük sınır olmadan indirin.",
-      "keywords": [
-        "vimeo video indir",
-        "vimeo 1080p mp4 indir",
-        "vimeo mp4 indir",
-        "player vimeo indir"
-      ],
-      "badgeText": "0 Kredi · Herkese Açık Vimeo MP4",
-      "headingPrefix": "Vimeo",
-      "headingHighlight": "Video İndirici",
-      "heroDescription": "Herkese açık vimeo.com veya player.vimeo.com bağlantısını yapıştırın; 1080p/720p/360p MP4 seçeneklerini limitsiz indirin.",
-      "inputPlaceholder": "https://vimeo.com/... bağlantısını yapıştırın",
-      "stepsTitle": "Vimeo Videosu 3 Adımda Nasıl İndirilir?",
-      "stepsSubtitle": "Herkese açık Vimeo kliplerini eklentisiz kaydetmek için hızlı adımlar.",
-      "steps": [
-        {
-          "number": "01",
-          "title": "Vimeo Bağlantısını Kopyalayın",
-          "description": "vimeo.com/12345678 veya player.vimeo.com/video/12345678 bağlantısını kopyalayın."
-        },
-        {
-          "number": "02",
-          "title": "SaveVideoHub Kutusuna Yapıştırın",
-          "description": "Bağlantıyı yapıştırıp 'İndir / Getir' butonuna tıklayın; mevcut tüm çözünürlükler listelenir."
-        },
-        {
-          "number": "03",
-          "title": "1080p / 720p / 360p Seçip İndirin",
-          "description": "İhtiyacınız olan MP4 çözünürlüğüne (veya HLS akışına) tıklayarak videoyu kaydedin."
-        }
-      ],
-      "faqTitle": "Vimeo İndirici Hakkında SSS",
-      "faqSubtitle": "Vimeo video indirme ve gizlilik kuralları hakkında sık sorulanlar.",
-      "faqs": [
-        {
-          "question": "Gizli veya şifre korumalı Vimeo videoları indirilir mi?",
-          "answer": "Hayır. Yalnızca herkese açık Vimeo videoları desteklenir; parolalı veya gizli içeriklerde uyarı gösterilir."
-        },
-        {
-          "question": "Vimeo için günlük kota uygulanıyor mu?",
-          "answer": "Hayır. Vimeo aracı API kredisi harcamadığı için günlük indirme sınırlamasına tabi değildir."
-        },
-        {
-          "question": "player.vimeo.com yerleştirme bağlantıları çalışır mı?",
-          "answer": "Evet. Herkese açık olduğu sürece hem vimeo.com hem player.vimeo.com bağlantıları çözülür."
         }
       ]
     },

@@ -19,11 +19,9 @@ export const LANDING_PAGE_KEYS = [
   "tiktok",
   "instagram",
   "twitter",
-  "dailymotion",
   "reddit",
   "facebook",
   "streamable",
-  "vimeo",
   "youtubeThumbnail",
 ] as const;
 
@@ -37,11 +35,9 @@ export const LANDING_SLUGS: Record<Locale, Record<LandingPageKey, string>> = {
     tiktok: "tiktok-video-indir",
     instagram: "instagram-video-indir",
     twitter: "twitter-x-video-indir",
-    dailymotion: "dailymotion-video-indir",
     reddit: "reddit-video-indir",
     facebook: "facebook-video-indir",
     streamable: "streamable-video-indir",
-    vimeo: "vimeo-video-indir",
     youtubeThumbnail: "youtube-thumbnail-indir",
   },
   en: {
@@ -50,11 +46,9 @@ export const LANDING_SLUGS: Record<Locale, Record<LandingPageKey, string>> = {
     tiktok: "tiktok-video-downloader",
     instagram: "instagram-video-downloader",
     twitter: "twitter-x-video-downloader",
-    dailymotion: "dailymotion-video-downloader",
     reddit: "reddit-video-downloader",
     facebook: "facebook-video-downloader",
     streamable: "streamable-video-downloader",
-    vimeo: "vimeo-video-downloader",
     youtubeThumbnail: "youtube-thumbnail-downloader",
   },
 };

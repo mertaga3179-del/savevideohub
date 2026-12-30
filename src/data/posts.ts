@@ -8,14 +8,11 @@ export type BlogPostKey =
   | "youtube-mp3"
   | "instagram-reels"
   | "x-twitter-mp4"
-  | "dailymotion-download"
   | "facebook-download"
   | "gaming-broll"
   | "video-quality-tips"
   | "reddit-video-guide"
-  | "dailymotion-free-mp4"
   | "streamable-clips-mp4"
-  | "vimeo-public-mp4"
   | "youtube-thumbnail-hd";
 
 export interface BlogSubSection {
@@ -470,77 +467,6 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
       ],
     },
     {
-      key: "dailymotion-download",
-      slug: "dailymotion-videolari-programsiz-nasil-indirilir",
-      title: "Dailymotion Videoları Programsız Nasıl İndirilir?",
-      description:
-        "Dailymotion belgeselleri, dizileri ve kliplerini eklenti veya yazılım kurmadan 1080p Full HD MP4 ve MP3 olarak indirme rehberi.",
-      category: "Dailymotion",
-      platformId: "dailymotion",
-      relatedLandingKey: "dailymotion",
-      relatedPath: "/tr/dailymotion-video-indir",
-      relatedTitle: "Dailymotion Video İndirici",
-      date: "2026-12-14",
-      formattedDate: "14 Aralık 2026",
-      readTime: "3 dk okuma",
-      content: [
-        {
-          heading: "Dailymotion Videolarını Çevrimdışı İzlemeye Hazırlama",
-          paragraphs: [
-            "Dailymotion özellikle uzun belgeseller, televizyon arşivleri, spor özetleri ve haber kesitleri açısından zengin bir platformdur. Seyahat sırasında veya internetin zayıf olduğu ortamlarda bu videoları donmadan izlemek için cihazınıza MP4 olarak kaydetmek isteyebilirsiniz.",
-            "Eski tarayıcı eklentilerinin aksine web tabanlı indirme araçları hem masaüstü hem de mobil tarayıcılarda ek kurulum veya tarayıcı izni gerektirmeden çalışır.",
-          ],
-        },
-        {
-          heading: "Dailymotion ve dai.ly Linklerinden Video İndirme",
-          paragraphs: [
-            "Standart video URL'leri kadar Dailymotion'ın kısa paylaşım bağlantıları da otomatik olarak algılanır.",
-          ],
-          bullets: [
-            "Dailymotion sayfasından tam adresi (dailymotion.com/video/...) veya Paylaş menüsündeki kısa adresi (dai.ly/...) kopyalayın.",
-            "SaveVideoHub URL kutusuna yapıştırıp 'İndir / Getir' butonuna tıklayın.",
-            "Video (MP4) sekmesinden 1080p, 720p veya 480p çözünürlüğü seçerek indirmeyi başlatın.",
-          ],
-          subsections: [
-            {
-              heading: "Belgesel ve Uzun Videolarda Kalite vs. Boyut Dengesi",
-              paragraphs: [
-                "30 dakikanın üzerindeki videolarda 1080p dosya boyutu birkaç yüz megabayta ulaşabilir. Tablet veya telefon ekranından izleyecekseniz 720p HD hem keskin görüntü sunar hem de depolama alanından yaklaşık yarı yarıya tasarruf sağlar.",
-              ],
-            },
-            {
-              heading: "Ses Akışını MP3 Olarak Kaydetme",
-              paragraphs: [
-                "Röportaj, belgesel anlatımı veya konuşma ağırlıklı bir Dailymotion içeriğini yalnızca dinlemek için sonuç kartındaki 'Ses (MP3)' sekmesine geçerek ses kaydını indirebilirsiniz. Bu sayede uzun konuşma içeriklerini telefonunuzun ekranı kapalıyken de rahatça takip edebilirsiniz.",
-              ],
-            },
-            {
-              heading: "Mobil ve Masaüstü Tarayıcılarda Hızlı Kaydetme",
-              paragraphs: [
-                "Masaüstü Chrome veya Edge'de kalite butonuna tıkladığınızda video yeni sekmede açılırsa sağ alt oynatıcı menüsündeki 'İndir' simgesini ya da Ctrl+S kısayolunu kullanabilirsiniz. Mobilde ise dosya doğrudan cihazınızın İndirilenler klasörüne kaydedilir ve çevrimdışı oynatıcılarla açılır.",
-              ],
-            },
-          ],
-          internalLink: {
-            label: "Dailymotion Video İndirici sayfasını aç →",
-            href: "/tr/dailymotion-video-indir",
-          },
-        },
-        {
-          heading: "Gömülü (Embed) Dailymotion Videoları Nasıl Alınır?",
-          paragraphs: [
-            "Bir haber sitesinin veya blogun içinde gömülü Dailymotion oynatıcısı görüyorsanız oynatıcı üzerindeki Dailymotion logosuna tıklayarak videoyu orijinal sayfasında açabilir, ardından adres çubuğundaki tam linki kopyalayabilirsiniz. Bu sayede sayfadaki diğer medya öğeleriyle karışmadan doğru videoyu seçersiniz.",
-            "İndirme hızı doğrudan kaynak CDN bağlantısı üzerinden sağlandığı için ara sunucu beklemesi yaşanmaz. İndirdiğiniz MP4 veya MP3 dosyaları telefonunuzda, tabletinizde veya akıllı televizyonunuzda USB üzerinden sorunsuz şekilde oynatılabilir.",
-          ],
-          bullets: [
-            "Uzun belgesellerde kesintisiz indirme için stabil bir Wi-Fi bağlantısı kullanın.",
-            "Yaş sınırlamalı veya özel şifreli Dailymotion videoları herkese açık olmadığından dış araçlarla indirilemez.",
-            "Aynı videoyu daha sonra tekrar indirmek isterseniz alt kısımdaki 'Son İndirmeler' bölümünü kullanabilirsiniz.",
-          ],
-        },
-      ],
-    },
-    {
       key: "facebook-download",
       slug: "facebook-videolarini-telefona-ve-bilgisayara-indirme-yontemleri",
       title: "Facebook Videolarını Telefona ve Bilgisayara İndirme Yöntemleri",
@@ -832,79 +758,6 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
       ],
     },
     {
-      key: "dailymotion-free-mp4",
-      slug: "dailymotion-video-indirme-rehberi-ucretsiz-mp4",
-      title: "Dailymotion Video İndirme Rehberi (Ücretsiz & MP4)",
-      description:
-        "Dailymotion video indir ve Dailymotion MP4 indirme rehberi: dailymotion.com ile dai.ly linklerinden ücretsiz, limitsiz ve kalite seçerek video kaydedin.",
-      category: "Dailymotion Rehberi",
-      platformId: "dailymotion",
-      relatedLandingKey: "dailymotion",
-      relatedPath: "/tr/dailymotion-video-indir",
-      relatedTitle: "Ücretsiz Dailymotion MP4 İndirici",
-      date: "2026-12-21",
-      formattedDate: "21 Aralık 2026",
-      readTime: "3 dk okuma",
-      content: [
-        {
-          heading: "Ücretsiz ve Kotasız Dailymotion MP4 İndirme",
-          paragraphs: [
-            "Dailymotion üzerinde yer alan belgeseller, haber kesitleri ve kısa videoları indirmek için tarayıcı eklentilerine veya kredi sınırı koyan servislere ihtiyacınız yoktur.",
-            "SaveVideoHub'ın yerel (native) Dailymotion motoru doğrudan videonun herkese açık oynatıcı meta verilerini okuyarak MP4 ve yüksek kaliteli akış seçeneklerini hiçbir günlük kota olmadan hazırlar.",
-          ],
-        },
-        {
-          heading: "dailymotion.com ve dai.ly Linklerinden 3 Adımda İndirme",
-          paragraphs: [
-            "Hem uzun tarayıcı adresleri hem de kısa paylaşım linkleri aynı hızda analiz edilir:",
-          ],
-          bullets: [
-            "İndirmek istediğiniz videonun adres çubuğundaki dailymotion.com/video/... linkini veya Paylaş menüsündeki dai.ly/... kısa bağlantısını kopyalayın.",
-            "Yukarıdaki kutuya yapıştırın ve 'İndir / Getir' butonuna tıklayın.",
-            "Sonuç kartında listelenen en yüksek MP4 veya Otomatik HD kalite seçeneğine tıklayarak videoyu cihazınıza kaydedin.",
-          ],
-          subsections: [
-            {
-              heading: "Kalite Seçimi Nasıl Yapılır?",
-              paragraphs: [
-                "Videonun yüklenme kaynağı doğrudan MP4 akışı sunuyorsa 1080p, 720p veya 480p gibi çözünürlükler öncelikli olarak listelenir. Sadece uyarlanabilir akış sunulan videolarda ise Otomatik HD akışı sunulur.",
-              ],
-            },
-          ],
-          internalLink: {
-            label: "Dailymotion Video İndirici aracına git →",
-            href: "/tr/dailymotion-video-indir",
-          },
-        },
-        {
-          heading: "Sıkça Sorulan Sorular (SSS)",
-          paragraphs: [
-            "Dailymotion indirme işlemiyle ilgili temel sorular:",
-          ],
-          subsections: [
-            {
-              heading: "Dailymotion indirmelerinde günlük sınır var mı?",
-              paragraphs: [
-                "Hayır. Dailymotion ücretsiz native altyapıyla çalıştığı için günlük indirme sayısında bir kısıtlama yoktur; yalnızca spam önleme için dakikalık hız koruması bulunur.",
-              ],
-            },
-            {
-              heading: "Bölge kısıtlı veya parola korumalı videolar indirilir mi?",
-              paragraphs: [
-                "Hayır. Gizli, parola korumalı veya ülkenizde yayına kapatılmış videolar için sistem anlaşılır bir uyarı gösterir ve dosya indirilemez.",
-              ],
-            },
-            {
-              heading: "Kısa dai.ly bağlantısı çalışır mı?",
-              paragraphs: [
-                "Evet. dai.ly/xxxxxxx biçimindeki kısa linklerden video ID otomatik ayıklanır ve tam linkle aynı sonucu verir.",
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
       key: "streamable-clips-mp4",
       slug: "streamable-video-indirme-rehberi-oyun-ve-kisa-klipler",
       title: "Streamable Video İndirme Rehberi (Oyun ve Kısa Klipler)",
@@ -964,86 +817,13 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
             {
               heading: "Streamable indirmeleri ücretsiz kotadan düşer mi?",
               paragraphs: [
-                "Hayır. Steam, Dailymotion ve Reddit gibi Streamable da yerel (0 kredi) çalıştığı için günlük limitinizden eksiltme yapmaz.",
+                "Hayır. Steam ve Reddit gibi Streamable da yerel (0 kredi) çalıştığı için günlük limitinizden eksiltme yapmaz.",
               ],
             },
             {
               heading: "Video işleniyor veya bulunamadı hatası neden çıkar?",
               paragraphs: [
                 "Yeni yüklenmiş bir klip henüz Streamable sunucularında MP4'e dönüştürülüyorsa ya da yükleyici tarafından silindiyse indirme bağlantısı henüz hazır olmayabilir.",
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      key: "vimeo-public-mp4",
-      slug: "vimeo-video-indirme-rehberi-herkese-acik-videolar",
-      title: "Vimeo Video İndirme Rehberi (Herkese Açık Videolar)",
-      description:
-        "Vimeo video indir ve Vimeo 1080p MP4 indir rehberi: herkese açık Vimeo videolarını 360p, 720p veya 1080p MP4 olarak ücretsiz ve limitsiz kaydedin.",
-      category: "Vimeo Rehberi",
-      platformId: "vimeo",
-      relatedLandingKey: "vimeo",
-      relatedPath: "/tr/vimeo-video-indir",
-      relatedTitle: "Vimeo Video İndirici",
-      date: "2026-12-21",
-      formattedDate: "21 Aralık 2026",
-      readTime: "4 dk okuma",
-      content: [
-        {
-          heading: "Vimeo Videolarını 360p, 720p ve 1080p MP4 Olarak İndirme",
-          paragraphs: [
-            "Vimeo; kısa filmler, tasarım portfolyoları, ürün tanıtımları ve yüksek bit hızına sahip yaratıcı projeler için tercih edilen bir video platformudur. Yükleyen kişi indir butonunu gizlemiş olsa bile herkese açık videolardaki MP4 veya uyarlanabilir akışlar tarayıcı üzerinden görüntülenebilir.",
-            "SaveVideoHub'ın yerel Vimeo desteği, hem standart vimeo.com/... hem de gömülü player.vimeo.com/video/... bağlantılarından mevcut 1080p, 720p ve 360p MP4 seçeneklerini doğrudan ayıklar.",
-          ],
-        },
-        {
-          heading: "Adım Adım Herkese Açık Vimeo Videosu İndirme",
-          paragraphs: [
-            "Üyelik açmadan ve günlük kota harcamadan Vimeo videolarını şu adımlarla indirebilirsiniz:",
-          ],
-          bullets: [
-            "Tarayıcınızdan vimeo.com/<videoID> adresini veya yerleştirme bağlantısını (player.vimeo.com/video/<videoID>) kopyalayın.",
-            "SaveVideoHub giriş kutusuna yapıştırın ve 'İndir / Getir' butonuna tıklayın.",
-            "Açılan indirme kartında 1080p, 720p veya 360p MP4 seçeneklerinden ihtiyacınıza uygun olanı seçip kaydedin.",
-          ],
-          subsections: [
-            {
-              heading: "Gizli ve Şifreli Videolar Neden Desteklenmez?",
-              paragraphs: [
-                "Vimeo üzerinde yalnızca oturum açmış abonelere açık olan, alan adına göre gömme kısıtlaması (embed restriction) konulan veya parola ile kilitlenen videolar içerik sahiplerinin gizlilik ayarlarıyla korunur. SaveVideoHub gizlilik kontrollerini atlamaz ve yalnızca herkese açık videolarda indirme sunar.",
-              ],
-            },
-          ],
-          internalLink: {
-            label: "Vimeo Video İndirici aracını kullan →",
-            href: "/tr/vimeo-video-indir",
-          },
-        },
-        {
-          heading: "Sıkça Sorulan Sorular (SSS)",
-          paragraphs: [
-            "Vimeo indirme aracıyla ilgili en sık sorulan sorular:",
-          ],
-          subsections: [
-            {
-              heading: "Hangi Vimeo çözünürlükleri listelenir?",
-              paragraphs: [
-                "Videonun yüklenme kalitesine göre 1080p Full HD, 720p HD, 540p ve 360p MP4 akışları yüksekten düşüğe sıralanır. Yalnızca HLS sunan yeni yüklemelerde ise Otomatik HD akış seçeneği gösterilir.",
-              ],
-            },
-            {
-              heading: "Vimeo videolarında günlük indirme limiti var mı?",
-              paragraphs: [
-                "Hayır. Vimeo aracı API kredisi kullanmadığı için günlük indirme kotanızdan düşmez; yalnızca kötüye kullanımı önleyen dakikalık spam sınırı geçerlidir.",
-              ],
-            },
-            {
-              heading: "Parolalı bir Vimeo videosunun linkini girersem ne olur?",
-              paragraphs: [
-                "Sistem videonun gizli veya şifre korumalı olduğunu algılar ve Türkçe/İngilizce net bir uyarı mesajı gösterir.",
               ],
             },
           ],
@@ -1523,77 +1303,6 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
       ],
     },
     {
-      key: "dailymotion-download",
-      slug: "download-dailymotion-videos-without-any-app",
-      title: "How to Download Dailymotion Videos Without Any App",
-      description:
-        "Save Dailymotion documentaries, clips, and shows as 1080p Full HD MP4 or MP3 audio in seconds without installing browser add-ons.",
-      category: "Dailymotion",
-      platformId: "dailymotion",
-      relatedLandingKey: "dailymotion",
-      relatedPath: "/en/dailymotion-video-downloader",
-      relatedTitle: "Dailymotion Video Downloader",
-      date: "2026-12-14",
-      formattedDate: "Dec 14, 2026",
-      readTime: "3 min read",
-      content: [
-        {
-          heading: "Save Dailymotion Videos for Offline Viewing",
-          paragraphs: [
-            "Dailymotion hosts thousands of documentaries, TV archives, sports highlights, and independent shorts. When you are traveling or working on an unstable connection, saving the video locally as an MP4 ensures uninterrupted playback.",
-            "Browser-based extraction removes the need for outdated desktop downloaders or risky browser extensions that request broad page permissions.",
-          ],
-        },
-        {
-          heading: "Works with Both dailymotion.com and dai.ly Links",
-          paragraphs: [
-            "Follow these three steps on phone or desktop:",
-          ],
-          bullets: [
-            "Copy the full browser URL (dailymotion.com/video/...) or the shortened share link (dai.ly/...).",
-            "Paste it into the SaveVideoHub input bar above and click 'Download / Fetch'.",
-            "Choose 1080p, 720p, or 480p MP4 from the Video tab to save the file.",
-          ],
-          subsections: [
-            {
-              heading: "Balancing Resolution and Storage on Long Videos",
-              paragraphs: [
-                "For documentaries longer than 30 minutes, 1080p files can grow quite large. Selecting 720p HD cuts file size nearly in half while still looking sharp on laptops, tablets, and phones.",
-              ],
-            },
-            {
-              heading: "Saving Interviews or Talks as MP3",
-              paragraphs: [
-                "If you only want the audio from a talk or interview, switch to the 'Audio (MP3)' tab on the download card when an audio stream is available.",
-              ],
-            },
-            {
-              heading: "Quick Saving on Desktop and Mobile Browsers",
-              paragraphs: [
-                "If clicking a quality button opens the MP4 stream in a new desktop browser tab, click the three-dot player menu and hit 'Download' or press Ctrl+S. On mobile browsers, the file downloads straight into your device's Downloads folder for offline playback.",
-              ],
-            },
-          ],
-          internalLink: {
-            label: "Try the Dailymotion Video Downloader →",
-            href: "/en/dailymotion-video-downloader",
-          },
-        },
-        {
-          heading: "Embedded Dailymotion Players on Blogs",
-          paragraphs: [
-            "If you encounter a Dailymotion player embedded inside an article or news site, click the Dailymotion logo in the player corner to open the source page first, then copy that canonical URL.",
-            "Because downloads connect directly to the source CDN stream without intermediate re-encoding, transfer speeds match your full internet bandwidth and downloaded MP4/MP3 files play smoothly on laptops, phones, and smart TVs.",
-          ],
-          bullets: [
-            "Use a stable Wi-Fi connection when saving long documentaries or multi-part shows.",
-            "Age-restricted or password-protected private Dailymotion uploads cannot be accessed externally.",
-            "Use the collapsible 'Recent Downloads' panel at the bottom if you need to re-fetch a video later.",
-          ],
-        },
-      ],
-    },
-    {
       key: "facebook-download",
       slug: "download-facebook-videos-to-phone-and-pc",
       title: "How to Download Facebook Videos to Phone and PC",
@@ -1880,79 +1589,6 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
       ],
     },
     {
-      key: "dailymotion-free-mp4",
-      slug: "download-dailymotion-videos-free-mp4-guide",
-      title: "Download Dailymotion Videos Free in MP4 (Complete Guide)",
-      description:
-        "How to download Dailymotion videos free in MP4 from dailymotion.com and dai.ly links with automatic quality selection and zero daily limits.",
-      category: "Dailymotion Guide",
-      platformId: "dailymotion",
-      relatedLandingKey: "dailymotion",
-      relatedPath: "/en/dailymotion-video-downloader",
-      relatedTitle: "Free Dailymotion MP4 Downloader",
-      date: "2026-12-21",
-      formattedDate: "Dec 21, 2026",
-      readTime: "3 min read",
-      content: [
-        {
-          heading: "Save Dailymotion Clips Free Without Daily Limits",
-          paragraphs: [
-            "You do not need heavy desktop software or paid credit plans to save Dailymotion documentaries, sports recaps, or tutorials for offline viewing.",
-            "SaveVideoHub uses a fast native Dailymotion player metadata parser that fetches public MP4 and HD streams directly with zero daily quota restrictions.",
-          ],
-        },
-        {
-          heading: "How to Download from dailymotion.com & dai.ly",
-          paragraphs: [
-            "Both standard browser addresses and short dai.ly links work identically:",
-          ],
-          bullets: [
-            "Copy either the full dailymotion.com/video/... link or the short dai.ly/... share URL.",
-            "Paste the URL into SaveVideoHub and click 'Download / Fetch'.",
-            "Pick the MP4 or Auto HD stream option on the result card to save directly.",
-          ],
-          subsections: [
-            {
-              heading: "Choosing Between MP4 and Auto HD",
-              paragraphs: [
-                "Whenever Dailymotion exposes direct MP4 resolutions (such as 1080p, 720p, or 480p), SaveVideoHub prioritizes MP4 first. Newer streams without standalone MP4 files appear cleanly as Auto HD.",
-              ],
-            },
-          ],
-          internalLink: {
-            label: "Open the Dailymotion Downloader →",
-            href: "/en/dailymotion-video-downloader",
-          },
-        },
-        {
-          heading: "Frequently Asked Questions (FAQ)",
-          paragraphs: [
-            "Common questions about saving Dailymotion videos:",
-          ],
-          subsections: [
-            {
-              heading: "Is there a daily limit for Dailymotion downloads?",
-              paragraphs: [
-                "No. Dailymotion runs natively at zero API credit cost, so there is no daily cap—only standard per-minute anti-spam protection.",
-              ],
-            },
-            {
-              heading: "Are private or password-protected videos supported?",
-              paragraphs: [
-                "No. Private, password-locked, or region-restricted Dailymotion videos display a clear error notice and cannot be downloaded.",
-              ],
-            },
-            {
-              heading: "Do short dai.ly links work?",
-              paragraphs: [
-                "Yes. Video IDs are extracted automatically from both dai.ly/... and dailymotion.com/video/... URLs.",
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
       key: "streamable-clips-mp4",
       slug: "how-to-download-streamable-clips-free-mp4",
       title: "How to Download Streamable Clips Free in MP4 (Gaming & Highlights)",
@@ -2019,79 +1655,6 @@ const BLOG_POSTS_BY_LOCALE: Record<Locale, BlogPost[]> = {
               heading: "Why did a Streamable link return not found?",
               paragraphs: [
                 "If a clip expired, was deleted by the uploader, or is still encoding on Streamable's servers, no MP4 file will be returned.",
-              ],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      key: "vimeo-public-mp4",
-      slug: "how-to-download-public-vimeo-videos-1080p-mp4",
-      title: "How to Download Public Vimeo Videos in 1080p MP4",
-      description:
-        "Step-by-step guide to downloading public Vimeo videos in 360p, 720p, and 1080p MP4 for free—plus clear rules on private and password-locked clips.",
-      category: "Vimeo Guide",
-      platformId: "vimeo",
-      relatedLandingKey: "vimeo",
-      relatedPath: "/en/vimeo-video-downloader",
-      relatedTitle: "Vimeo Video Downloader",
-      date: "2026-12-21",
-      formattedDate: "Dec 21, 2026",
-      readTime: "4 min read",
-      content: [
-        {
-          heading: "Download Public Vimeo Videos in 360p, 720p & 1080p MP4",
-          paragraphs: [
-            "Vimeo hosts high-bitrate short films, motion design reels, and creative showcases. Even when a public video hides the native download button, its playback configuration still exposes public progressive MP4 or adaptive streams.",
-            "SaveVideoHub's native Vimeo extractor reads both vimeo.com/... and player.vimeo.com/video/... links and lists all available MP4 resolutions sorted from highest to lowest.",
-          ],
-        },
-        {
-          heading: "3 Steps to Save Any Public Vimeo Video",
-          paragraphs: [
-            "No browser extension or daily quota is needed:",
-          ],
-          bullets: [
-            "Copy the public vimeo.com/<videoID> URL or player.vimeo.com/video/<videoID> embed link.",
-            "Paste it into SaveVideoHub and click 'Download / Fetch'.",
-            "Choose 1080p, 720p, or 360p MP4 from the download card to save directly to your device.",
-          ],
-          subsections: [
-            {
-              heading: "Private & Password-Protected Videos Are Not Supported",
-              paragraphs: [
-                "Vimeo lets creators lock videos with passwords, domain-level embed whitelists, or private account access. SaveVideoHub strictly respects these protections and only extracts publicly accessible videos.",
-              ],
-            },
-          ],
-          internalLink: {
-            label: "Use the Vimeo Video Downloader →",
-            href: "/en/vimeo-video-downloader",
-          },
-        },
-        {
-          heading: "Frequently Asked Questions (FAQ)",
-          paragraphs: [
-            "Key details about downloading public Vimeo clips:",
-          ],
-          subsections: [
-            {
-              heading: "Which Vimeo resolutions are available?",
-              paragraphs: [
-                "Depending on the upload, 1080p Full HD, 720p HD, 540p, and 360p MP4 files are listed. For newer uploads without progressive MP4 streams, an Auto HD HLS option is shown.",
-              ],
-            },
-            {
-              heading: "Is there a daily limit for Vimeo?",
-              paragraphs: [
-                "No. Vimeo works natively without external API credits, so it is exempt from daily download limits.",
-              ],
-            },
-            {
-              heading: "What happens if I paste a password-protected Vimeo URL?",
-              paragraphs: [
-                "SaveVideoHub detects the privacy or password restriction and shows a clear bilingual message instead of failing silently.",
               ],
             },
           ],

@@ -1,7 +1,7 @@
 {
   "metadata": {
     "homeTitle": "SaveVideoHub — Free Video, MP3 & Steam Trailer Downloader",
-    "homeDescription": "Download 4K/1080p MP4 videos and 320kbps MP3 audio in one click from YouTube, Steam game trailers, TikTok, Instagram, Facebook, X, Dailymotion, and Reddit. Fast, free, and ad-free.",
+    "homeDescription": "Download 4K/1080p MP4 videos and 320kbps MP3 audio in one click from YouTube, Steam game trailers, TikTok, Instagram, Facebook, X, Reddit, and Streamable. Fast, free, and ad-free.",
     "keywords": [
       "video downloader",
       "mp3 downloader",
@@ -10,8 +10,8 @@
       "tiktok no watermark downloader",
       "instagram reels downloader",
       "twitter x video downloader",
-      "dailymotion video downloader",
-      "reddit video downloader"
+      "reddit video downloader",
+      "streamable video downloader"
     ]
   },
   "navbar": {
@@ -33,10 +33,8 @@
     "instagram": "Instagram",
     "facebook": "Facebook",
     "x": "X",
-    "dailymotion": "Dailymotion",
     "reddit": "Reddit",
     "streamable": "Streamable",
-    "vimeo": "Vimeo",
     "steam": "Steam Trailer"
   },
   "thumbnailTool": {
@@ -79,7 +77,7 @@
     "errors": {
       "emptyUrl": "Please enter a video or Steam trailer link to continue.",
       "invalidUrl": "Invalid URL format. Please enter a valid http/https video or Steam link.",
-      "unsupportedPlatform": "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Dailymotion, Reddit, Streamable, Vimeo, or Steam link.",
+      "unsupportedPlatform": "This platform is not supported yet. Try a YouTube, TikTok, Instagram, Facebook, X, Reddit, Streamable, or Steam link.",
       "blockedPlatform": "This platform is not supported.",
       "clipboardEmpty": "No link was found in your clipboard.",
       "clipboardDenied": "Clipboard permission denied. You can paste the link using Ctrl+V.",
@@ -148,7 +146,7 @@
       {
         "number": "01",
         "title": "Copy the Link",
-        "description": "Copy the video or store page URL from YouTube, Steam, TikTok, Instagram, Facebook, X, or Dailymotion."
+        "description": "Copy the video or store page URL from YouTube, Steam, TikTok, Instagram, Facebook, X, Reddit, or Streamable."
       },
       {
         "number": "02",
@@ -200,7 +198,7 @@
     "items": [
       {
         "question": "Which platforms does SaveVideoHub support?",
-        "answer": "We support YouTube, Steam Trailers (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), Dailymotion, Reddit, Streamable, and Vimeo. Pasted URLs are detected automatically."
+        "answer": "We support YouTube, Steam Trailers (store.steampowered.com), TikTok, Instagram, Facebook, X (Twitter), Reddit, and Streamable. Pasted URLs are detected automatically."
       },
       {
         "question": "Do I need an API key to download Steam game trailers?",
@@ -265,7 +263,7 @@
         {
           "heading": "3. Third-Party Platforms & Privacy Inquiries",
           "paragraphs": [
-            "SaveVideoHub only surfaces direct stream URLs provided publicly by supported platforms (YouTube, Steam, TikTok, Instagram, X, Facebook, Dailymotion, Reddit, Streamable, Vimeo). Each external platform remains governed by its own privacy policy.",
+            "SaveVideoHub only surfaces direct stream URLs provided publicly by supported platforms (YouTube, Steam, TikTok, Instagram, X, Facebook, Reddit, Streamable). Each external platform remains governed by its own privacy policy.",
             "For any privacy-related questions or requests, you can reach us directly at info@savevideohub.net."
           ]
         }
@@ -639,59 +637,6 @@
         }
       ]
     },
-    "dailymotion": {
-      "slug": "dailymotion-video-downloader",
-      "platformId": "dailymotion",
-      "navLabel": "Dailymotion Downloader",
-      "metaTitle": "Dailymotion Video Downloader — Full HD MP4 & MP3",
-      "metaDescription": "Download Dailymotion videos in 1080p Full HD MP4 or MP3 audio without ads or software.",
-      "keywords": [
-        "dailymotion video downloader",
-        "dailymotion mp4 download",
-        "dailymotion to mp3",
-        "dai.ly downloader"
-      ],
-      "badgeText": "Full HD 1080p MP4 & MP3",
-      "headingPrefix": "Dailymotion",
-      "headingHighlight": "Video Downloader",
-      "heroDescription": "Paste a Dailymotion video URL to download Full HD MP4 or MP3 audio right away with zero clutter.",
-      "inputPlaceholder": "Paste https://www.dailymotion.com/video/... here",
-      "stepsTitle": "How to Download Dailymotion Videos in 3 Steps",
-      "stepsSubtitle": "Fast guide for dailymotion.com and short dai.ly video links.",
-      "steps": [
-        {
-          "number": "01",
-          "title": "Copy the Dailymotion Link",
-          "description": "Copy the browser URL or dai.ly share link of the Dailymotion video you want to save."
-        },
-        {
-          "number": "02",
-          "title": "Paste into SaveVideoHub",
-          "description": "Paste the URL above and click 'Download / Fetch' to inspect available resolutions and audio tracks."
-        },
-        {
-          "number": "03",
-          "title": "Select Quality & Download",
-          "description": "Choose 1080p, 720p, or 480p MP4—or switch to Audio (MP3)—and download instantly."
-        }
-      ],
-      "faqTitle": "Dailymotion Downloader FAQ",
-      "faqSubtitle": "Common questions about saving Dailymotion videos.",
-      "faqs": [
-        {
-          "question": "Do short dai.ly links work?",
-          "answer": "Yes. Both full dailymotion.com/video/... links and short dai.ly/... URLs are supported."
-        },
-        {
-          "question": "Which resolutions are available?",
-          "answer": "Depending on the upload, 1080p Full HD, 720p HD, and 480p SD options are displayed."
-        },
-        {
-          "question": "Can I download Dailymotion audio as MP3?",
-          "answer": "Yes. Whenever an audio stream is available, you can download it from the 'Audio (MP3)' tab."
-        }
-      ]
-    },
     "reddit": {
       "slug": "reddit-video-downloader",
       "platformId": "reddit",
@@ -848,59 +793,6 @@
         {
           "question": "Do embed /e/ links work?",
           "answer": "Yes. Standard links as well as streamable.com/e/... and /s/... URLs are supported."
-        }
-      ]
-    },
-    "vimeo": {
-      "slug": "vimeo-video-downloader",
-      "platformId": "vimeo",
-      "navLabel": "Vimeo Downloader",
-      "metaTitle": "Vimeo Video Downloader — 1080p, 720p & 360p MP4",
-      "metaDescription": "Download public Vimeo videos in 1080p Full HD, 720p, and 360p MP4 for free with zero daily limits.",
-      "keywords": [
-        "vimeo video downloader",
-        "download vimeo 1080p mp4",
-        "public vimeo downloader",
-        "vimeo mp4 saver"
-      ],
-      "badgeText": "0 Credits · Public Vimeo MP4",
-      "headingPrefix": "Vimeo",
-      "headingHighlight": "Video Downloader",
-      "heroDescription": "Paste any public vimeo.com or player.vimeo.com URL to download 1080p, 720p, and 360p MP4 streams without daily quotas.",
-      "inputPlaceholder": "Paste https://vimeo.com/... here",
-      "stepsTitle": "How to Download Public Vimeo Videos in 3 Steps",
-      "stepsSubtitle": "Clean MP4 extraction for public Vimeo showcases and reels.",
-      "steps": [
-        {
-          "number": "01",
-          "title": "Copy the Vimeo URL",
-          "description": "Copy the public vimeo.com/12345678 or player.vimeo.com/video/12345678 link."
-        },
-        {
-          "number": "02",
-          "title": "Paste into SaveVideoHub",
-          "description": "Paste it above and click 'Download / Fetch' to list all available MP4 resolutions."
-        },
-        {
-          "number": "03",
-          "title": "Choose 1080p / 720p / 360p MP4",
-          "description": "Pick your preferred MP4 quality—or Auto HD HLS fallback—and save directly."
-        }
-      ],
-      "faqTitle": "Vimeo Downloader FAQ",
-      "faqSubtitle": "Common questions about public Vimeo downloads and privacy restrictions.",
-      "faqs": [
-        {
-          "question": "Can I download private or password-protected Vimeo videos?",
-          "answer": "No. Only publicly accessible Vimeo videos are supported; private or password-locked clips display a clear warning."
-        },
-        {
-          "question": "Does Vimeo count toward the daily limit?",
-          "answer": "No. Vimeo runs natively at zero API credit cost without daily download caps."
-        },
-        {
-          "question": "Are player.vimeo.com embed URLs supported?",
-          "answer": "Yes. Both standard vimeo.com and public player.vimeo.com links work automatically."
         }
       ]
     },

@@ -28,12 +28,6 @@ const ALLOWED_MEDIA_CDN_EXACT_HOSTS = new Set([
   "redd.it",
   "reddit.com",
   "redditmedia.com",
-  "dmcdn.net",
-  "dailymotion.com",
-  "dailymotion.net",
-  "vimeocdn.com",
-  "vimeo.com",
-  "vod-progressive.akamaized.net",
 ]);
 
 const ALLOWED_MEDIA_CDN_SUFFIXES = [
@@ -55,11 +49,6 @@ const ALLOWED_MEDIA_CDN_SUFFIXES = [
   ".redd.it",
   ".reddit.com",
   ".redditmedia.com",
-  ".dmcdn.net",
-  ".dailymotion.com",
-  ".dailymotion.net",
-  ".vimeocdn.com",
-  ".vimeo.com",
 ];
 
 function isAllowedMediaCdnHostname(hostname: string): boolean {
@@ -143,11 +132,6 @@ async function fetchWithSafeRedirects(initialUrl: URL): Promise<Response | null>
     };
     if (isTikTokCdnHostname(currentUrl.hostname)) {
       requestHeaders.Referer = "https://www.tiktok.com/";
-    } else if (
-      currentUrl.hostname.toLowerCase().endsWith("vimeocdn.com") ||
-      currentUrl.hostname.toLowerCase() === "vod-progressive.akamaized.net"
-    ) {
-      requestHeaders.Referer = "https://vimeo.com/";
     }
 
     let response: Response;
