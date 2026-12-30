@@ -23,6 +23,90 @@ const REDDIT_TIMEOUT_MS = 15_000;
 const REDDIT_AUDIO_HEAD_TIMEOUT_MS = 4_500;
 const REDDIT_USER_AGENT = "web:savevideohub:v1.0 (by /u/savevideohub)";
 const REDDIT_ALT_USER_AGENT = "web:savevideohub:v1.0";
+
+interface RedditOAuthTokenCache {
+  accessToken: string;
+  expiresAt: number;
+}
+
+let redditOAuthTokenCache: RedditOAuthTokenCache | null = null;
+
+function getRedditOAuthConfig() {
+  const clientId = process.env.REDDIT_CLIENT_ID?.trim() || "";
+  const clientSecret = process.env.REDDIT_CLIENT_SECRET?.trim() || "";
+  const userAgent = process.env.REDDIT_USER_AGENT?.trim() || REDDIT_USER_AGENT;
+  return {
+    configured: Boolean(clientId && clientSecret),
+    clientId,
+    clientSecret,
+    userAgent,
+  };
+}
+
+async function getRedditOAuthAccessToken(
+  clientId: string,
+  clientSecret: string,
+  userAgent: string
+): Promise<string | null> {
+  const now = Date.now();
+  if (redditOAuthTokenCache && redditOAuthTokenCache.expiresAt > now) {
+    return redditOAuthTokenCache.accessToken;
+  }
+
+  const credentials = Buffer.from(`${clientId}:${clientSecret}`).toString("base64");
+
+  try {
+    const tokenResp = await fetch("https://www.reddit.com/api/v1/access_token", {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${credentials}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+        "User-Agent": userAgent,
+        Accept: "application/json",
+      },
+      body: "grant_type=client_credentials",
+      signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
+      cache: "no-store",
+    });
+
+    console.log("[Reddit Debug][OAuth2 Token]", {
+      status: tokenResp.status,
+      contentType: tokenResp.headers.get("content-type") ?? null,
+    });
+
+    if (!tokenResp.ok) {
+      await tokenResp.body?.cancel().catch(() => {});
+      return null;
+    }
+
+    const tokenData = (await tokenResp.json().catch(() => null)) as {
+      access_token?: string;
+      expires_in?: number;
+    } | null;
+
+    const accessToken = tokenData?.access_token?.trim();
+    if (!accessToken) {
+      return null;
+    }
+
+    const expiresInSec =
+      typeof tokenData?.expires_in === "number" && tokenData.expires_in > 120
+        ? tokenData.expires_in
+        : 3600;
+
+    redditOAuthTokenCache = {
+      accessToken,
+      expiresAt: now + (expiresInSec - 60) * 1000,
+    };
+
+    return accessToken;
+  } catch (err) {
+    console.error("[Reddit Debug][OAuth2 Token] Error", {
+      name: err instanceof Error ? err.name : "UnknownError",
+    });
+    return null;
+  }
+}
 const STREAMABLE_TIMEOUT_MS = 15_000;
 const VIMEO_TIMEOUT_MS = 15_000;
 const BROWSER_USER_AGENT =
@@ -464,6 +548,8 @@ interface DailymotionMetadataResponse {
 
 interface RedditVideoData {
   fallback_url?: string;
+  hls_url?: string;
+  dash_url?: string;
   duration?: number;
   width?: number;
   height?: number;
@@ -822,6 +908,14 @@ async function resolveRedditPostUrl(rawUrl: string): Promise<string | null> {
         },
         signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
         cache: "no-store",
+      });
+
+      console.log("[Reddit Debug][Shortlink Hop]", {
+        hop,
+        host: currentParsed.hostname,
+        status: response.status,
+        contentType: response.headers.get("content-type") ?? null,
+        hasLocation: Boolean(response.headers.get("location")),
       });
 
       const location = response.headers.get("location");
@@ -1398,11 +1492,7 @@ async function handleDailymotionExtract(url: string, lang: Locale) {
   });
 }
 
-async function handleRedditExtract(
-  url: string,
-  lang: Locale,
-  clientIp: string
-) {
+async function handleRedditExtract(url: string, lang: Locale) {
   const t = API_COPY[lang];
   const jsonUrl = await resolveRedditPostUrl(url);
 
@@ -1418,51 +1508,151 @@ async function handleRedditExtract(
   const postIdMatch = cleanPostPath.match(/\/comments\/([a-z0-9]+)/i);
   const postId = postIdMatch?.[1] ?? null;
 
-  // Ordered native attempts: old.reddit.com -> www.reddit.com -> api.reddit.com/api/info
-  const redditAttempts: Array<{ endpoint: string; userAgent: string }> = [
-    {
-      endpoint: `https://old.reddit.com${cleanPostPath}.json?raw_json=1`,
-      userAgent: REDDIT_USER_AGENT,
-    },
-    {
-      endpoint: `https://www.reddit.com${cleanPostPath}.json?raw_json=1`,
-      userAgent: REDDIT_ALT_USER_AGENT,
-    },
-  ];
-  if (postId) {
-    redditAttempts.push({
-      endpoint: `https://api.reddit.com/api/info/?id=t3_${encodeURIComponent(postId)}&raw_json=1`,
-      userAgent: REDDIT_USER_AGENT,
-    });
+  let response: Response | null = null;
+  let winningStage = "";
+
+  // 1. Official Reddit OAuth2 (when REDDIT_CLIENT_ID & REDDIT_CLIENT_SECRET are configured)
+  const oauthConfig = getRedditOAuthConfig();
+  if (oauthConfig.configured) {
+    const accessToken = await getRedditOAuthAccessToken(
+      oauthConfig.clientId,
+      oauthConfig.clientSecret,
+      oauthConfig.userAgent
+    );
+
+    if (accessToken) {
+      const oauthAttempts: Array<{ stage: string; endpoint: string }> = [
+        {
+          stage: "oauth.reddit.com/post",
+          endpoint: `https://oauth.reddit.com${cleanPostPath}?raw_json=1`,
+        },
+      ];
+      if (postId) {
+        oauthAttempts.push({
+          stage: "oauth.reddit.com/api/info",
+          endpoint: `https://oauth.reddit.com/api/info?id=t3_${encodeURIComponent(postId)}&raw_json=1`,
+        });
+      }
+
+      for (const attempt of oauthAttempts) {
+        const candidateResp = await fetch(attempt.endpoint, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: "application/json",
+            "User-Agent": oauthConfig.userAgent,
+          },
+          signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
+          cache: "no-store",
+        });
+
+        console.log("[Reddit Debug][OAuth2 Attempt]", {
+          stage: attempt.stage,
+          status: candidateResp.status,
+          contentType: candidateResp.headers.get("content-type") ?? null,
+        });
+
+        if (candidateResp.status === 401) {
+          redditOAuthTokenCache = null;
+        }
+
+        if (
+          candidateResp.ok ||
+          candidateResp.status === 404 ||
+          candidateResp.status === 429
+        ) {
+          response = candidateResp;
+          winningStage = attempt.stage;
+          break;
+        }
+
+        await candidateResp.body?.cancel().catch(() => {});
+        response = candidateResp;
+      }
+    }
   }
 
-  let response: Response | null = null;
-  for (const attempt of redditAttempts) {
-    const candidateResp = await fetch(attempt.endpoint, {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-        "User-Agent": attempt.userAgent,
+  // 2. Anonymous fallback (www.reddit.com/.json -> old.reddit.com/.json + .rss diagnostic probe)
+  if (!response || (!response.ok && response.status !== 404 && response.status !== 429)) {
+    const anonAttempts: Array<{
+      stage: string;
+      endpoint: string;
+      userAgent: string;
+    }> = [
+      {
+        stage: "www.reddit.com/.json",
+        endpoint: `https://www.reddit.com${cleanPostPath}/.json?raw_json=1`,
+        userAgent: oauthConfig.userAgent,
       },
-      signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
-      cache: "no-store",
-    });
+      {
+        stage: "old.reddit.com/.json",
+        endpoint: `https://old.reddit.com${cleanPostPath}/.json?raw_json=1`,
+        userAgent: REDDIT_ALT_USER_AGENT,
+      },
+    ];
 
-    if (candidateResp.ok) {
+    for (const attempt of anonAttempts) {
+      const candidateResp = await fetch(attempt.endpoint, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          "User-Agent": attempt.userAgent,
+        },
+        signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
+        cache: "no-store",
+      });
+
+      console.log("[Reddit Debug][Anonymous Attempt]", {
+        stage: attempt.stage,
+        status: candidateResp.status,
+        contentType: candidateResp.headers.get("content-type") ?? null,
+      });
+
+      if (
+        candidateResp.ok ||
+        candidateResp.status === 404 ||
+        candidateResp.status === 429
+      ) {
+        response = candidateResp;
+        winningStage = attempt.stage;
+        break;
+      }
+
+      await candidateResp.body?.cancel().catch(() => {});
       response = candidateResp;
-      break;
     }
 
-    if (candidateResp.status === 404 || candidateResp.status === 429) {
-      response = candidateResp;
-      break;
+    // Diagnostic .rss probe when anonymous .json endpoints are blocked
+    if (response && (response.status === 401 || response.status === 403)) {
+      try {
+        const rssResp = await fetch(
+          `https://www.reddit.com${cleanPostPath}.rss`,
+          {
+            method: "GET",
+            headers: {
+              Accept: "application/rss+xml, application/xml, text/xml",
+              "User-Agent": oauthConfig.userAgent,
+            },
+            signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
+            cache: "no-store",
+          }
+        );
+        console.log("[Reddit Debug][Anonymous Attempt]", {
+          stage: "www.reddit.com/.rss",
+          status: rssResp.status,
+          contentType: rssResp.headers.get("content-type") ?? null,
+        });
+        await rssResp.body?.cancel().catch(() => {});
+      } catch (err) {
+        console.warn("[Reddit Debug][Anonymous Attempt] .rss probe failed", {
+          name: err instanceof Error ? err.name : "UnknownError",
+        });
+      }
     }
-
-    await candidateResp.body?.cancel().catch(() => {});
-    response = candidateResp;
   }
 
   if (!response) {
+    console.error("[Reddit Debug] All native attempts returned no response.");
     return NextResponse.json({ error: t.redditUnavailable }, { status: 502 });
   }
 
@@ -1471,27 +1661,6 @@ async function handleRedditExtract(
   }
   if (response.status === 401 || response.status === 403) {
     await response.body?.cancel().catch(() => {});
-    // Try RapidAPI fallback when configured & within RapidAPI quota if Reddit blocks datacenter IP
-    const { apiKey } = getRapidApiConfig();
-    if (apiKey) {
-      const fallbackQuota = checkAndConsumeRapidApiQuota(clientIp, "social");
-      if (fallbackQuota.allowed) {
-        try {
-          const fallbackResp = await handleSocialFetch(
-            url,
-            "reddit",
-            "Reddit",
-            lang
-          );
-          if (fallbackResp.status === 200) {
-            consumeSocialDailyQuota(clientIp);
-            return fallbackResp;
-          }
-        } catch {
-          // Ignore fallback failure and return clean Reddit restriction notice
-        }
-      }
-    }
     return NextResponse.json(
       { error: t.redditNetworkBlocked },
       { status: 403 }
@@ -1534,6 +1703,17 @@ async function handleRedditExtract(
     post.media?.reddit_video ??
     crosspost?.secure_media?.reddit_video ??
     crosspost?.media?.reddit_video;
+
+  console.log("[Reddit Debug][Native Payload Fields]", {
+    stage: winningStage,
+    hasSecureMedia: Boolean(post.secure_media),
+    hasMedia: Boolean(post.media),
+    hasCrosspostMedia: Boolean(crosspost?.secure_media || crosspost?.media),
+    hasRedditVideo: Boolean(redditVideo),
+    hasFallbackUrl: Boolean(redditVideo?.fallback_url?.trim()),
+    hasHlsUrl: Boolean(redditVideo?.hls_url?.trim()),
+    hasDashUrl: Boolean(redditVideo?.dash_url?.trim()),
+  });
 
   if (!redditVideo?.fallback_url?.trim()) {
     const isRemovedOrDeleted =
@@ -2220,7 +2400,7 @@ export async function POST(request: Request) {
     if (platform.id === "reddit") {
       const blocked = enforceNativeLimit();
       if (blocked) return blocked;
-      return await handleRedditExtract(normalizedUrl, lang, clientIp);
+      return await handleRedditExtract(normalizedUrl, lang);
     }
 
     // Native free Streamable extractor (no daily limit, max 10 req/min anti-spam)
