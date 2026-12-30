@@ -1348,6 +1348,114 @@ async function handleSteamExtract(url: string, lang: Locale) {
   });
 }
 
+function generateRandomizedProbeHeaders(): Record<string, string> {
+  const consonants = "bcdfghjklmnpqrstvwxz";
+  const randStr = (min: number, max: number) => {
+    const len = min + Math.floor(Math.random() * (max - min + 1));
+    let out = "";
+    for (let i = 0; i < len; i++) {
+      out += consonants[Math.floor(Math.random() * consonants.length)];
+    }
+    return out;
+  };
+  const count = 3 + Math.floor(Math.random() * 4);
+  const headers: Record<string, string> = {};
+  for (let i = 0; i < count; i++) {
+    headers[randStr(8, 18)] = randStr(16, 28);
+  }
+  return headers;
+}
+
+async function probeDailymotionProgressiveFromM3u8(
+  m3u8Url: string,
+  cookieHeader: string,
+  lang: Locale
+): Promise<MediaFormatOption[]> {
+  const t = API_COPY[lang];
+  try {
+    const manifestResp = await fetch(m3u8Url, {
+      method: "GET",
+      headers: {
+        "User-Agent": BROWSER_USER_AGENT,
+        Accept: "*/*",
+        ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+        ...generateRandomizedProbeHeaders(),
+      },
+      signal: AbortSignal.timeout(8_000),
+      cache: "no-store",
+    });
+
+    const manifestText = manifestResp.ok
+      ? await manifestResp.text().catch(() => "")
+      : "";
+    if (!manifestResp.ok) {
+      await manifestResp.body?.cancel().catch(() => {});
+    }
+
+    const hasProgressive = /PROGRESSIVE-URI="/i.test(manifestText);
+    const hasEncryption = /#EXT-X-KEY:/i.test(manifestText);
+
+    console.log("[Dailymotion Debug][Manifest Probe]", {
+      status: manifestResp.status,
+      contentType: manifestResp.headers.get("content-type") ?? null,
+      hasProgressive,
+      hasEncryption,
+    });
+
+    if (!manifestResp.ok || !hasProgressive) {
+      return [];
+    }
+
+    const parsed: Array<{ height: number; option: MediaFormatOption }> = [];
+    const seen = new Set<string>();
+    const streamLines = manifestText.split(/\r?\n/);
+
+    for (const line of streamLines) {
+      if (!line.startsWith("#EXT-X-STREAM-INF:")) continue;
+      const progMatch = line.match(/PROGRESSIVE-URI="([^"]+)"/i);
+      const rawProgUrl = progMatch?.[1]?.trim();
+      if (
+        !rawProgUrl ||
+        seen.has(rawProgUrl) ||
+        /\.(m3u8|mpd)(?:\?|$)/i.test(rawProgUrl)
+      ) {
+        continue;
+      }
+      seen.add(rawProgUrl);
+
+      const resMatch = line.match(/RESOLUTION=(\d+)x(\d+)/i);
+      const nameMatch = line.match(/NAME="(\d+)"/i);
+      const height = Number(resMatch?.[2] || nameMatch?.[1] || 0);
+      const label = height > 0 ? `${height}p` : t.autoHdLabel;
+      const dims =
+        resMatch?.[1] && resMatch?.[2]
+          ? `${resMatch[1]}×${resMatch[2]} · MP4`
+          : "MP4";
+
+      parsed.push({
+        height,
+        option: {
+          id: `dm-prog-${height || parsed.length}`,
+          label,
+          quality: dims,
+          size: t.directLabel,
+          format: "mp4",
+          url: rawProgUrl,
+        },
+      });
+    }
+
+    return parsed
+      .sort((a, b) => b.height - a.height)
+      .map((entry) => entry.option);
+  } catch (err) {
+    console.warn("[Dailymotion Debug][Manifest Probe] Failed", {
+      name: err instanceof Error ? err.name : "UnknownError",
+    });
+    return [];
+  }
+}
+
 async function handleDailymotionExtract(url: string, lang: Locale) {
   const t = API_COPY[lang];
   const videoId = extractDailymotionVideoId(url);
@@ -1362,12 +1470,20 @@ async function handleDailymotionExtract(url: string, lang: Locale) {
     method: "GET",
     headers: {
       Accept: "application/json",
-      "User-Agent":
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "User-Agent": BROWSER_USER_AGENT,
     },
     signal: AbortSignal.timeout(DAILYMOTION_TIMEOUT_MS),
     cache: "no-store",
   });
+
+  const setCookies =
+    typeof response.headers.getSetCookie === "function"
+      ? response.headers.getSetCookie()
+      : [];
+  const cookieHeader = setCookies
+    .map((entry) => entry.split(";")[0]?.trim())
+    .filter(Boolean)
+    .join("; ");
 
   if (!response.ok && response.status >= 500) {
     return NextResponse.json(
@@ -1458,6 +1574,18 @@ async function handleDailymotionExtract(url: string, lang: Locale) {
     }
   }
 
+  if (mp4Options.length === 0 && fallbackOptions.length > 0) {
+    const firstHlsUrl = fallbackOptions[0]?.url;
+    if (firstHlsUrl) {
+      const progressiveFromManifest = await probeDailymotionProgressiveFromM3u8(
+        firstHlsUrl,
+        cookieHeader,
+        lang
+      );
+      mp4Options.push(...progressiveFromManifest);
+    }
+  }
+
   if (mp4Options.length === 0) {
     if (fallbackOptions.length > 0) {
       return NextResponse.json({ error: t.hlsOnlyUnsupported }, { status: 422 });
@@ -1490,6 +1618,368 @@ async function handleDailymotionExtract(url: string, lang: Locale) {
     videoId,
     result,
   });
+}
+
+interface RedditPackagedMediaJson {
+  playbackMp4s?: {
+    duration?: number;
+    permutations?: Array<{
+      source?: {
+        url?: string;
+        dimensions?: {
+          width?: number;
+          height?: number;
+        };
+      };
+    }>;
+  };
+}
+
+interface RedditOembedResponse {
+  title?: string;
+  author_name?: string;
+}
+
+async function parseRedditDashPlaylist(
+  videoId: string,
+  lang: Locale
+): Promise<{
+  videoOptions: MediaFormatOption[];
+  audioOptions: MediaFormatOption[];
+}> {
+  const t = API_COPY[lang];
+  const mpdUrl = `https://v.redd.it/${encodeURIComponent(videoId)}/DASHPlaylist.mpd`;
+  try {
+    const mpdResp = await fetch(mpdUrl, {
+      method: "GET",
+      headers: {
+        "User-Agent": BROWSER_USER_AGENT,
+        Accept: "application/dash+xml, application/xml, text/xml, */*",
+      },
+      signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
+      cache: "no-store",
+    });
+
+    if (!mpdResp.ok) {
+      await mpdResp.body?.cancel().catch(() => {});
+      return { videoOptions: [], audioOptions: [] };
+    }
+
+    const mpdXml = await mpdResp.text();
+    const baseUrls = [
+      ...new Set(
+        [...mpdXml.matchAll(/<BaseURL>([^<]+)<\/BaseURL>/gi)].map((m) =>
+          decodeHtmlEntities(m[1].trim())
+        )
+      ),
+    ];
+
+    const videoCandidates: Array<{ rank: number; option: MediaFormatOption }> = [];
+    const audioCandidates: Array<{ rank: number; option: MediaFormatOption }> = [];
+
+    for (const file of baseUrls) {
+      if (!file || /\.(m3u8|mpd)$/i.test(file)) continue;
+      const fullUrl = /^https?:\/\//i.test(file)
+        ? file
+        : `https://v.redd.it/${encodeURIComponent(videoId)}/${file.replace(/^\/+/, "")}`;
+
+      if (/audio/i.test(file)) {
+        const kbpsMatch = file.match(/(\d+)/);
+        const kbps = kbpsMatch ? Number(kbpsMatch[1]) : 0;
+        audioCandidates.push({
+          rank: kbps,
+          option: {
+            id: `reddit-dash-audio-${file.toLowerCase()}`,
+            label: t.redditAudioLabel,
+            quality: kbps > 0 ? `${kbps} kbps` : t.originalAudioLabel,
+            size: t.redditAudioAsset,
+            format: "mp3",
+            url: fullUrl,
+            badge: t.originalBadge,
+          },
+        });
+        continue;
+      }
+
+      const heightMatch = file.match(/(?:DASH|CMAF)_(\d{3,4})\.mp4/i);
+      const legacyBitrateMatch = file.match(/DASH_(\d+)_(\d+)_M/i);
+      const height = heightMatch ? Number(heightMatch[1]) : 0;
+      const legacyRank = legacyBitrateMatch
+        ? Number(legacyBitrateMatch[1]) * 100 + Number(legacyBitrateMatch[2]) * 10
+        : 0;
+      const rank = height > 0 ? height : legacyRank;
+
+      if (rank === 0 && !/\.mp4$/i.test(file)) continue;
+
+      const label =
+        height > 0
+          ? `${height}p (MP4)`
+          : legacyBitrateMatch
+            ? `${legacyBitrateMatch[1]}.${legacyBitrateMatch[2]}M (MP4)`
+            : "HD (MP4)";
+
+      videoCandidates.push({
+        rank,
+        option: {
+          id: `reddit-dash-${file.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+          label,
+          quality: height > 0 ? `${height}p · MP4` : "MP4",
+          size: t.directLabel,
+          format: "mp4",
+          url: fullUrl,
+        },
+      });
+    }
+
+    videoCandidates.sort((a, b) => b.rank - a.rank);
+    const filteredVideos =
+      videoCandidates.length > 1
+        ? videoCandidates.filter((c) => c.rank >= 240 || c.rank < 100)
+        : videoCandidates;
+
+    const topVideos = (filteredVideos.length > 0 ? filteredVideos : videoCandidates)
+      .slice(0, 4)
+      .map((entry, idx) =>
+        idx === 0 ? { ...entry.option, badge: t.bestBadge } : entry.option
+      );
+
+    audioCandidates.sort((a, b) => b.rank - a.rank);
+    const bestAudio = audioCandidates[0] ? [audioCandidates[0].option] : [];
+
+    return { videoOptions: topVideos, audioOptions: bestAudio };
+  } catch {
+    return { videoOptions: [], audioOptions: [] };
+  }
+}
+
+async function extractRedditFromEmbed(
+  originalUrl: string,
+  cleanPostPath: string,
+  postId: string | null,
+  lang: Locale
+): Promise<
+  | { kind: "ok"; result: MediaResult }
+  | { kind: "not_video" }
+  | { kind: "not_found" }
+  | { kind: "blocked"; status: number }
+  | null
+> {
+  const t = API_COPY[lang];
+  const canonicalPostUrl = `https://www.reddit.com${cleanPostPath}/`;
+  const embedUrl = `https://embed.reddit.com${cleanPostPath}/`;
+  const oembedUrl = `https://www.reddit.com/oembed?url=${encodeURIComponent(canonicalPostUrl)}`;
+
+  try {
+    const [embedResp, oembedResp] = await Promise.all([
+      fetch(embedUrl, {
+        method: "GET",
+        headers: {
+          "User-Agent": BROWSER_USER_AGENT,
+          Accept: "text/html,application/xhtml+xml",
+          "Accept-Language": "en-US,en;q=0.9",
+        },
+        signal: AbortSignal.timeout(REDDIT_TIMEOUT_MS),
+        cache: "no-store",
+      }),
+      fetch(oembedUrl, {
+        method: "GET",
+        headers: {
+          "User-Agent": BROWSER_USER_AGENT,
+          Accept: "application/json",
+        },
+        signal: AbortSignal.timeout(8_000),
+        cache: "no-store",
+      }).catch(() => null),
+    ]);
+
+    console.log("[Reddit Debug][Embed Attempt]", {
+      stage: "embed.reddit.com",
+      status: embedResp.status,
+      contentType: embedResp.headers.get("content-type") ?? null,
+      oembedStatus: oembedResp?.status ?? null,
+    });
+
+    if (embedResp.status === 404) {
+      await embedResp.body?.cancel().catch(() => {});
+      await oembedResp?.body?.cancel().catch(() => {});
+      return { kind: "not_found" };
+    }
+    if (embedResp.status === 401 || embedResp.status === 403) {
+      await embedResp.body?.cancel().catch(() => {});
+      await oembedResp?.body?.cancel().catch(() => {});
+      return { kind: "blocked", status: embedResp.status };
+    }
+    if (!embedResp.ok) {
+      await embedResp.body?.cancel().catch(() => {});
+      await oembedResp?.body?.cancel().catch(() => {});
+      return null;
+    }
+
+    const [embedHtml, oembedData] = await Promise.all([
+      embedResp.text(),
+      oembedResp?.ok
+        ? ((oembedResp.json().catch(() => null)) as Promise<RedditOembedResponse | null>)
+        : Promise.resolve(null),
+    ]);
+
+    const playerTagMatch = embedHtml.match(/<shreddit-player[^>]*>/i);
+    const playerTag = playerTagMatch?.[0] ?? "";
+
+    const videoOptions: MediaFormatOption[] = [];
+    let audioOptions: MediaFormatOption[] = [];
+    let durationSeconds: number | undefined;
+    let isMuxedPackagedMedia = false;
+
+    // 1. Check packaged-media-json (direct muxed MP4 permutations on packaged-media.redd.it)
+    const packagedAttr = playerTag.match(/packaged-media-json="([^"]+)"/i)?.[1];
+    if (packagedAttr) {
+      try {
+        const parsedPm = JSON.parse(
+          decodeHtmlEntities(packagedAttr)
+        ) as RedditPackagedMediaJson;
+        if (typeof parsedPm.playbackMp4s?.duration === "number") {
+          durationSeconds = parsedPm.playbackMp4s.duration;
+        }
+        const perms = Array.isArray(parsedPm.playbackMp4s?.permutations)
+          ? parsedPm.playbackMp4s.permutations
+          : [];
+        const sortedPerms = perms
+          .filter(
+            (p) =>
+              Boolean(p?.source?.url?.trim()) &&
+              !/\.(m3u8|mpd)(?:\?|$)/i.test(p.source!.url!)
+          )
+          .sort(
+            (a, b) =>
+              (b.source?.dimensions?.height ?? 0) -
+              (a.source?.dimensions?.height ?? 0)
+          );
+
+        const seenHeights = new Set<number>();
+        for (const perm of sortedPerms) {
+          const srcUrl = perm.source?.url?.trim();
+          if (!srcUrl) continue;
+          const h = perm.source?.dimensions?.height ?? 0;
+          const w = perm.source?.dimensions?.width ?? 0;
+          if (h > 0 && seenHeights.has(h)) continue;
+          if (h > 0) seenHeights.add(h);
+
+          const heightLabel = h > 0 ? `${h}p` : "HD";
+          videoOptions.push({
+            id: `reddit-pm-${h || videoOptions.length}`,
+            label: `${heightLabel} (MP4)`,
+            quality: w > 0 && h > 0 ? `${w}×${h} · MP4` : "MP4",
+            size: t.directLabel,
+            format: "mp4",
+            url: srcUrl,
+            badge: videoOptions.length === 0 ? t.bestBadge : undefined,
+          });
+          if (videoOptions.length >= 4) break;
+        }
+        if (videoOptions.length > 0) {
+          isMuxedPackagedMedia = true;
+        }
+      } catch {
+        // Ignore malformed packaged-media-json and continue to DASH fallback
+      }
+    }
+
+    // 2. Check v.redd.it video ID -> fetch DASHPlaylist.mpd for direct MP4 video + audio streams
+    if (videoOptions.length === 0) {
+      const vreddIdMatch =
+        playerTag.match(/https?:\/\/(?:[a-z0-9-]+\.)?v\.redd\.it\/([a-zA-Z0-9]+)/i) ??
+        embedHtml.match(/https?:\/\/(?:[a-z0-9-]+\.)?v\.redd\.it\/([a-zA-Z0-9]+)/i);
+      const vreddId = vreddIdMatch?.[1];
+      if (vreddId) {
+        const dashParsed = await parseRedditDashPlaylist(vreddId, lang);
+        videoOptions.push(...dashParsed.videoOptions);
+        audioOptions = dashParsed.audioOptions;
+      }
+    }
+
+    // 3. Check direct MP4 src on <shreddit-player> (e.g., external-preview.redd.it/...format=mp4)
+    if (videoOptions.length === 0 && playerTag) {
+      const rawSrc = playerTag.match(/\bsrc="([^"]+)"/i)?.[1];
+      if (rawSrc) {
+        const decodedSrc = decodeHtmlEntities(rawSrc.trim());
+        const isDirectMp4 =
+          (/format=mp4/i.test(decodedSrc) || /\.mp4(?:\?|$)/i.test(decodedSrc)) &&
+          !/\.(m3u8|mpd)(?:\?|$)/i.test(decodedSrc);
+        if (isDirectMp4) {
+          videoOptions.push({
+            id: `reddit-direct-${postId || "mp4"}`,
+            label: "HD (MP4)",
+            quality: "MP4",
+            size: t.directLabel,
+            format: "mp4",
+            url: decodedSrc,
+            badge: t.bestBadge,
+          });
+        }
+      }
+    }
+
+    console.log("[Reddit Debug][Embed Payload]", {
+      hasPlayerTag: Boolean(playerTag),
+      isMuxedPackagedMedia,
+      videoCount: videoOptions.length,
+      audioCount: audioOptions.length,
+    });
+
+    if (videoOptions.length === 0) {
+      const looksLikePostPage =
+        Boolean(oembedData?.title) ||
+        embedHtml.includes("shreddit-embed") ||
+        Boolean(postId && embedHtml.includes(`t3_${postId}`));
+      return looksLikePostPage ? { kind: "not_video" } : null;
+    }
+
+    const posterRaw = playerTag.match(/\bposter="([^"]+)"/i)?.[1] ?? "";
+    const thumbnail = posterRaw ? decodeHtmlEntities(posterRaw.trim()) : "";
+    const subMatch = cleanPostPath.match(/^\/(r\/[^/]+)/i);
+    const subreddit = subMatch?.[1];
+    const authorName = oembedData?.author_name?.trim();
+    const authorLabel = authorName
+      ? subreddit
+        ? `${subreddit} · u/${authorName}`
+        : `u/${authorName}`
+      : subreddit;
+
+    const htmlTitleRaw = embedHtml.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim();
+    const usableHtmlTitle =
+      htmlTitleRaw && !/^reddit\s*-/i.test(htmlTitleRaw)
+        ? decodeHtmlEntities(htmlTitleRaw)
+        : "";
+    const title =
+      oembedData?.title?.trim() ||
+      usableHtmlTitle ||
+      `Reddit ${t.mediaFallbackSuffix}`;
+
+    const qualityLabel =
+      videoOptions[0]?.label.replace(/\s*\(MP4\)$/i, "") || "HD";
+
+    const result: MediaResult = {
+      id: `reddit-${postId || Date.now()}`,
+      platform: "reddit",
+      platformName: "Reddit",
+      sourceUrl: originalUrl,
+      mediaType: "video",
+      title,
+      author: authorLabel,
+      thumbnail,
+      duration: formatDuration(durationSeconds),
+      qualityLabel,
+      videoOptions,
+      audioOptions,
+    };
+
+    return { kind: "ok", result };
+  } catch (err) {
+    console.warn("[Reddit Debug][Embed Attempt] Error", {
+      name: err instanceof Error ? err.name : "UnknownError",
+    });
+    return null;
+  }
 }
 
 async function handleRedditExtract(url: string, lang: Locale) {
@@ -1572,7 +2062,31 @@ async function handleRedditExtract(url: string, lang: Locale) {
     }
   }
 
-  // 2. Anonymous fallback (www.reddit.com/.json -> old.reddit.com/.json + .rss diagnostic probe)
+  // 2. Public official Reddit embed + oEmbed + DASHPlaylist.mpd (zero API key, avoids anonymous .json 403)
+  if (!response || (!response.ok && response.status !== 404 && response.status !== 429)) {
+    const embedResult = await extractRedditFromEmbed(
+      url,
+      cleanPostPath,
+      postId,
+      lang
+    );
+    if (embedResult?.kind === "ok") {
+      return NextResponse.json({
+        success: true,
+        platform: "reddit",
+        postId,
+        result: embedResult.result,
+      });
+    }
+    if (embedResult?.kind === "not_found") {
+      return NextResponse.json({ error: t.redditNotFound }, { status: 404 });
+    }
+    if (embedResult?.kind === "not_video") {
+      return NextResponse.json({ error: t.redditVideoOnly }, { status: 422 });
+    }
+  }
+
+  // 3. Anonymous fallback (www.reddit.com/.json -> old.reddit.com/.json + .rss diagnostic probe)
   if (!response || (!response.ok && response.status !== 404 && response.status !== 429)) {
     const anonAttempts: Array<{
       stage: string;
