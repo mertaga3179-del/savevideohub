@@ -13,6 +13,7 @@ import {
   type YouTubeFormat,
 } from "@/lib/media";
 import type { Locale } from "@/lib/i18n";
+import { tryTikTokDirectExtract } from "@/lib/tiktokDirect";
 
 const RAPIDAPI_DEFAULT_HOST = "all-in-one-downloader-api.p.rapidapi.com";
 const RAPIDAPI_TIMEOUT_MS = 35_000;
@@ -2169,7 +2170,8 @@ async function handleSocialFetch(
   url: string,
   platformId: PlatformId,
   platformName: string,
-  lang: Locale
+  lang: Locale,
+  sourceTag?: "rapidapi"
 ) {
   const t = API_COPY[lang];
 
@@ -2288,6 +2290,7 @@ async function handleSocialFetch(
   return NextResponse.json({
     success: true,
     platform: platformId,
+    ...(sourceTag ? { source: sourceTag } : {}),
     result,
   });
 }
@@ -2438,7 +2441,68 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: t.tiktokVideoOnly }, { status: 422 });
     }
 
-    // Social media RapidAPI flow (Instagram, TikTok, Facebook, X: max 2 req/min global + 3 successful req/day)
+    // TikTok 2-tier hybrid flow: Tier 1 direct (free, <=3s) -> Tier 2 RapidAPI fallback
+    if (platform.id === "tiktok") {
+      const tiktokStartMs = Date.now();
+      const directAttempt = await tryTikTokDirectExtract(normalizedUrl, {
+        noWatermarkLabel: t.noWatermarkLabel,
+        noWatermarkQuality: t.noWatermarkQuality,
+        directLabel: t.directLabel,
+        bestBadge: t.bestBadge,
+        audioTrackLabel: t.audioTrackLabel,
+        originalAudioLabel: t.originalAudioLabel,
+        originalBadge: t.originalBadge,
+        mediaFallbackSuffix: t.mediaFallbackSuffix,
+      });
+
+      if (directAttempt.ok) {
+        const blocked = enforceNativeLimit();
+        if (blocked) return blocked;
+        console.log("[TikTok Hybrid]", {
+          source: "direct",
+          durationMs: directAttempt.durationMs,
+        });
+        return NextResponse.json({
+          success: true,
+          platform: "tiktok",
+          source: "direct",
+          result: directAttempt.result,
+        });
+      }
+
+      if (directAttempt.isPhoto) {
+        console.log("[TikTok Hybrid]", {
+          source: "direct",
+          durationMs: directAttempt.durationMs,
+          reason: directAttempt.reason,
+        });
+        return NextResponse.json({ error: t.tiktokVideoOnly }, { status: 422 });
+      }
+
+      const socialQuota = checkAndConsumeRapidApiQuota(clientIp, "social");
+      if (!socialQuota.allowed) {
+        return buildRateLimitResponse(socialQuota, lang);
+      }
+
+      const fallbackResponse = await handleSocialFetch(
+        normalizedUrl,
+        platform.id,
+        platform.name,
+        lang,
+        "rapidapi"
+      );
+      if (fallbackResponse.status === 200) {
+        consumeSocialDailyQuota(clientIp);
+      }
+      console.log("[TikTok Hybrid]", {
+        source: "rapidapi",
+        durationMs: Date.now() - tiktokStartMs,
+        reason: directAttempt.reason,
+      });
+      return fallbackResponse;
+    }
+
+    // Social media RapidAPI flow (Instagram, Facebook, X: max 2 req/min global + 3 successful req/day)
     const socialQuota = checkAndConsumeRapidApiQuota(clientIp, "social");
     if (!socialQuota.allowed) {
       return buildRateLimitResponse(socialQuota, lang);
